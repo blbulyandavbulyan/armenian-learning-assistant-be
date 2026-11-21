@@ -4,6 +4,7 @@ import java.net.URI;
 
 import com.blbulyandavbulyan.larm.core.exception.DomainException;
 import com.blbulyandavbulyan.larm.core.exception.EntityNotFoundException;
+import com.blbulyandavbulyan.larm.exercise.evaluation.UnsupportedAnswerTypeException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -26,5 +27,10 @@ public class GlobalControllerAdvice {
         ApiProblemDetail problemDetail = ApiProblemDetail.forStatusAndDetail(status, e.getMessage());
         problemDetail.setType(URI.create(PROBLEM_TYPE_PREFIX + e.getProblemType()));
         return ResponseEntity.of(problemDetail).build();
+    }
+
+    @ExceptionHandler
+    public ResponseEntity<ProblemDetail> handleUnsupportedAnswerType(UnsupportedAnswerTypeException e) {
+        return ResponseEntity.of(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage())).build();
     }
 }
