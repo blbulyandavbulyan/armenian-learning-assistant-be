@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class GenseqWriterTest {
     private static final Pattern HEADER = Pattern.compile(
-            "^(?:title|==)\\s*\\[\\[src://(?<path>[^\\s:{\\]]+):(?<line>\\d+)(?:\\{(?<tip>[^}]*)\\})?\\s*+(?:Test:\\s*+)?(?<title>[^]]*+)]]");
+            "^(?:title|==)\\s*+\\[\\[src://(?<path>[^\\s:{\\]]++):(?<line>\\d++)(?:\\{(?<tip>[^}]*+)\\})?+\\s*+(?:Test:\\s*+)?+(?<title>[^]]*+)]]");
     private static final String TEST_PATH = "src/test/java/com/blbulyandavbulyan/larm/api/dialogues/DialogueControllerIT.java";
     private static final TestRef REF = new TestRef(TEST_PATH, 42, "DialogueControllerIT", "saves dialogue", "traced from a real run");
 
