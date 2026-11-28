@@ -187,7 +187,11 @@ public final class SpanTree {
     }
 
     private static int count(Call call) {
-        return Integer.parseInt(call.attributes().getOrDefault(COUNT, "1"));
+        try {
+            return Integer.parseInt(call.attributes().getOrDefault(COUNT, "1"));
+        } catch (NumberFormatException e) {
+            throw new IllegalStateException("Malformed count attribute on " + call.label(), e);
+        }
     }
 
     private static String attr(SpanData span, String key) {
