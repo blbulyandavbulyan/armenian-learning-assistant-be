@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,15 +41,19 @@ interface LearningItemsApi {
                             content = @Content(schema = @Schema(implementation = LearningItemResponse.class))),
                     @ApiResponse(responseCode = "400", description = "Validation failed",
                             content = @Content(schema = @Schema(implementation = ValidationErrorResponse.class))),
-                    @ApiResponse(responseCode = "404", description = "Content item not found")
+                    @ApiResponse(responseCode = "404", description = "Content item not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class)))
             })
     ResponseEntity<LearningItemResponse> enrol(DatabaseUserJwtAuthenticationToken auth,
                                                @Valid @RequestBody EnrolLearningItemRequest request);
 
     @DeleteMapping("/{learningItemId}")
     @Operation(summary = "Exclude a learning item from studying; progress is kept", responses = {
-            @ApiResponse(responseCode = "204", description = "Excluded"),
-            @ApiResponse(responseCode = "404", description = "Learning item not found")
+            @ApiResponse(responseCode = "204", description = "Excluded", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Learning item not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class)))
     })
     ResponseEntity<Void> exclude(DatabaseUserJwtAuthenticationToken auth, @PathVariable("learningItemId") UUID learningItemId);
 
@@ -56,7 +61,9 @@ interface LearningItemsApi {
     @Operation(summary = "Find the active learning item of a content item", responses = {
             @ApiResponse(responseCode = "200", description = "Found",
                     content = @Content(schema = @Schema(implementation = LearningItemResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Not enrolled or excluded")
+            @ApiResponse(responseCode = "404", description = "Not enrolled or excluded",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class)))
     })
     LearningItemResponse findByContent(DatabaseUserJwtAuthenticationToken auth,
                                        @RequestParam("contentItemId") UUID contentItemId,
@@ -66,7 +73,9 @@ interface LearningItemsApi {
     @Operation(summary = "Get the spaced repetition cards of a learning item", responses = {
             @ApiResponse(responseCode = "200", description = "Found",
                     content = @Content(schema = @Schema(implementation = LearningCardsResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Learning item not found")
+            @ApiResponse(responseCode = "404", description = "Learning item not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class)))
     })
     LearningCardsResponse getCards(DatabaseUserJwtAuthenticationToken auth, @PathVariable("learningItemId") UUID learningItemId);
 }
