@@ -32,7 +32,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 interface ExercisesApi {
 
     @GetMapping(value = "/queue", produces = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "Cards due for review, oldest due first")
+    @Operation(summary = "Cards due for review, oldest due first", responses = {
+            @ApiResponse(responseCode = "200", description = "Queue page",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = QueueResponse.class)))
+    })
     QueueResponse getQueue(DatabaseUserJwtAuthenticationToken auth,
                            @RequestParam(name = "exerciseType", required = false) @Nullable ExerciseType exerciseType,
                            @RequestParam(name = "contentItemType", required = false) @Nullable ContentItemType contentItemType,
@@ -42,7 +45,7 @@ interface ExercisesApi {
     @PostMapping(value = "/sessions", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Start a session for a card, or resume its open session", responses = {
             @ApiResponse(responseCode = "201", description = "Session created",
-                    content = @Content(schema = @Schema(implementation = SessionResponse.class))),
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = SessionResponse.class))),
             @ApiResponse(responseCode = "200", description = "Open session resumed",
                     content = @Content(schema = @Schema(implementation = SessionResponse.class))),
             @ApiResponse(responseCode = "404", description = "Card not found"),
@@ -52,14 +55,16 @@ interface ExercisesApi {
 
     @GetMapping(value = "/sessions/{sessionId}", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Session state with all attempts, for resuming after a restart", responses = {
-            @ApiResponse(responseCode = "200", description = "Found"),
+            @ApiResponse(responseCode = "200", description = "Found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = SessionStatusResponse.class))),
             @ApiResponse(responseCode = "404", description = "Session not found")
     })
     SessionStatusResponse getSession(DatabaseUserJwtAuthenticationToken auth, @PathVariable("sessionId") UUID sessionId);
 
     @PostMapping(value = "/sessions/{sessionId}/attempts", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Evaluate one answer; retries of the same sub-item are allowed", responses = {
-            @ApiResponse(responseCode = "200", description = "Evaluated"),
+            @ApiResponse(responseCode = "200", description = "Evaluated",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AttemptResponse.class))),
             @ApiResponse(responseCode = "404", description = "Session not found"),
             @ApiResponse(responseCode = "409", description = "Session completed, or sub-item not part of the session")
     })
@@ -68,14 +73,19 @@ interface ExercisesApi {
 
     @PostMapping(value = "/sessions/{sessionId}/complete", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Complete the session and schedule the next review", responses = {
-            @ApiResponse(responseCode = "200", description = "Completed"),
+            @ApiResponse(responseCode = "200", description = "Completed",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = CompleteSessionResponse.class))),
             @ApiResponse(responseCode = "404", description = "Session not found"),
             @ApiResponse(responseCode = "409", description = "Sub-items without attempts, or already completed")
     })
     CompleteSessionResponse completeSession(DatabaseUserJwtAuthenticationToken auth, @PathVariable("sessionId") UUID sessionId);
 
     @GetMapping(value = "/history", produces = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "Completed sessions, newest first")
+    @Operation(summary = "Completed sessions, newest first", responses = {
+            @ApiResponse(responseCode = "200", description = "History page",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = HistoryResponse.class)))
+    })
     HistoryResponse getHistory(DatabaseUserJwtAuthenticationToken auth,
                                @RequestParam(name = "from", required = false) @Nullable Instant from,
                                @RequestParam(name = "to", required = false) @Nullable Instant to,
