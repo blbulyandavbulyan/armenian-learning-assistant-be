@@ -210,6 +210,12 @@ paths:
           maximum: 100
           minimum: 1
       responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/History Response"
+          description: History page
         "400":
           content:
             application/json:
@@ -255,6 +261,12 @@ paths:
           maximum: 100
           minimum: 1
       responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Queue Response"
+          description: Queue page
         "400":
           content:
             application/json:
@@ -912,6 +924,87 @@ components:
       required:
       - id
       - name
+    History Item Response:
+      type: object
+      properties:
+        aggregateScore:
+          type: integer
+          format: int32
+          description: Session score 0-100
+        completedAt:
+          type: string
+          format: date-time
+          description: When the session was completed; null while in progress
+        contentItemId:
+          type: string
+          format: uuid
+          description: "Id of the learnable content item, e.g. the dialogue id"
+        contentItemType:
+          type: string
+          description: Type of the content item
+          enum:
+          - DIALOGUE
+        exerciseType:
+          type: string
+          description: "Type of exercise, defines how answers are given and evaluated"
+          enum:
+          - TYPING
+        learningCardId:
+          type: string
+          format: uuid
+          description: Id of the spaced repetition card (one per exercise type and
+            variant)
+        learningItemId:
+          type: string
+          format: uuid
+          description: Id of the user's enrolment of a content item
+        sessionId:
+          type: string
+          format: uuid
+          description: Id of the exercise session
+        startedAt:
+          type: string
+          format: date-time
+          description: When the session was started
+        variantId:
+          type: string
+          format: uuid
+          description: Part of the content practised separately; for dialogues the
+            id of the speaker the user plays
+      required:
+      - aggregateScore
+      - completedAt
+      - contentItemId
+      - contentItemType
+      - exerciseType
+      - learningCardId
+      - learningItemId
+      - sessionId
+      - startedAt
+    History Response:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/History Item Response"
+        page:
+          type: integer
+          format: int32
+          description: Zero-based page index
+        size:
+          type: integer
+          format: int32
+          description: Page size
+        totalElements:
+          type: integer
+          format: int64
+          description: Total number of matching elements
+      required:
+      - items
+      - page
+      - size
+      - totalElements
     Learning Card Response:
       type: object
       properties:
@@ -1069,6 +1162,82 @@ components:
         type:
           type: string
           format: uri
+    Queue Item Response:
+      type: object
+      properties:
+        contentItemId:
+          type: string
+          format: uuid
+          description: "Id of the learnable content item, e.g. the dialogue id"
+        contentItemType:
+          type: string
+          description: Type of the content item
+          enum:
+          - DIALOGUE
+        exerciseType:
+          type: string
+          description: "Type of exercise, defines how answers are given and evaluated"
+          enum:
+          - TYPING
+        intervalDays:
+          type: integer
+          format: int32
+          description: Current review interval in days
+        learningCardId:
+          type: string
+          format: uuid
+          description: Id of the spaced repetition card (one per exercise type and
+            variant)
+        learningItemId:
+          type: string
+          format: uuid
+          description: Id of the user's enrolment of a content item
+        nextReviewAt:
+          type: string
+          format: date-time
+          description: When the card is due for its next review
+        repetitionCount:
+          type: integer
+          format: int32
+          description: Number of successful reviews in a row
+        variantId:
+          type: string
+          format: uuid
+          description: Part of the content practised separately; for dialogues the
+            id of the speaker the user plays
+      required:
+      - contentItemId
+      - contentItemType
+      - exerciseType
+      - intervalDays
+      - learningCardId
+      - learningItemId
+      - nextReviewAt
+      - repetitionCount
+    Queue Response:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Queue Item Response"
+        page:
+          type: integer
+          format: int32
+          description: Zero-based page index
+        size:
+          type: integer
+          format: int32
+          description: Page size
+        totalElements:
+          type: integer
+          format: int64
+          description: Total number of matching elements
+      required:
+      - items
+      - page
+      - size
+      - totalElements
     Save Dialogue Phrase Inner Request:
       type: object
       properties:
