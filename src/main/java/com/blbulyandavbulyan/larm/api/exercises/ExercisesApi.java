@@ -17,6 +17,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -48,8 +49,12 @@ interface ExercisesApi {
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = SessionResponse.class))),
             @ApiResponse(responseCode = "200", description = "Open session resumed",
                     content = @Content(schema = @Schema(implementation = SessionResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Card not found"),
-            @ApiResponse(responseCode = "409", description = "Learning item is excluded")
+            @ApiResponse(responseCode = "404", description = "Card not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(responseCode = "409", description = "Learning item is excluded",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class)))
     })
     ResponseEntity<SessionResponse> startSession(DatabaseUserJwtAuthenticationToken auth, @Valid @RequestBody StartSessionRequest request);
 
@@ -57,7 +62,9 @@ interface ExercisesApi {
     @Operation(summary = "Session state with all attempts, for resuming after a restart", responses = {
             @ApiResponse(responseCode = "200", description = "Found",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = SessionStatusResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Session not found")
+            @ApiResponse(responseCode = "404", description = "Session not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class)))
     })
     SessionStatusResponse getSession(DatabaseUserJwtAuthenticationToken auth, @PathVariable("sessionId") UUID sessionId);
 
@@ -65,8 +72,12 @@ interface ExercisesApi {
     @Operation(summary = "Evaluate one answer; retries of the same sub-item are allowed", responses = {
             @ApiResponse(responseCode = "200", description = "Evaluated",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AttemptResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Session not found"),
-            @ApiResponse(responseCode = "409", description = "Session completed, or sub-item not part of the session")
+            @ApiResponse(responseCode = "404", description = "Session not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(responseCode = "409", description = "Session completed, or sub-item not part of the session",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class)))
     })
     AttemptResponse submitAttempt(DatabaseUserJwtAuthenticationToken auth, @PathVariable("sessionId") UUID sessionId,
                                   @Valid @RequestBody AttemptRequest request);
@@ -76,8 +87,12 @@ interface ExercisesApi {
             @ApiResponse(responseCode = "200", description = "Completed",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                             schema = @Schema(implementation = CompleteSessionResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Session not found"),
-            @ApiResponse(responseCode = "409", description = "Sub-items without attempts, or already completed")
+            @ApiResponse(responseCode = "404", description = "Session not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(responseCode = "409", description = "Sub-items without attempts, or already completed",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class)))
     })
     CompleteSessionResponse completeSession(DatabaseUserJwtAuthenticationToken auth, @PathVariable("sessionId") UUID sessionId);
 
