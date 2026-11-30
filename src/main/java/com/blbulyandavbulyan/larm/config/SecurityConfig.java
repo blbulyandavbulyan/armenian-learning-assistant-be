@@ -22,6 +22,10 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @EnableWebSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
+    private static final String[] PUBLIC_API_DOC_PATHS = {
+            "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/v3/api-docs.yaml"
+    };
+
     private final AppSecurityProperties securityProperties;
     private final DatabaseUserJwtConverter jwtConverter;
 
@@ -34,7 +38,13 @@ public class SecurityConfig {
 
         if (securityProperties.enabled()) {
             log.info("Security is enabled");
-            http.authorizeHttpRequests(auth -> auth.anyRequest().authenticated());
+            http.authorizeHttpRequests(auth -> {
+                if (securityProperties.publicApiDocs()) {
+                    log.info("API docs (Swagger UI) are public");
+                    auth.requestMatchers(PUBLIC_API_DOC_PATHS).permitAll();
+                }
+                auth.anyRequest().authenticated();
+            });
             http.oauth2ResourceServer(oauth2 -> oauth2.jwt(jwtConfigurer ->
                     jwtConfigurer.jwtAuthenticationConverter(jwtConverter)
             ));

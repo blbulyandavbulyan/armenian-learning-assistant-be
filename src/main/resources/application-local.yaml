@@ -26,6 +26,7 @@ spring:
 app:
   security:
     enabled: true
+    public-api-docs: true
     cors:
       allowed-origin-patterns:
        - "http://localhost:*"
