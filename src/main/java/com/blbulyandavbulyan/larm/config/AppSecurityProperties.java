@@ -12,7 +12,11 @@ public record AppSecurityProperties(
         CorsProperties cors,
 
         @DefaultValue("true")
-        boolean enabled) {
+        boolean enabled,
+
+        // Whether Swagger UI and OpenAPI docs endpoints are accessible without authentication
+        @DefaultValue("false")
+        boolean publicApiDocs) {
     public record CorsProperties(List<String> allowedOriginPatterns) {
     }
 
