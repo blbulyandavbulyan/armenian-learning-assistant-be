@@ -12,7 +12,7 @@ class TypingAnswerEvaluatorTest {
     private final TypingAnswerEvaluator evaluator = new TypingAnswerEvaluator(LevenshteinDistance.getDefaultInstance());
 
     private Evaluation evaluate(String expected, String typed) {
-        return evaluator.evaluate(new ExpectedAnswer(expected, null), new TextAnswer(typed));
+        return evaluator.evaluate(new ExpectedAnswer(expected), new TextAnswer(typed));
     }
 
     @Test
