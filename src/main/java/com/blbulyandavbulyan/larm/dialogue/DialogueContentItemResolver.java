@@ -61,6 +61,6 @@ public class DialogueContentItemResolver implements ContentItemResolver {
     @Override
     public Optional<ExpectedAnswer> resolveExpectedAnswer(UUID contentItemId, UUID contentSubItemId) {
         return dialoguePhraseRepository.findPhraseText(contentItemId, contentSubItemId)
-                .map(view -> new ExpectedAnswer(view.getText(), view.getTranscription()));
+                .map(view -> new ExpectedAnswer(view.getText()));
     }
 }
