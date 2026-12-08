@@ -5,7 +5,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.dao.entities.DialoguePhrase;
-import org.jspecify.annotations.Nullable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -36,8 +35,5 @@ public interface DialoguePhraseRepository extends Repository<DialoguePhrase, UUI
      */
     interface PhraseTextView {
         String getText();
-
-        @Nullable
-        String getTranscription();
     }
 }
