@@ -2,13 +2,14 @@ package com.blbulyandavbulyan.larm.exercise.evaluation;
 
 import com.blbulyandavbulyan.larm.exercise.TextAnswer;
 import com.blbulyandavbulyan.larm.learning.ExpectedAnswer;
+import org.apache.commons.text.similarity.LevenshteinDistance;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class TypingAnswerEvaluatorTest {
 
-    private final TypingAnswerEvaluator evaluator = new TypingAnswerEvaluator();
+    private final TypingAnswerEvaluator evaluator = new TypingAnswerEvaluator(LevenshteinDistance.getDefaultInstance());
 
     private Evaluation evaluate(String expected, String typed) {
         return evaluator.evaluate(new ExpectedAnswer(expected, null), new TextAnswer(typed));

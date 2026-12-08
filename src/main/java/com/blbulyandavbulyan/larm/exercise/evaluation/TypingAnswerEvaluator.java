@@ -8,12 +8,15 @@ import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
 import com.blbulyandavbulyan.larm.exercise.Answer;
 import com.blbulyandavbulyan.larm.exercise.TextAnswer;
 import com.blbulyandavbulyan.larm.learning.ExpectedAnswer;
+import lombok.RequiredArgsConstructor;
+import org.apache.commons.text.similarity.LevenshteinDistance;
 import org.springframework.stereotype.Component;
 
 /**
  * Compares typed text with the expected phrase using normalized Levenshtein similarity.
  */
 @Component
+@RequiredArgsConstructor
 public class TypingAnswerEvaluator implements AnswerEvaluator {
 
     private static final int MAX_QUALITY = 5;
@@ -21,6 +24,8 @@ public class TypingAnswerEvaluator implements AnswerEvaluator {
     private static final Pattern PUNCTUATION = Pattern.compile("\\p{P}+");
 
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
+
+    private final LevenshteinDistance levenshteinDistance;
 
     @Override
     public ExerciseType supportedType() {
@@ -40,7 +45,7 @@ public class TypingAnswerEvaluator implements AnswerEvaluator {
         if (actualText.isEmpty()) {
             return new Evaluation(0, false);
         }
-        double similarity = 1.0 - (double) levenshtein(expectedText, actualText) / Math.max(expectedText.length(), actualText.length());
+        double similarity = 1.0 - (double) levenshteinDistance.apply(expectedText, actualText) / Math.max(expectedText.length(), actualText.length());
         return new Evaluation(qualityFor(similarity), false);
     }
 
@@ -69,22 +74,4 @@ public class TypingAnswerEvaluator implements AnswerEvaluator {
         return 0;
     }
 
-    private static int levenshtein(String first, String second) {
-        int[] previous = new int[second.length() + 1];
-        int[] current = new int[second.length() + 1];
-        for (int j = 0; j <= second.length(); j++) {
-            previous[j] = j;
-        }
-        for (int i = 1; i <= first.length(); i++) {
-            current[0] = i;
-            for (int j = 1; j <= second.length(); j++) {
-                int substitution = previous[j - 1] + (first.charAt(i - 1) == second.charAt(j - 1) ? 0 : 1);
-                current[j] = Math.min(substitution, Math.min(previous[j], current[j - 1]) + 1);
-            }
-            int[] swap = previous;
-            previous = current;
-            current = swap;
-        }
-        return previous[second.length()];
-    }
 }
