@@ -141,7 +141,7 @@ public class ExerciseSessionService {
         }
         Map<UUID, List<Integer>> qualitiesBySubItem = exerciseAttemptRepository.findBySessionIdOrderByEvaluatedAtAscIdAsc(sessionId).stream()
                 .collect(Collectors.groupingBy(ExerciseAttempt::getContentSubItemId,
-                        Collectors.mapping(ExerciseAttempt::getQuality, Collectors.toList())));
+                        Collectors.mapping(ExerciseAttempt::getQuality, Collectors.toUnmodifiableList())));
         List<UUID> pending = subItemIds.stream().filter(subItemId -> !qualitiesBySubItem.containsKey(subItemId)).toList();
         if (!pending.isEmpty()) {
             throw new ConflictException("Session %s has sub-items without attempts: %s".formatted(sessionId, pending));
