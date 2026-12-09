@@ -57,6 +57,12 @@ class ExerciseQueueControllerIT extends BaseIT {
     }
 
     @Test
+    void getQueue_withZeroPage() throws Exception {
+        mockMvc.perform(get(QUEUE).param("page", "0"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void getQueue_withInvalidPageSize() throws Exception {
         mockMvc.perform(get(QUEUE).param("size", "0"))
                 .andExpect(status().isBadRequest());

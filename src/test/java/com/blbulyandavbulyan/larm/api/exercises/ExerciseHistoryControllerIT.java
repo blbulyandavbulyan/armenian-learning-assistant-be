@@ -34,6 +34,12 @@ class ExerciseHistoryControllerIT extends BaseIT {
     }
 
     @Test
+    void getHistory_withZeroPage() throws Exception {
+        mockMvc.perform(get(HISTORY).param("page", "0"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void getHistory_filteredByCompletionTime() throws Exception {
         mockMvc.perform(get(HISTORY).param("from", "2026-08-14T09:10:01Z"))
                 .andExpect(status().isOk())

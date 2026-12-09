@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.api.advice.ValidationErrorResponse;
+import com.blbulyandavbulyan.larm.api.common.PageRequest;
 import com.blbulyandavbulyan.larm.dao.entities.ContentItemType;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
 import com.blbulyandavbulyan.larm.security.DatabaseUserJwtAuthenticationToken;
@@ -13,9 +14,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import org.jspecify.annotations.Nullable;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -40,8 +40,7 @@ interface ExercisesApi {
     QueueResponse getQueue(DatabaseUserJwtAuthenticationToken auth,
                            @RequestParam(name = "exerciseType", required = false) @Nullable ExerciseType exerciseType,
                            @RequestParam(name = "contentItemType", required = false) @Nullable ContentItemType contentItemType,
-                           @RequestParam(name = "page", defaultValue = "0") @Min(0) int page,
-                           @RequestParam(name = "size", defaultValue = "20") @Min(1) @Max(100) int size);
+                           @ParameterObject @Valid PageRequest pageRequest);
 
     @PostMapping(value = "/sessions", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Start a session for a card, or resume its open session", responses = {
@@ -106,6 +105,5 @@ interface ExercisesApi {
                                @RequestParam(name = "to", required = false) @Nullable Instant to,
                                @RequestParam(name = "exerciseType", required = false) @Nullable ExerciseType exerciseType,
                                @RequestParam(name = "contentItemType", required = false) @Nullable ContentItemType contentItemType,
-                               @RequestParam(name = "page", defaultValue = "0") @Min(0) int page,
-                               @RequestParam(name = "size", defaultValue = "20") @Min(1) @Max(100) int size);
+                               @ParameterObject @Valid PageRequest pageRequest);
 }

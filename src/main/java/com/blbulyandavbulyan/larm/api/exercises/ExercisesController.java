@@ -3,6 +3,7 @@ package com.blbulyandavbulyan.larm.api.exercises;
 import java.time.Instant;
 import java.util.UUID;
 
+import com.blbulyandavbulyan.larm.api.common.PageRequest;
 import com.blbulyandavbulyan.larm.dao.entities.ContentItemType;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
 import com.blbulyandavbulyan.larm.exercise.AttemptCommand;
@@ -19,7 +20,6 @@ import com.blbulyandavbulyan.larm.security.DatabaseUserJwtAuthenticationToken;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -41,9 +41,9 @@ class ExercisesController implements ExercisesApi {
 
     @Override
     public QueueResponse getQueue(DatabaseUserJwtAuthenticationToken auth, @Nullable ExerciseType exerciseType,
-                                  @Nullable ContentItemType contentItemType, int page, int size) {
+                                  @Nullable ContentItemType contentItemType, PageRequest pageRequest) {
         final Page<DueCardResource> dueCards = exerciseQueueService.getDueCards(auth.getUserId(), exerciseType,
-                contentItemType, PageRequest.of(page, size));
+                contentItemType, pageRequest.toPageable());
         return responseMapper.toQueueResponse(dueCards);
     }
 
@@ -77,9 +77,9 @@ class ExercisesController implements ExercisesApi {
     @Override
     public HistoryResponse getHistory(DatabaseUserJwtAuthenticationToken auth, @Nullable Instant from, @Nullable Instant to,
                                       @Nullable ExerciseType exerciseType, @Nullable ContentItemType contentItemType,
-                                      int page, int size) {
+                                      PageRequest pageRequest) {
         final Page<HistoryItemResource> history = exerciseHistoryService.getHistory(auth.getUserId(), from, to, exerciseType,
-                contentItemType, PageRequest.of(page, size));
+                contentItemType, pageRequest.toPageable());
         return responseMapper.toHistoryResponse(history);
     }
 }
