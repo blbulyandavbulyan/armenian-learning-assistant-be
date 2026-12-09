@@ -11,6 +11,7 @@ import lombok.Builder;
 import org.jspecify.annotations.Nullable;
 
 @Schema(name = "Session Status Response")
+@Builder
 public record SessionStatusResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
         SessionResponse session,

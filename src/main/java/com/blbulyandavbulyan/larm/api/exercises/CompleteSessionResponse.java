@@ -5,8 +5,10 @@ import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.api.openapi.OpenApiConstants.Descriptions;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Builder;
 
 @Schema(name = "Complete Session Response")
+@Builder
 public record CompleteSessionResponse(
         @Schema(description = Descriptions.SESSION_ID, requiredMode = Schema.RequiredMode.REQUIRED)
         UUID sessionId,
@@ -21,6 +23,7 @@ public record CompleteSessionResponse(
         CardUpdateResponse cardUpdate) {
 
     @Schema(name = "Card Update Response")
+    @Builder
     public record CardUpdateResponse(
             @Schema(description = Descriptions.PREVIOUS_INTERVAL_DAYS, requiredMode = Schema.RequiredMode.REQUIRED)
             int previousIntervalDays,

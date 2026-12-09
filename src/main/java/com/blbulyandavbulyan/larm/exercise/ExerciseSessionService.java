@@ -141,12 +141,23 @@ public class ExerciseSessionService {
             throw new ConflictException("Session %s has sub-items without attempts: %s".formatted(sessionId, pending));
         }
 
-        Sm2Result result = sm2Algorithm.apply(new Sm2Input(card.getRepetitionCount(), card.getIntervalDays(), card.getEaseFactor(),
-                subItemIds.stream().map(qualitiesBySubItem::get).toList()));
+        Sm2Result result = sm2Algorithm.apply(Sm2Input.builder()
+                .repetitionCount(card.getRepetitionCount())
+                .intervalDays(card.getIntervalDays())
+                .easeFactor(card.getEaseFactor())
+                .qualitiesPerSubItem(subItemIds.stream().map(qualitiesBySubItem::get).toList())
+                .build());
         Instant now = Instant.now(clock);
         Instant nextReviewAt = now.plus(result.intervalDays(), ChronoUnit.DAYS);
-        CompletionResource completion = new CompletionResource(session.getId(), now, result.aggregateScore(),
-                card.getIntervalDays(), result.intervalDays(), nextReviewAt, result.easeFactor());
+        CompletionResource completion = CompletionResource.builder()
+                .sessionId(session.getId())
+                .completedAt(now)
+                .aggregateScore(result.aggregateScore())
+                .previousIntervalDays(card.getIntervalDays())
+                .nextIntervalDays(result.intervalDays())
+                .nextReviewAt(nextReviewAt)
+                .easeFactor(result.easeFactor())
+                .build();
         applyResult(session, card, result, now);
         return completion;
     }
@@ -177,8 +188,18 @@ public class ExerciseSessionService {
 
     private SessionResource toResource(ExerciseSession session, LearningCard card) {
         LearningItem item = card.getLearningItem();
-        return new SessionResource(session.getId(), card.getId(), item.getId(), item.getContentItemId(), item.getContentItemType(),
-                card.getExerciseType(), card.getVariantId(), resolveSubItemIds(card), session.getStartedAt(), session.getCompletedAt());
+        return SessionResource.builder()
+                .sessionId(session.getId())
+                .learningCardId(card.getId())
+                .learningItemId(item.getId())
+                .contentItemId(item.getContentItemId())
+                .contentItemType(item.getContentItemType())
+                .exerciseType(card.getExerciseType())
+                .variantId(card.getVariantId())
+                .subItemIds(resolveSubItemIds(card))
+                .startedAt(session.getStartedAt())
+                .completedAt(session.getCompletedAt())
+                .build();
     }
 
     private static @Nullable String answerText(Answer answer) {
