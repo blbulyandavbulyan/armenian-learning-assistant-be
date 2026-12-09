@@ -6,7 +6,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-import com.blbulyandavbulyan.larm.dao.entities.ContentItemType;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
 import com.blbulyandavbulyan.larm.dao.repository.DialoguePhraseRepository;
 import com.blbulyandavbulyan.larm.dao.repository.DialogueRepository;
@@ -29,11 +28,6 @@ public class DialogueContentItemResolver implements ContentItemResolver {
     private final DialogueSpeakerRepository dialogueSpeakerRepository;
 
     private final DialoguePhraseRepository dialoguePhraseRepository;
-
-    @Override
-    public ContentItemType supportedType() {
-        return ContentItemType.DIALOGUE;
-    }
 
     @Override
     public Set<ExerciseType> supportedExerciseTypes() {

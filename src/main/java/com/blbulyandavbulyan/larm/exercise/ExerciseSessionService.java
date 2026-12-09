@@ -19,13 +19,13 @@ import com.blbulyandavbulyan.larm.dao.entities.LearningItem;
 import com.blbulyandavbulyan.larm.dao.repository.ExerciseAttemptRepository;
 import com.blbulyandavbulyan.larm.dao.repository.ExerciseSessionRepository;
 import com.blbulyandavbulyan.larm.dao.repository.LearningCardRepository;
-import com.blbulyandavbulyan.larm.exercise.evaluation.AnswerEvaluators;
+import com.blbulyandavbulyan.larm.exercise.evaluation.AnswerEvaluatorProvider;
 import com.blbulyandavbulyan.larm.exercise.evaluation.Evaluation;
 import com.blbulyandavbulyan.larm.exercise.srs.Sm2Algorithm;
 import com.blbulyandavbulyan.larm.exercise.srs.Sm2Input;
 import com.blbulyandavbulyan.larm.exercise.srs.Sm2Result;
 import com.blbulyandavbulyan.larm.learning.ContentItemResolver;
-import com.blbulyandavbulyan.larm.learning.ContentItemResolvers;
+import com.blbulyandavbulyan.larm.learning.ContentItemResolverProvider;
 import com.blbulyandavbulyan.larm.learning.ExpectedAnswer;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -47,9 +47,9 @@ public class ExerciseSessionService {
 
     private final ExerciseAttemptRepository exerciseAttemptRepository;
 
-    private final ContentItemResolvers contentItemResolvers;
+    private final ContentItemResolverProvider contentItemResolverProvider;
 
-    private final AnswerEvaluators answerEvaluators;
+    private final AnswerEvaluatorProvider answerEvaluatorProvider;
 
     private final Sm2Algorithm sm2Algorithm;
 
@@ -98,14 +98,14 @@ public class ExerciseSessionService {
         ExerciseSession session = lockOpenSession(userId, sessionId);
         LearningCard card = session.getLearningCard();
         LearningItem item = card.getLearningItem();
-        ContentItemResolver resolver = contentItemResolvers.forType(item.getContentItemType());
+        ContentItemResolver resolver = contentItemResolverProvider.forType(item.getContentItemType());
         if (!resolver.resolveSubItemIds(item.getContentItemId(), card.getVariantId()).contains(command.contentSubItemId())) {
             throw subItemNotInSession(command.contentSubItemId(), sessionId);
         }
         ExpectedAnswer expected = resolver.resolveExpectedAnswer(item.getContentItemId(), command.contentSubItemId())
                 .orElseThrow(() -> subItemNotInSession(command.contentSubItemId(), sessionId));
 
-        Evaluation evaluation = answerEvaluators.forType(card.getExerciseType()).evaluate(expected, command.answer());
+        Evaluation evaluation = answerEvaluatorProvider.forType(card.getExerciseType()).evaluate(expected, command.answer());
         int quality = command.usedHint() ? Math.max(0, evaluation.rawQuality() - HINT_PENALTY) : evaluation.rawQuality();
         ExerciseAttempt attempt = exerciseAttemptRepository.save(ExerciseAttempt.builder()
                 .session(session)
@@ -189,7 +189,7 @@ public class ExerciseSessionService {
 
     private List<UUID> resolveSubItemIds(LearningCard card) {
         LearningItem item = card.getLearningItem();
-        return contentItemResolvers.forType(item.getContentItemType()).resolveSubItemIds(item.getContentItemId(), card.getVariantId());
+        return contentItemResolverProvider.forType(item.getContentItemType()).resolveSubItemIds(item.getContentItemId(), card.getVariantId());
     }
 
     private SessionResource toResource(ExerciseSession session, LearningCard card) {
