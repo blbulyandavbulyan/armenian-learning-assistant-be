@@ -118,8 +118,14 @@ public class ExerciseSessionService {
                 .correct(evaluation.correct())
                 .evaluatedAt(Instant.now(clock))
                 .build());
-        return new AttemptResultResource(attempt.getId(), command.contentSubItemId(), command.usedHint(), quality,
-                evaluation.correct(), evaluation.correct() ? null : expected.text());
+        return AttemptResultResource.builder()
+                .attemptId(attempt.getId())
+                .contentSubItemId(command.contentSubItemId())
+                .usedHint(command.usedHint())
+                .quality(quality)
+                .correct(evaluation.correct())
+                .expectedText(evaluation.correct() ? null : expected.text())
+                .build();
     }
 
     /**
