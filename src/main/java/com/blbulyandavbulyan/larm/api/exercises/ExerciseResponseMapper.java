@@ -105,7 +105,7 @@ class ExerciseResponseMapper {
 
     private static Answer toAnswer(AnswerRequest request) {
         return switch (request) {
-            case TextAnswerRequest text -> new TextAnswer(text.text());
+            case TextAnswerRequest(var text) -> new TextAnswer(text);
         };
     }
 

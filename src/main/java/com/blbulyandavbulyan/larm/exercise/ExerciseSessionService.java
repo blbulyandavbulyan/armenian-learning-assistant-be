@@ -183,7 +183,7 @@ public class ExerciseSessionService {
 
     private static @Nullable String answerText(Answer answer) {
         return switch (answer) {
-            case TextAnswer textAnswer -> textAnswer.text();
+            case TextAnswer(var text) -> text;
         };
     }
 
