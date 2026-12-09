@@ -24,7 +24,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 /**
  * This test class is intentionally written to prevent stupid and dumb bugs in JPA entities,
  * {@link org.hibernate.LazyInitializationException}, {@link StackOverflowError} and so on.
- * The {@link Transactional} with propogation = NOT_SUPPORTED here is intentionally,
+ * The {@link Transactional} with propagation = NOT_SUPPORTED here is intentionally,
  *  so that if we add it for some unknown reason on the parent class,
  *  this test won't become useless, which passes no matter what.
  **/
@@ -502,7 +502,7 @@ class JpaEntitiesIT extends BaseIT {
     void learningItemHashCode() {
         LearningItem item = transactionTemplate.execute(_ -> entityManager.find(LearningItem.class, LEARNING_ITEM_ID));
 
-        assertThatCode(() -> assertThat(item.hashCode()).isEqualTo("LearningItem".hashCode())).doesNotThrowAnyException();
+        assertThat(item).hasSameHashCodeAs("LearningItem");
     }
 
     @Test
@@ -531,7 +531,7 @@ class JpaEntitiesIT extends BaseIT {
     void learningCardHashCode() {
         LearningCard card = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, CARD_A_ID));
 
-        assertThatCode(() -> assertThat(card.hashCode()).isEqualTo("LearningCard".hashCode())).doesNotThrowAnyException();
+        assertThat(card).hasSameHashCodeAs("LearningCard");
     }
 
     @Test
@@ -560,7 +560,7 @@ class JpaEntitiesIT extends BaseIT {
     void exerciseSessionHashCode() {
         ExerciseSession session = transactionTemplate.execute(_ -> entityManager.find(ExerciseSession.class, IN_PROGRESS_SESSION_ID));
 
-        assertThatCode(() -> assertThat(session.hashCode()).isEqualTo("ExerciseSession".hashCode())).doesNotThrowAnyException();
+        assertThat(session).hasSameHashCodeAs("ExerciseSession");
     }
 
     @Test
@@ -589,6 +589,6 @@ class JpaEntitiesIT extends BaseIT {
     void exerciseAttemptHashCode() {
         ExerciseAttempt attempt = transactionTemplate.execute(_ -> entityManager.find(ExerciseAttempt.class, FIRST_ATTEMPT_ID));
 
-        assertThatCode(() -> assertThat(attempt.hashCode()).isEqualTo("ExerciseAttempt".hashCode())).doesNotThrowAnyException();
+        assertThat(attempt).hasSameHashCodeAs("ExerciseAttempt");
     }
 }
