@@ -36,16 +36,7 @@ public interface LearningCardRepository extends JpaRepository<LearningCard, UUID
               AND (:exerciseType IS NULL OR c.exerciseType = :exerciseType)
               AND (:contentItemType IS NULL OR i.contentItemType = :contentItemType)
             ORDER BY c.nextReviewAt ASC, c.id ASC
-            """,
-            countQuery =
-                    """
-                    SELECT COUNT(c) FROM LearningCard c JOIN c.learningItem i
-                    WHERE i.userId = :userId
-                      AND i.excludedAt IS NULL
-                      AND c.nextReviewAt <= :now
-                      AND (:exerciseType IS NULL OR c.exerciseType = :exerciseType)
-                      AND (:contentItemType IS NULL OR i.contentItemType = :contentItemType)
-                    """)
+            """)
     Page<LearningCard> findDueCards(@Param("userId") UUID userId,
                                     @Param("now") Instant now,
                                     @Param("exerciseType") @Nullable ExerciseType exerciseType,
