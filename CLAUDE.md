@@ -41,6 +41,48 @@ Request flow: `api` (controllers) → `core` (orchestrators) / domain services �
 
 ### Testing conventions
 
+INTEGRATION TESTS ARE THE MAIN TESTS IN THIS PROJECT!
+We do not mock services and write a bunch of stupid unit tests for them!
+Everything is tested via MockMvc hitting the API endpoint asserting the response and (if needed) the database state after that.
+The testcontainers are also used because of that.
+The only things which are mocked are "external dependencies", which I cannot just launch in a test container:
+* text-to-speech
+* LLM to which application might make a request
+* embedding model
+The reason why we do that, is because mocking services and unit testing them is stupid, if they can be just tested via the API itself.
+
+THE ONLY exception to this rule, is whenever something is a "complex algorithm" with a bunch of edge cases → then it must be unit tested, but it does not mean that we must "mock it" in integration tests!
+
+* `mvn verify` - launches ALL tests from the project unit + integration
+* `mvn test` - launches ONLY unit tests!
+
+The reason why I prefer integration tests in this case are:
+* easier to maintain the tests
+* easier to refactor the code, cause integration tests are coupled only to the API and the database schema (mostly, because sometimes we do `Mockito.verify` on a spy beans or so)
+* if everything is tested via unit tests only → it becomes fragile, everything is green, works together, but as soon as you launch the app, something breaks
+* this app INTERACTS with DATABASE mostly, so this is also the reason why integration tests are preferred here
+
+Therefore, if you asked to do something, for any change use `mvn verify` to launch ALL the tests.
+The pipeline here is not that slow, so it is not like it will run for hours.
+
+`mvn verify` needs Docker running, and if it isn't, stop and tell the user instead of falling back to mvn test, `mvn test` is never a substitute for `mvn verify`.
+**Never** report a change as verified or done unless `mvn verify` passed.
+
+#### Mutation testing
+Only run it if `mvn verify` passed.
+
+Keep in mind, that there is also mutation testing present, and making it so that as many mutations as possible are covered (if something is impossible to cover → report that and explain why) → is essential.
+Not just to get the "green checkmark" on github, but to get the truly working application which follows all the requirements.
+
+To run the mutation testing, run this command:
+```
+mvn test-compile org.pitest:pitest-maven:mutationCoverage
+```
+The mutation testing must be run after each feature implementation, to ensure that new code is properly tested.
+The mutation testing step is also included in the github pipeline, so the results could be fetched from there as well, if it already finished.
+Typically, local machine runs the mutation tests faster than github runner, so this is also important to consider in order to not wait for pipeline to finish.
+The mutation testing is the "pre final" step, before you say that you implemented the feature, you must run it first.
+
 - Integration tests extend `BaseIT`: Testcontainers Postgres, MockMvc, WireMock for Piper (`PiperWireMock`), and `@MockitoBean` for the Gemini `Client`, `EmbeddingModel` and `JwtDecoder`. After each test it truncates data (`sql-test-scripts/drop-all-data-after-test.sql`), clears caches and the temp storage dir.
 - Test data is seeded with SQL scripts in `src/test/resources/sql-test-scripts/`; request/expected-response JSON fixtures live under `src/test/resources/`. Object Mothers (`*Mother`) build test objects; `@WithMockDatabaseUser` sets up an authenticated user.
 - PMD requires JUnit 5 test classes/methods to be package-private.
