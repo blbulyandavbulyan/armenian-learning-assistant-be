@@ -13,7 +13,9 @@
       "aggregateScore": 80
     }
   ],
-  "page": 0,
-  "size": 20,
-  "totalElements": 1
+  "page": {
+    "number": 0,
+    "size": 20,
+    "totalElements": 1
+  }
 }

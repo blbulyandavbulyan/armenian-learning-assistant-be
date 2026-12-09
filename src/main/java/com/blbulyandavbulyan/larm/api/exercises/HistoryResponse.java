@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import com.blbulyandavbulyan.larm.api.common.PageResponse;
 import com.blbulyandavbulyan.larm.api.openapi.OpenApiConstants.Descriptions;
 import com.blbulyandavbulyan.larm.dao.entities.ContentItemType;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
@@ -16,14 +17,8 @@ public record HistoryResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
         List<HistoryItemResponse> items,
 
-        @Schema(description = Descriptions.PAGE, requiredMode = Schema.RequiredMode.REQUIRED)
-        int page,
-
-        @Schema(description = Descriptions.PAGE_SIZE, requiredMode = Schema.RequiredMode.REQUIRED)
-        int size,
-
-        @Schema(description = Descriptions.TOTAL_ELEMENTS, requiredMode = Schema.RequiredMode.REQUIRED)
-        long totalElements) {
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+        PageResponse page) {
 
     @Schema(name = "History Item Response")
     @Builder

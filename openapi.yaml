@@ -812,22 +812,10 @@ components:
           items:
             $ref: "#/components/schemas/History Item Response"
         page:
-          type: integer
-          format: int32
-          description: Zero-based page index
-        size:
-          type: integer
-          format: int32
-          description: Page size
-        totalElements:
-          type: integer
-          format: int64
-          description: Total number of matching elements
+          $ref: "#/components/schemas/Page Response"
       required:
       - items
       - page
-      - size
-      - totalElements
     Learning Card Response:
       type: object
       properties:
@@ -911,7 +899,29 @@ components:
       - contentItemType
       - enrolledAt
       - id
+<<<<<<< HEAD
 >>>>>>> a4cd0b4 (improved open api docs, added missing 200 response to ExercisesApi)
+=======
+    Page Response:
+      type: object
+      properties:
+        number:
+          type: integer
+          format: int32
+          description: Zero-based page index
+        size:
+          type: integer
+          format: int32
+          description: Page size
+        totalElements:
+          type: integer
+          format: int64
+          description: Total number of matching elements
+      required:
+      - number
+      - size
+      - totalElements
+>>>>>>> 924e075 (introduced PageResponse)
     Phrase Response:
       type: object
       properties:
@@ -1056,23 +1066,16 @@ components:
           items:
             $ref: "#/components/schemas/Queue Item Response"
         page:
-          type: integer
-          format: int32
-          description: Zero-based page index
-        size:
-          type: integer
-          format: int32
-          description: Page size
-        totalElements:
-          type: integer
-          format: int64
-          description: Total number of matching elements
+          $ref: "#/components/schemas/Page Response"
       required:
       - items
       - page
+<<<<<<< HEAD
       - size
       - totalElements
 >>>>>>> a4cd0b4 (improved open api docs, added missing 200 response to ExercisesApi)
+=======
+>>>>>>> 924e075 (introduced PageResponse)
     Save Dialogue Phrase Inner Request:
       type: object
       properties:
