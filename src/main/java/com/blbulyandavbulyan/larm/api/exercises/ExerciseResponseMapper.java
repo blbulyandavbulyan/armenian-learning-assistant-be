@@ -19,7 +19,11 @@ import org.springframework.stereotype.Component;
 class ExerciseResponseMapper {
 
     AttemptCommand toCommand(AttemptRequest request) {
-        return new AttemptCommand(request.contentSubItemId(), request.usedHint(), toAnswer(request.answer()));
+        return AttemptCommand.builder()
+                .contentSubItemId(request.contentSubItemId())
+                .usedHint(request.usedHint())
+                .answer(toAnswer(request.answer()))
+                .build();
     }
 
     SessionResponse toResponse(SessionResource session) {
@@ -38,9 +42,9 @@ class ExerciseResponseMapper {
     }
 
     SessionStatusResponse toResponse(SessionStatusResource status) {
-        return new SessionStatusResponse(
-                toResponse(status.session()),
-                status.attemptedSubItems().stream()
+        return SessionStatusResponse.builder()
+                .session(toResponse(status.session()))
+                .attemptedSubItems(status.attemptedSubItems().stream()
                         .map(subItem -> new SessionStatusResponse.AttemptedSubItemResponse(subItem.contentSubItemId(),
                                 subItem.attempts().stream()
                                         .map(attempt -> SessionStatusResponse.AttemptHistoryResponse.builder()
@@ -53,8 +57,9 @@ class ExerciseResponseMapper {
                                                 .evaluatedAt(attempt.evaluatedAt())
                                                 .build())
                                         .toList()))
-                        .toList(),
-                status.pendingSubItemIds());
+                        .toList())
+                .pendingSubItemIds(status.pendingSubItemIds())
+                .build();
     }
 
     AttemptResponse toResponse(AttemptResultResource result) {
@@ -69,9 +74,17 @@ class ExerciseResponseMapper {
     }
 
     CompleteSessionResponse toResponse(CompletionResource completion) {
-        return new CompleteSessionResponse(completion.sessionId(), completion.completedAt(), completion.aggregateScore(),
-                new CompleteSessionResponse.CardUpdateResponse(completion.previousIntervalDays(), completion.nextIntervalDays(),
-                        completion.nextReviewAt(), completion.easeFactor()));
+        return CompleteSessionResponse.builder()
+                .sessionId(completion.sessionId())
+                .completedAt(completion.completedAt())
+                .aggregateScore(completion.aggregateScore())
+                .cardUpdate(CompleteSessionResponse.CardUpdateResponse.builder()
+                        .previousIntervalDays(completion.previousIntervalDays())
+                        .nextIntervalDays(completion.nextIntervalDays())
+                        .nextReviewAt(completion.nextReviewAt())
+                        .easeFactor(completion.easeFactor())
+                        .build())
+                .build();
     }
 
     QueueResponse toQueueResponse(Page<DueCardResource> page) {
