@@ -22,20 +22,16 @@ public class TypingAnswerEvaluator implements AnswerEvaluator {
     private static final int MAX_QUALITY = 5;
 
     private static final Pattern PUNCTUATION = Pattern.compile("\\p{P}+");
+    private static final ExerciseType SUPPORTED_TYPE = ExerciseType.TYPING;
 
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
     private final LevenshteinDistance levenshteinDistance;
 
     @Override
-    public ExerciseType supportedType() {
-        return ExerciseType.TYPING;
-    }
-
-    @Override
     public Evaluation evaluate(ExpectedAnswer expected, Answer answer) {
         if (!(answer instanceof TextAnswer(String typedText))) {
-            throw new UnsupportedAnswerTypeException(answer.type(), supportedType());
+            throw new UnsupportedAnswerTypeException(answer.type(), SUPPORTED_TYPE);
         }
         String expectedText = normalize(expected.text());
         String actualText = normalize(typedText);
