@@ -3,6 +3,7 @@ package com.blbulyandavbulyan.larm.api.exercises;
 import java.util.List;
 import java.util.function.Function;
 
+import com.blbulyandavbulyan.larm.api.common.PageResponse;
 import com.blbulyandavbulyan.larm.exercise.AttemptResource;
 import com.blbulyandavbulyan.larm.exercise.AttemptResultResource;
 import com.blbulyandavbulyan.larm.exercise.CompletionResource;
@@ -90,7 +91,7 @@ class ExerciseResponseMapper {
     }
 
     QueueResponse toQueueResponse(Page<DueCardResource> page) {
-        return new QueueResponse(mapContent(page, this::toQueueItemResponse), page.getNumber(), page.getSize(), page.getTotalElements());
+        return new QueueResponse(mapContent(page, this::toQueueItemResponse), PageResponse.from(page));
     }
 
     private QueueResponse.QueueItemResponse toQueueItemResponse(DueCardResource card) {
@@ -108,8 +109,7 @@ class ExerciseResponseMapper {
     }
 
     HistoryResponse toHistoryResponse(Page<HistoryItemResource> page) {
-        return new HistoryResponse(mapContent(page, this::toHistoryItemResponse),
-                page.getNumber(), page.getSize(), page.getTotalElements());
+        return new HistoryResponse(mapContent(page, this::toHistoryItemResponse), PageResponse.from(page));
     }
 
     private HistoryResponse.HistoryItemResponse toHistoryItemResponse(HistoryItemResource item) {

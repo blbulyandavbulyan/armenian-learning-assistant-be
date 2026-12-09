@@ -1,1 +1,8 @@
-{ "items": [], "page": 0, "size": 20, "totalElements": 0 }
+{
+  "items": [],
+  "page": {
+    "number": 0,
+    "size": 20,
+    "totalElements": 0
+  }
+}
