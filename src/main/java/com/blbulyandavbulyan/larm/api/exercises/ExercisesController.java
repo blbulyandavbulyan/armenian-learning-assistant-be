@@ -36,14 +36,15 @@ class ExercisesController implements ExercisesApi {
 
     private final ExerciseHistoryService exerciseHistoryService;
 
-    private final ExerciseResponseMapper mapper;
+    private final ExerciseResponseMapper responseMapper;
+    private final ExerciseRequestMapper requestMapper;
 
     @Override
     public QueueResponse getQueue(DatabaseUserJwtAuthenticationToken auth, @Nullable ExerciseType exerciseType,
                                   @Nullable ContentItemType contentItemType, int page, int size) {
         final Page<DueCardResource> dueCards = exerciseQueueService.getDueCards(auth.getUserId(), exerciseType,
                 contentItemType, PageRequest.of(page, size));
-        return mapper.toQueueResponse(dueCards);
+        return responseMapper.toQueueResponse(dueCards);
     }
 
     @Override
@@ -51,26 +52,26 @@ class ExercisesController implements ExercisesApi {
         final SessionStartResult result = exerciseSessionService.startSession(auth.getUserId(), request.learningCardId());
         return ResponseEntity
                 .status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
-                .body(mapper.toSessionResponse(result.session()));
+                .body(responseMapper.toSessionResponse(result.session()));
     }
 
     @Override
     public SessionStatusResponse getSession(DatabaseUserJwtAuthenticationToken auth, UUID sessionId) {
         final SessionStatusResource session = exerciseSessionService.getSession(auth.getUserId(), sessionId);
-        return mapper.toSessionStatusResponse(session);
+        return responseMapper.toSessionStatusResponse(session);
     }
 
     @Override
     public AttemptResponse submitAttempt(DatabaseUserJwtAuthenticationToken auth, UUID sessionId, AttemptRequest request) {
-        final AttemptCommand command = mapper.toCommand(request);
+        final AttemptCommand command = requestMapper.toCommand(request);
         final AttemptResultResource result = exerciseSessionService.submitAttempt(auth.getUserId(), sessionId, command);
-        return mapper.toAttemptResponse(result);
+        return responseMapper.toAttemptResponse(result);
     }
 
     @Override
     public CompleteSessionResponse completeSession(DatabaseUserJwtAuthenticationToken auth, UUID sessionId) {
         final CompletionResource completion = exerciseSessionService.completeSession(auth.getUserId(), sessionId);
-        return mapper.toCompleteSessionResponse(completion);
+        return responseMapper.toCompleteSessionResponse(completion);
     }
 
     @Override
@@ -79,6 +80,6 @@ class ExercisesController implements ExercisesApi {
                                       int page, int size) {
         final Page<HistoryItemResource> history = exerciseHistoryService.getHistory(auth.getUserId(), from, to, exerciseType,
                 contentItemType, PageRequest.of(page, size));
-        return mapper.toHistoryResponse(history);
+        return responseMapper.toHistoryResponse(history);
     }
 }
