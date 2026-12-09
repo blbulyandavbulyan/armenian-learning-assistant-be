@@ -5,13 +5,20 @@ import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.dao.entities.ContentItemType;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
+import com.blbulyandavbulyan.larm.exercise.AttemptCommand;
+import com.blbulyandavbulyan.larm.exercise.AttemptResultResource;
+import com.blbulyandavbulyan.larm.exercise.CompletionResource;
+import com.blbulyandavbulyan.larm.exercise.DueCardResource;
 import com.blbulyandavbulyan.larm.exercise.ExerciseHistoryService;
 import com.blbulyandavbulyan.larm.exercise.ExerciseQueueService;
 import com.blbulyandavbulyan.larm.exercise.ExerciseSessionService;
+import com.blbulyandavbulyan.larm.exercise.HistoryItemResource;
 import com.blbulyandavbulyan.larm.exercise.SessionStartResult;
+import com.blbulyandavbulyan.larm.exercise.SessionStatusResource;
 import com.blbulyandavbulyan.larm.security.DatabaseUserJwtAuthenticationToken;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,36 +41,44 @@ class ExercisesController implements ExercisesApi {
     @Override
     public QueueResponse getQueue(DatabaseUserJwtAuthenticationToken auth, @Nullable ExerciseType exerciseType,
                                   @Nullable ContentItemType contentItemType, int page, int size) {
-        return mapper.toQueueResponse(
-                exerciseQueueService.getDueCards(auth.getUserId(), exerciseType, contentItemType, PageRequest.of(page, size)));
+        final Page<DueCardResource> dueCards = exerciseQueueService.getDueCards(auth.getUserId(), exerciseType,
+                contentItemType, PageRequest.of(page, size));
+        return mapper.toQueueResponse(dueCards);
     }
 
     @Override
     public ResponseEntity<SessionResponse> startSession(DatabaseUserJwtAuthenticationToken auth, StartSessionRequest request) {
-        SessionStartResult result = exerciseSessionService.startSession(auth.getUserId(), request.learningCardId());
-        return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK).body(mapper.toSessionResponse(result.session()));
+        final SessionStartResult result = exerciseSessionService.startSession(auth.getUserId(), request.learningCardId());
+        return ResponseEntity
+                .status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
+                .body(mapper.toSessionResponse(result.session()));
     }
 
     @Override
     public SessionStatusResponse getSession(DatabaseUserJwtAuthenticationToken auth, UUID sessionId) {
-        return mapper.toSessionStatusResponse(exerciseSessionService.getSession(auth.getUserId(), sessionId));
+        final SessionStatusResource session = exerciseSessionService.getSession(auth.getUserId(), sessionId);
+        return mapper.toSessionStatusResponse(session);
     }
 
     @Override
     public AttemptResponse submitAttempt(DatabaseUserJwtAuthenticationToken auth, UUID sessionId, AttemptRequest request) {
-        return mapper.toAttemptResponse(exerciseSessionService.submitAttempt(auth.getUserId(), sessionId, mapper.toCommand(request)));
+        final AttemptCommand command = mapper.toCommand(request);
+        final AttemptResultResource result = exerciseSessionService.submitAttempt(auth.getUserId(), sessionId, command);
+        return mapper.toAttemptResponse(result);
     }
 
     @Override
     public CompleteSessionResponse completeSession(DatabaseUserJwtAuthenticationToken auth, UUID sessionId) {
-        return mapper.toCompleteSessionResponse(exerciseSessionService.completeSession(auth.getUserId(), sessionId));
+        final CompletionResource completion = exerciseSessionService.completeSession(auth.getUserId(), sessionId);
+        return mapper.toCompleteSessionResponse(completion);
     }
 
     @Override
     public HistoryResponse getHistory(DatabaseUserJwtAuthenticationToken auth, @Nullable Instant from, @Nullable Instant to,
                                       @Nullable ExerciseType exerciseType, @Nullable ContentItemType contentItemType,
                                       int page, int size) {
-        return mapper.toHistoryResponse(exerciseHistoryService.getHistory(auth.getUserId(), from, to, exerciseType,
-                contentItemType, PageRequest.of(page, size)));
+        final Page<HistoryItemResource> history = exerciseHistoryService.getHistory(auth.getUserId(), from, to, exerciseType,
+                contentItemType, PageRequest.of(page, size));
+        return mapper.toHistoryResponse(history);
     }
 }
