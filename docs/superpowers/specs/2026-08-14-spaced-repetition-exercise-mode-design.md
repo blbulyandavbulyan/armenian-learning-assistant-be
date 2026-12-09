@@ -472,9 +472,9 @@ the transaction. With `open-in-view: false`, mapping lazy entities in a controll
 |---|---|
 | `dao.entities` | `LearningItem`, `LearningCard`, `ExerciseSession`, `ExerciseAttempt`, enums `ContentItemType`, `ExerciseType`, `AnswerType` |
 | `dao.repository` | repositories for the four entities; `DialoguePhraseRepository`, `DialogueSpeakerRepository` (read queries for the resolver) |
-| `learning` | `ContentItemResolver`, `ContentItemResolvers` (lookup by type), `ExpectedAnswer`, `LearningItemService`, resource records |
+| `learning` | `ContentItemResolver`, `ContentItemResolverProvider` (lookup by type), `ExpectedAnswer`, `LearningItemService`, resource records |
 | `exercise` | `ExerciseSessionService`, `ExerciseQueueService`, `ExerciseHistoryService`, `Answer`/`TextAnswer`, resource records |
-| `exercise.evaluation` | `AnswerEvaluator`, `AnswerEvaluators`, `Evaluation`, `TypingAnswerEvaluator`, `UnsupportedAnswerTypeException` |
+| `exercise.evaluation` | `AnswerEvaluator`, `AnswerEvaluatorProvider`, `Evaluation`, `TypingAnswerEvaluator`, `UnsupportedAnswerTypeException` |
 | `exercise.srs` | `Sm2Algorithm`, `Sm2Input`, `Sm2Result` |
 | `dialogue` | `DialogueContentItemResolver` |
 | `core.exception` | existing `EntityNotFoundException` (404), new `ConflictException` (409) |

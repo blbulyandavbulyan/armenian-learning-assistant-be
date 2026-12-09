@@ -32,7 +32,7 @@ public class LearningItemService {
 
     private final LearningCardRepository learningCardRepository;
 
-    private final ContentItemResolvers contentItemResolvers;
+    private final ContentItemResolverProvider contentItemResolverProvider;
 
     private final Clock clock;
 
@@ -41,7 +41,7 @@ public class LearningItemService {
      */
     @Transactional
     public EnrolmentResult enrol(UUID userId, UUID contentItemId, ContentItemType contentItemType) {
-        ContentItemResolver resolver = contentItemResolvers.forType(contentItemType);
+        ContentItemResolver resolver = contentItemResolverProvider.forType(contentItemType);
         if (!resolver.exists(contentItemId)) {
             throw new EntityNotFoundException("Content item %s of type %s not found".formatted(contentItemId, contentItemType));
         }

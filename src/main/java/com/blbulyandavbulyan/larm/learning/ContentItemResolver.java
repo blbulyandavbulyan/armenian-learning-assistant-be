@@ -5,7 +5,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-import com.blbulyandavbulyan.larm.dao.entities.ContentItemType;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
 import org.jspecify.annotations.Nullable;
 
@@ -13,8 +12,6 @@ import org.jspecify.annotations.Nullable;
  * Gives the exercise engine access to one content type without it knowing that type's tables.
  */
 public interface ContentItemResolver {
-
-    ContentItemType supportedType();
 
     /**
      * Exercise types offered for this content type; enrolment creates one card per type and variant.
