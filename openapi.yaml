@@ -190,21 +190,25 @@ paths:
           type: string
           enum:
           - DIALOGUE
-      - in: query
+      - description: "One-based page number, the first page is 1"
+        in: query
         name: page
         required: false
         schema:
           type: integer
           format: int32
-          default: 0
-          minimum: 0
-      - in: query
+          default: 1
+          description: "One-based page number, the first page is 1"
+          minimum: 1
+      - description: Page size
+        in: query
         name: size
         required: false
         schema:
           type: integer
           format: int32
           default: 20
+          description: Page size
           maximum: 100
           minimum: 1
       responses:
@@ -241,21 +245,25 @@ paths:
           type: string
           enum:
           - DIALOGUE
-      - in: query
+      - description: "One-based page number, the first page is 1"
+        in: query
         name: page
         required: false
         schema:
           type: integer
           format: int32
-          default: 0
-          minimum: 0
-      - in: query
+          default: 1
+          description: "One-based page number, the first page is 1"
+          minimum: 1
+      - description: Page size
+        in: query
         name: size
         required: false
         schema:
           type: integer
           format: int32
           default: 20
+          description: Page size
           maximum: 100
           minimum: 1
       responses:
@@ -908,7 +916,8 @@ components:
         number:
           type: integer
           format: int32
-          description: Zero-based page index
+          description: "One-based page number, the first page is 1"
+          minimum: 1
         size:
           type: integer
           format: int32
