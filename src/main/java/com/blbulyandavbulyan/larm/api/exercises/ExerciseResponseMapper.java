@@ -5,12 +5,14 @@ import java.util.function.Function;
 
 import com.blbulyandavbulyan.larm.exercise.Answer;
 import com.blbulyandavbulyan.larm.exercise.AttemptCommand;
+import com.blbulyandavbulyan.larm.exercise.AttemptResource;
 import com.blbulyandavbulyan.larm.exercise.AttemptResultResource;
 import com.blbulyandavbulyan.larm.exercise.CompletionResource;
 import com.blbulyandavbulyan.larm.exercise.DueCardResource;
 import com.blbulyandavbulyan.larm.exercise.HistoryItemResource;
 import com.blbulyandavbulyan.larm.exercise.SessionResource;
 import com.blbulyandavbulyan.larm.exercise.SessionStatusResource;
+import com.blbulyandavbulyan.larm.exercise.SubItemAttemptsResource;
 import com.blbulyandavbulyan.larm.exercise.TextAnswer;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
@@ -26,7 +28,7 @@ class ExerciseResponseMapper {
                 .build();
     }
 
-    SessionResponse toResponse(SessionResource session) {
+    SessionResponse toSessionResponse(SessionResource session) {
         return SessionResponse.builder()
                 .sessionId(session.sessionId())
                 .learningCardId(session.learningCardId())
@@ -41,28 +43,39 @@ class ExerciseResponseMapper {
                 .build();
     }
 
-    SessionStatusResponse toResponse(SessionStatusResource status) {
+    SessionStatusResponse toSessionStatusResponse(SessionStatusResource status) {
         return SessionStatusResponse.builder()
-                .session(toResponse(status.session()))
+                .session(toSessionResponse(status.session()))
                 .attemptedSubItems(status.attemptedSubItems().stream()
-                        .map(subItem -> new SessionStatusResponse.AttemptedSubItemResponse(subItem.contentSubItemId(),
-                                subItem.attempts().stream()
-                                        .map(attempt -> SessionStatusResponse.AttemptHistoryResponse.builder()
-                                                .attemptId(attempt.attemptId())
-                                                .answerType(attempt.answerType())
-                                                .answerText(attempt.answerText())
-                                                .usedHint(attempt.usedHint())
-                                                .quality(attempt.quality())
-                                                .correct(attempt.correct())
-                                                .evaluatedAt(attempt.evaluatedAt())
-                                                .build())
-                                        .toList()))
+                        .map(this::toAttemptedSubItemResponse)
                         .toList())
                 .pendingSubItemIds(status.pendingSubItemIds())
                 .build();
     }
 
-    AttemptResponse toResponse(AttemptResultResource result) {
+    private SessionStatusResponse.AttemptedSubItemResponse toAttemptedSubItemResponse(SubItemAttemptsResource subItem) {
+        return SessionStatusResponse.AttemptedSubItemResponse.builder()
+                .contentSubItemId(subItem.contentSubItemId())
+                .attempts(subItem.attempts().stream()
+                        .map(this::toAttemptHistoryResponse)
+                        .toList())
+                .build();
+
+    }
+
+    private SessionStatusResponse.AttemptHistoryResponse toAttemptHistoryResponse(AttemptResource attempt) {
+        return SessionStatusResponse.AttemptHistoryResponse.builder()
+                .attemptId(attempt.attemptId())
+                .answerType(attempt.answerType())
+                .answerText(attempt.answerText())
+                .usedHint(attempt.usedHint())
+                .quality(attempt.quality())
+                .correct(attempt.correct())
+                .evaluatedAt(attempt.evaluatedAt())
+                .build();
+    }
+
+    AttemptResponse toAttemptResponse(AttemptResultResource result) {
         return AttemptResponse.builder()
                 .attemptId(result.attemptId())
                 .contentSubItemId(result.contentSubItemId())
@@ -73,7 +86,7 @@ class ExerciseResponseMapper {
                 .build();
     }
 
-    CompleteSessionResponse toResponse(CompletionResource completion) {
+    CompleteSessionResponse toCompleteSessionResponse(CompletionResource completion) {
         return CompleteSessionResponse.builder()
                 .sessionId(completion.sessionId())
                 .completedAt(completion.completedAt())

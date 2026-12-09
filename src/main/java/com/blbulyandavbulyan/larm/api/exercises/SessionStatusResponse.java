@@ -22,6 +22,7 @@ public record SessionStatusResponse(
         @Schema(description = Descriptions.PENDING_SUB_ITEM_IDS, requiredMode = Schema.RequiredMode.REQUIRED)
         List<UUID> pendingSubItemIds) {
 
+    @Builder
     @Schema(name = "Attempted Sub Item Response")
     public record AttemptedSubItemResponse(
             @Schema(description = Descriptions.SUB_ITEM_ID, requiredMode = Schema.RequiredMode.REQUIRED)
