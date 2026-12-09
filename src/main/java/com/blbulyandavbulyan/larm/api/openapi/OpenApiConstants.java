@@ -65,7 +65,7 @@ public interface OpenApiConstants {
         String AGGREGATE_SCORE = "Session score 0-100";
         String PREVIOUS_INTERVAL_DAYS = "Review interval in days before this session";
         String NEXT_INTERVAL_DAYS = "Review interval in days after this session";
-        String PAGE = "Zero-based page index";
+        String PAGE = "One-based page number, the first page is 1";
         String PAGE_SIZE = "Page size";
         String TOTAL_ELEMENTS = "Total number of matching elements";
     }
