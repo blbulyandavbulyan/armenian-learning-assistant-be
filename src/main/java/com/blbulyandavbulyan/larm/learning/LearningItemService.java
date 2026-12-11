@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import com.blbulyandavbulyan.larm.core.exception.EntityNotFoundException;
+import com.blbulyandavbulyan.larm.core.exception.ReferencedEntityNotFoundException;
 import com.blbulyandavbulyan.larm.dao.entities.ContentItemType;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
 import com.blbulyandavbulyan.larm.dao.entities.LearningCard;
@@ -43,7 +43,7 @@ public class LearningItemService {
     public EnrolmentResult enrol(UUID userId, UUID contentItemId, ContentItemType contentItemType) {
         ContentItemResolver resolver = contentItemResolverProvider.forType(contentItemType);
         if (!resolver.exists(contentItemId)) {
-            throw new EntityNotFoundException("Content item %s of type %s not found".formatted(contentItemId, contentItemType));
+            throw new ReferencedEntityNotFoundException(new ContentItemNotFoundException(contentItemId, contentItemType));
         }
         Instant now = Instant.now(clock);
         Optional<LearningItem> existing = learningItemRepository
@@ -72,8 +72,7 @@ public class LearningItemService {
         return learningItemRepository.findByUserIdAndContentItemIdAndContentItemType(userId, contentItemId, contentItemType)
                 .filter(item -> !item.isExcluded())
                 .map(LearningItemResource::from)
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "No active learning item for content item %s of type %s".formatted(contentItemId, contentItemType)));
+                .orElseThrow(() -> new ActiveLearningItemNotFoundException(contentItemId, contentItemType));
     }
 
     @Transactional(readOnly = true)
@@ -86,7 +85,7 @@ public class LearningItemService {
 
     private LearningItem findOwned(UUID userId, UUID learningItemId) {
         return learningItemRepository.findByIdAndUserId(learningItemId, userId)
-                .orElseThrow(() -> new EntityNotFoundException("Learning item %s not found".formatted(learningItemId)));
+                .orElseThrow(() -> new LearningItemNotFoundException(learningItemId));
     }
 
     private void createMissingCards(LearningItem item, ContentItemResolver resolver, Instant now) {

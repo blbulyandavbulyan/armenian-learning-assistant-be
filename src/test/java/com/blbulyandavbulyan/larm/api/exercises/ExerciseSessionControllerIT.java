@@ -24,6 +24,7 @@ import static com.blbulyandavbulyan.larm.TestUtils.readResourceToString;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.CARD_A_ID;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.COMPLETED_SESSION_ID;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.IN_PROGRESS_SESSION_ID;
+import static com.blbulyandavbulyan.larm.srs.SrsTestData.LEARNING_ITEM_ID;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.LINE_1_ID;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.LINE_2_ID;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.LINE_3_ID;
@@ -90,7 +91,10 @@ class ExerciseSessionControllerIT extends BaseIT {
     @Test
     @Sql(Fixtures.EXCLUDE_ACTIVE_LEARNING_ITEM)
     void startSession_whenLearningItemExcluded() throws Exception {
-        startSessionFor(CARD_A_ID).andExpect(status().isConflict());
+        startSessionFor(CARD_A_ID)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.type").value("/problems/learning-item-excluded"))
+                .andExpect(jsonPath("$.detail").value("Learning item %s is excluded".formatted(LEARNING_ITEM_ID)));
 
         assertThat(exerciseSessionRepository.count()).isZero();
     }
@@ -98,7 +102,10 @@ class ExerciseSessionControllerIT extends BaseIT {
     @Test
     @Sql(Fixtures.OTHER_USER_LEARNING_ITEM)
     void startSession_whenCardOwnedByOtherUser() throws Exception {
-        startSessionFor(OTHER_USER_CARD_A_ID).andExpect(status().isNotFound());
+        startSessionFor(OTHER_USER_CARD_A_ID)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.type").value("/problems/learning-card-not-found"))
+                .andExpect(jsonPath("$.detail").value("Learning card %s not found".formatted(OTHER_USER_CARD_A_ID)));
 
         assertThat(exerciseSessionRepository.count()).isZero();
     }
@@ -146,7 +153,9 @@ class ExerciseSessionControllerIT extends BaseIT {
     @Sql(Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_forOtherSpeakersLine() throws Exception {
         submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_2_ID, false, "Բարեւ ձեզ, խնդրում եմ մեկ հաց:")
-                .andExpect(status().isConflict());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.type").value("/problems/sub-item-not-in-session"))
+                .andExpect(jsonPath("$.detail").value("Sub-item %s is not part of session %s".formatted(LINE_2_ID, IN_PROGRESS_SESSION_ID)));
 
         assertThat(exerciseAttemptRepository.count()).isZero();
     }
@@ -155,7 +164,9 @@ class ExerciseSessionControllerIT extends BaseIT {
     @Sql(Fixtures.COMPLETED_SESSION)
     void submitAttempt_whenSessionCompleted() throws Exception {
         submitTextAttempt(COMPLETED_SESSION_ID, LINE_2_ID, false, "Բարեւ ձեզ, խնդրում եմ մեկ հաց:")
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.type").value("/problems/exercise-session-completed"))
+                .andExpect(jsonPath("$.detail").value("Session %s is already completed".formatted(COMPLETED_SESSION_ID)));
 
         assertThat(exerciseAttemptRepository.count()).isEqualTo(1);
     }
@@ -164,7 +175,9 @@ class ExerciseSessionControllerIT extends BaseIT {
     @Sql({Fixtures.OTHER_USER_LEARNING_ITEM, Fixtures.OTHER_USER_SESSION})
     void submitAttempt_whenSessionOwnedByOtherUser() throws Exception {
         submitTextAttempt(OTHER_USER_SESSION_ID, LINE_1_ID, false, "Բարեւ ձեզ")
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.type").value("/problems/exercise-session-not-found"))
+                .andExpect(jsonPath("$.detail").value("Exercise session %s not found".formatted(OTHER_USER_SESSION_ID)));
 
         assertThat(exerciseAttemptRepository.count()).isZero();
     }
@@ -226,7 +239,9 @@ class ExerciseSessionControllerIT extends BaseIT {
     @Sql({Fixtures.OTHER_USER_LEARNING_ITEM, Fixtures.OTHER_USER_SESSION})
     void getSession_whenSessionOwnedByOtherUser() throws Exception {
         mockMvc.perform(get(RequestMapping.SESSION, OTHER_USER_SESSION_ID))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.type").value("/problems/exercise-session-not-found"))
+                .andExpect(jsonPath("$.detail").value("Exercise session %s not found".formatted(OTHER_USER_SESSION_ID)));
     }
 
     // ======================== complete ========================
@@ -256,7 +271,10 @@ class ExerciseSessionControllerIT extends BaseIT {
     @Sql({Fixtures.IN_PROGRESS_SESSION, Fixtures.FIRST_LINE_ATTEMPTS})
     void completeSession_whenSubItemsPending() throws Exception {
         mockMvc.perform(post(RequestMapping.COMPLETE, IN_PROGRESS_SESSION_ID))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.type").value("/problems/pending-sub-items"))
+                .andExpect(jsonPath("$.detail")
+                        .value("Session %s has sub-items without attempts: [%s]".formatted(IN_PROGRESS_SESSION_ID, LINE_3_ID)));
 
         assertThat(exerciseSessionRepository.findById(IN_PROGRESS_SESSION_ID)).hasValueSatisfying(session ->
                 assertThat(session.getCompletedAt()).isNull());
@@ -268,7 +286,9 @@ class ExerciseSessionControllerIT extends BaseIT {
     @Sql(Fixtures.COMPLETED_SESSION)
     void completeSession_whenAlreadyCompleted() throws Exception {
         mockMvc.perform(post(RequestMapping.COMPLETE, COMPLETED_SESSION_ID))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.type").value("/problems/exercise-session-completed"))
+                .andExpect(jsonPath("$.detail").value("Session %s is already completed".formatted(COMPLETED_SESSION_ID)));
 
         assertThat(exerciseSessionRepository.findById(COMPLETED_SESSION_ID)).hasValueSatisfying(session ->
                 assertThat(session.getAggregateScore()).isEqualTo(80));

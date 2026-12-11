@@ -4,7 +4,6 @@ import java.text.Normalizer;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
-import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
 import com.blbulyandavbulyan.larm.exercise.Answer;
 import com.blbulyandavbulyan.larm.exercise.TextAnswer;
 import com.blbulyandavbulyan.larm.learning.ExpectedAnswer;
@@ -22,7 +21,6 @@ public class TypingAnswerEvaluator implements AnswerEvaluator {
     private static final int MAX_QUALITY = 5;
 
     private static final Pattern PUNCTUATION = Pattern.compile("\\p{P}+");
-    private static final ExerciseType SUPPORTED_TYPE = ExerciseType.TYPING;
 
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
@@ -31,7 +29,7 @@ public class TypingAnswerEvaluator implements AnswerEvaluator {
     @Override
     public Evaluation evaluate(ExpectedAnswer expected, Answer answer) {
         if (!(answer instanceof TextAnswer(String typedText))) {
-            throw new UnsupportedAnswerTypeException(answer.type(), SUPPORTED_TYPE);
+            throw new IllegalArgumentException("Unsupported answer type: " + answer.type());
         }
         String expectedText = normalize(expected.text());
         String actualText = normalize(typedText);

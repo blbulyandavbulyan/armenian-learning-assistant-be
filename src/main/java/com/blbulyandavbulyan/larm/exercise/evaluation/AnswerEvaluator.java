@@ -11,7 +11,7 @@ public interface AnswerEvaluator {
     /**
      * Evaluates the answer against the expected answer.
      *
-     * @throws UnsupportedAnswerTypeException if the answer type cannot be used for this exercise type
+     * @throws IllegalArgumentException if the answer type cannot be used for this exercise type
      */
     Evaluation evaluate(ExpectedAnswer expected, Answer answer);
 }

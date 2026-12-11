@@ -10,15 +10,13 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import com.blbulyandavbulyan.larm.core.exception.ConflictException;
-import com.blbulyandavbulyan.larm.core.exception.EntityNotFoundException;
+import com.blbulyandavbulyan.larm.core.exception.ReferencedEntityNotFoundException;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseAttempt;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseSession;
 import com.blbulyandavbulyan.larm.dao.entities.LearningCard;
 import com.blbulyandavbulyan.larm.dao.entities.LearningItem;
 import com.blbulyandavbulyan.larm.dao.repository.ExerciseAttemptRepository;
 import com.blbulyandavbulyan.larm.dao.repository.ExerciseSessionRepository;
-import com.blbulyandavbulyan.larm.dao.repository.LearningCardRepository;
 import com.blbulyandavbulyan.larm.exercise.evaluation.AnswerEvaluatorProvider;
 import com.blbulyandavbulyan.larm.exercise.evaluation.Evaluation;
 import com.blbulyandavbulyan.larm.exercise.srs.Sm2Algorithm;
@@ -27,6 +25,8 @@ import com.blbulyandavbulyan.larm.exercise.srs.Sm2Result;
 import com.blbulyandavbulyan.larm.learning.ContentItemResolver;
 import com.blbulyandavbulyan.larm.learning.ContentItemResolverProvider;
 import com.blbulyandavbulyan.larm.learning.ExpectedAnswer;
+import com.blbulyandavbulyan.larm.learning.LearningCardNotFoundException;
+import com.blbulyandavbulyan.larm.learning.LearningCardService;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
@@ -41,7 +41,7 @@ public class ExerciseSessionService {
 
     static final int HINT_PENALTY = 1;
 
-    private final LearningCardRepository learningCardRepository;
+    private final LearningCardService learningCardService;
 
     private final ExerciseSessionRepository exerciseSessionRepository;
 
@@ -60,10 +60,9 @@ public class ExerciseSessionService {
      */
     @Transactional
     public SessionStartResult startSession(UUID userId, UUID learningCardId) {
-        LearningCard card = learningCardRepository.findByIdAndUserIdForUpdate(learningCardId, userId)
-                .orElseThrow(() -> new EntityNotFoundException("Learning card %s not found".formatted(learningCardId)));
+        final LearningCard card = findReferencedCardForUpdate(userId, learningCardId);
         if (card.getLearningItem().isExcluded()) {
-            throw new ConflictException("Learning item %s is excluded".formatted(card.getLearningItem().getId()));
+            throw new LearningItemExcludedException(card.getLearningItem().getId());
         }
         Optional<ExerciseSession> openSession = exerciseSessionRepository.findByLearningCardIdAndCompletedAtIsNull(card.getId());
         ExerciseSession session = openSession.orElseGet(() -> exerciseSessionRepository.save(ExerciseSession.builder()
@@ -77,7 +76,7 @@ public class ExerciseSessionService {
     @Transactional(readOnly = true)
     public SessionStatusResource getSession(UUID userId, UUID sessionId) {
         ExerciseSession session = exerciseSessionRepository.findByIdAndUserId(sessionId, userId)
-                .orElseThrow(() -> sessionNotFound(sessionId));
+                .orElseThrow(() -> new ExerciseSessionNotFoundException(sessionId));
         SessionResource resource = toResource(session, session.getLearningCard());
         Map<UUID, List<AttemptResource>> attemptsBySubItem = exerciseAttemptRepository
                 .findBySessionIdOrderByEvaluatedAtAscIdAsc(sessionId).stream()
@@ -100,10 +99,10 @@ public class ExerciseSessionService {
         LearningItem item = card.getLearningItem();
         ContentItemResolver resolver = contentItemResolverProvider.forType(item.getContentItemType());
         if (!resolver.resolveSubItemIds(item.getContentItemId(), card.getVariantId()).contains(command.contentSubItemId())) {
-            throw subItemNotInSession(command.contentSubItemId(), sessionId);
+            throw new SubItemNotInSessionException(command.contentSubItemId(), sessionId);
         }
         ExpectedAnswer expected = resolver.resolveExpectedAnswer(item.getContentItemId(), command.contentSubItemId())
-                .orElseThrow(() -> subItemNotInSession(command.contentSubItemId(), sessionId));
+                .orElseThrow(() -> new SubItemNotInSessionException(command.contentSubItemId(), sessionId));
 
         Evaluation evaluation = answerEvaluatorProvider.forType(card.getExerciseType()).evaluate(expected, command.answer());
         int quality = command.usedHint() ? Math.max(0, evaluation.rawQuality() - HINT_PENALTY) : evaluation.rawQuality();
@@ -137,14 +136,14 @@ public class ExerciseSessionService {
         LearningCard card = session.getLearningCard();
         List<UUID> subItemIds = resolveSubItemIds(card);
         if (subItemIds.isEmpty()) {
-            throw new ConflictException("Session %s has nothing to answer".formatted(sessionId));
+            throw new NothingToAnswerException(sessionId);
         }
         Map<UUID, List<Integer>> qualitiesBySubItem = exerciseAttemptRepository.findBySessionIdOrderByEvaluatedAtAscIdAsc(sessionId).stream()
                 .collect(Collectors.groupingBy(ExerciseAttempt::getContentSubItemId,
                         Collectors.mapping(ExerciseAttempt::getQuality, Collectors.toUnmodifiableList())));
         List<UUID> pending = subItemIds.stream().filter(subItemId -> !qualitiesBySubItem.containsKey(subItemId)).toList();
         if (!pending.isEmpty()) {
-            throw new ConflictException("Session %s has sub-items without attempts: %s".formatted(sessionId, pending));
+            throw new PendingSubItemsException(sessionId, pending);
         }
 
         Sm2Result result = sm2Algorithm.apply(Sm2Input.builder()
@@ -180,9 +179,9 @@ public class ExerciseSessionService {
 
     private ExerciseSession lockOpenSession(UUID userId, UUID sessionId) {
         ExerciseSession session = exerciseSessionRepository.findByIdAndUserIdForUpdate(sessionId, userId)
-                .orElseThrow(() -> sessionNotFound(sessionId));
+                .orElseThrow(() -> new ExerciseSessionNotFoundException(sessionId));
         if (session.isCompleted()) {
-            throw new ConflictException("Session %s is already completed".formatted(sessionId));
+            throw new ExerciseSessionCompletedException(sessionId);
         }
         return session;
     }
@@ -214,11 +213,14 @@ public class ExerciseSessionService {
         };
     }
 
-    private static EntityNotFoundException sessionNotFound(UUID sessionId) {
-        return new EntityNotFoundException("Exercise session %s not found".formatted(sessionId));
-    }
-
-    private static ConflictException subItemNotInSession(UUID subItemId, UUID sessionId) {
-        return new ConflictException("Sub-item %s is not part of session %s".formatted(subItemId, sessionId));
+    /**
+     * The card is referenced by the request, not the resource it targets, so a missing card is invalid input.
+     */
+    private LearningCard findReferencedCardForUpdate(UUID userId, UUID learningCardId) {
+        try {
+            return learningCardService.findLearningCardForUpdate(userId, learningCardId);
+        } catch (LearningCardNotFoundException e) {
+            throw new ReferencedEntityNotFoundException(e);
+        }
     }
 }

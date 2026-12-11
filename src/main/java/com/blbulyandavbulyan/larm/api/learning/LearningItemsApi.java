@@ -39,11 +39,14 @@ interface LearningItemsApi {
                             content = @Content(schema = @Schema(implementation = LearningItemResponse.class))),
                     @ApiResponse(responseCode = "200", description = "Already enrolled, re-activated",
                             content = @Content(schema = @Schema(implementation = LearningItemResponse.class))),
-                    @ApiResponse(responseCode = "400", description = "Validation failed",
-                            content = @Content(schema = @Schema(implementation = ValidationErrorResponse.class))),
-                    @ApiResponse(responseCode = "404", description = "Content item not found",
-                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                            schema = @Schema(implementation = ProblemDetail.class)))
+                    @ApiResponse(responseCode = "400",
+                            description = "Validation failed, or content item not found (/problems/content-item-not-found)",
+                            content = {
+                                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                            schema = @Schema(implementation = ValidationErrorResponse.class)),
+                                    @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                            schema = @Schema(implementation = ProblemDetail.class))
+                            })
             })
     ResponseEntity<LearningItemResponse> enrol(DatabaseUserJwtAuthenticationToken auth,
                                                @Valid @RequestBody EnrolLearningItemRequest request);
@@ -51,7 +54,7 @@ interface LearningItemsApi {
     @DeleteMapping("/{learningItemId}")
     @Operation(summary = "Exclude a learning item from studying; progress is kept", responses = {
             @ApiResponse(responseCode = "204", description = "Excluded", content = @Content),
-            @ApiResponse(responseCode = "404", description = "Learning item not found",
+            @ApiResponse(responseCode = "404", description = "Learning item not found (/problems/learning-item-not-found)",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                             schema = @Schema(implementation = ProblemDetail.class)))
     })
@@ -61,7 +64,7 @@ interface LearningItemsApi {
     @Operation(summary = "Find the active learning item of a content item", responses = {
             @ApiResponse(responseCode = "200", description = "Found",
                     content = @Content(schema = @Schema(implementation = LearningItemResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Not enrolled or excluded",
+            @ApiResponse(responseCode = "404", description = "Not enrolled or excluded (/problems/active-learning-item-not-found)",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                             schema = @Schema(implementation = ProblemDetail.class)))
     })
@@ -73,7 +76,7 @@ interface LearningItemsApi {
     @Operation(summary = "Get the spaced repetition cards of a learning item", responses = {
             @ApiResponse(responseCode = "200", description = "Found",
                     content = @Content(schema = @Schema(implementation = LearningCardsResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Learning item not found",
+            @ApiResponse(responseCode = "404", description = "Learning item not found (/problems/learning-item-not-found)",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                             schema = @Schema(implementation = ProblemDetail.class)))
     })
