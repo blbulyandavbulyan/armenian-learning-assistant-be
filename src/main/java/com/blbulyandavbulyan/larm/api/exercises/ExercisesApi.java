@@ -48,10 +48,15 @@ interface ExercisesApi {
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = SessionResponse.class))),
             @ApiResponse(responseCode = "200", description = "Open session resumed",
                     content = @Content(schema = @Schema(implementation = SessionResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Card not found",
-                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                            schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "409", description = "Learning item is excluded",
+            @ApiResponse(responseCode = "400",
+                    description = "Validation failed, or card not found (problem type /problems/learning-card-not-found)",
+                    content = {
+                            @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                    schema = @Schema(implementation = ValidationErrorResponse.class)),
+                            @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                    schema = @Schema(implementation = ProblemDetail.class))
+                    }),
+            @ApiResponse(responseCode = "409", description = "Learning item is excluded (/problems/learning-item-excluded)",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                             schema = @Schema(implementation = ProblemDetail.class)))
     })
@@ -61,7 +66,7 @@ interface ExercisesApi {
     @Operation(summary = "Session state with all attempts, for resuming after a restart", responses = {
             @ApiResponse(responseCode = "200", description = "Found",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = SessionStatusResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Session not found",
+            @ApiResponse(responseCode = "404", description = "Session not found (/problems/exercise-session-not-found)",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                             schema = @Schema(implementation = ProblemDetail.class)))
     })
@@ -71,10 +76,21 @@ interface ExercisesApi {
     @Operation(summary = "Evaluate one answer; retries of the same sub-item are allowed", responses = {
             @ApiResponse(responseCode = "200", description = "Evaluated",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AttemptResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Session not found",
+            @ApiResponse(responseCode = "400", description =
+                    """
+                    Validation failed, sub-item not part of the session (/problems/sub-item-not-in-session), \
+                    or answer type not supported by the exercise (/problems/unsupported-answer-type)\
+                    """,
+                    content = {
+                            @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                    schema = @Schema(implementation = ValidationErrorResponse.class)),
+                            @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                    schema = @Schema(implementation = ProblemDetail.class))
+                    }),
+            @ApiResponse(responseCode = "404", description = "Session not found (/problems/exercise-session-not-found)",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                             schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "409", description = "Session completed, or sub-item not part of the session",
+            @ApiResponse(responseCode = "409", description = "Session completed (/problems/exercise-session-completed)",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                             schema = @Schema(implementation = ProblemDetail.class)))
     })
@@ -86,10 +102,14 @@ interface ExercisesApi {
             @ApiResponse(responseCode = "200", description = "Completed",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                             schema = @Schema(implementation = CompleteSessionResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Session not found",
+            @ApiResponse(responseCode = "404", description = "Session not found (/problems/exercise-session-not-found)",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                             schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "409", description = "Sub-items without attempts, or already completed",
+            @ApiResponse(responseCode = "409", description =
+                    """
+                    Sub-items without attempts (/problems/pending-sub-items), nothing to answer (/problems/nothing-to-answer), \
+                    or already completed (/problems/exercise-session-completed)\
+                    """,
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                             schema = @Schema(implementation = ProblemDetail.class)))
     })

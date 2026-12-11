@@ -33,6 +33,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
@@ -120,7 +121,9 @@ class LearningItemsControllerIT extends BaseIT {
                                 """
                                 {"contentItemId": "00000000-0000-0000-0000-000000000000", "contentItemType": "DIALOGUE"}
                                 """))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.type").value("/problems/content-item-not-found"))
+                .andExpect(jsonPath("$.detail").value("Content item 00000000-0000-0000-0000-000000000000 of type DIALOGUE not found"));
 
         assertThat(learningItemRepository.count()).isZero();
         assertThat(learningCardRepository.count()).isZero();
@@ -151,7 +154,9 @@ class LearningItemsControllerIT extends BaseIT {
     @Sql(Fixtures.OTHER_USER_LEARNING_ITEM)
     void exclude_whenOwnedByOtherUser() throws Exception {
         mockMvc.perform(delete(RequestMapping.LEARNING_ITEM, OTHER_USER_LEARNING_ITEM_ID))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.type").value("/problems/learning-item-not-found"))
+                .andExpect(jsonPath("$.detail").value("Learning item %s not found".formatted(OTHER_USER_LEARNING_ITEM_ID)));
 
         assertThat(learningItemRepository.findById(OTHER_USER_LEARNING_ITEM_ID)).hasValueSatisfying(item ->
                 assertThat(item.getExcludedAt()).isNull());
@@ -174,7 +179,9 @@ class LearningItemsControllerIT extends BaseIT {
         mockMvc.perform(get(RequestMapping.LEARNING_ITEMS)
                         .param("contentItemId", DIALOGUE_ID.toString())
                         .param("contentItemType", "DIALOGUE"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.type").value("/problems/active-learning-item-not-found"))
+                .andExpect(jsonPath("$.detail").value("No active learning item for content item %s of type DIALOGUE".formatted(DIALOGUE_ID)));
     }
 
     @Test
@@ -183,7 +190,9 @@ class LearningItemsControllerIT extends BaseIT {
         mockMvc.perform(get(RequestMapping.LEARNING_ITEMS)
                         .param("contentItemId", DIALOGUE_ID.toString())
                         .param("contentItemType", "DIALOGUE"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.type").value("/problems/active-learning-item-not-found"))
+                .andExpect(jsonPath("$.detail").value("No active learning item for content item %s of type DIALOGUE".formatted(DIALOGUE_ID)));
     }
 
     @Test
@@ -199,7 +208,9 @@ class LearningItemsControllerIT extends BaseIT {
     @Sql(Fixtures.OTHER_USER_LEARNING_ITEM)
     void getCards_whenOwnedByOtherUser() throws Exception {
         mockMvc.perform(get(RequestMapping.LEARNING_ITEM_CARDS, OTHER_USER_LEARNING_ITEM_ID))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.type").value("/problems/learning-item-not-found"))
+                .andExpect(jsonPath("$.detail").value("Learning item %s not found".formatted(OTHER_USER_LEARNING_ITEM_ID)));
     }
 
     private void assertThatCardProgressIsUnchanged() {
