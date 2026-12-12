@@ -83,7 +83,8 @@ class ChatControllerIT extends BaseIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson))
                 .andExpect(status().isOk())
-                .andExpect(content().json(readResourceToString("responses/dialogue-chat-success-response.json"), JsonCompareMode.STRICT));
+                .andExpect(content()
+                        .json(readResourceToString("/responses/chat/dialogue/dialogue-chat-success-response.json"), JsonCompareMode.STRICT));
         ArgumentCaptor<Prompt> promptCaptor = ArgumentCaptor.forClass(Prompt.class);
         verify(chatModel, times(1)).call(promptCaptor.capture());
 
@@ -376,7 +377,8 @@ class ChatControllerIT extends BaseIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson))
                 .andExpect(status().isOk())
-                .andExpect(content().json(readResourceToString("responses/dialogue-chat-success-response.json"), JsonCompareMode.STRICT));
+                .andExpect(content()
+                        .json(readResourceToString("/responses/chat/dialogue/dialogue-chat-success-response.json"), JsonCompareMode.STRICT));
         ArgumentCaptor<Prompt> promptCaptor = ArgumentCaptor.forClass(Prompt.class);
         verify(chatModel, times(3)).call(promptCaptor.capture());
     }

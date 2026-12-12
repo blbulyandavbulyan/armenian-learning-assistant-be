@@ -377,7 +377,7 @@ class DialogueControllerIT extends BaseIT {
     @Test
     @Sql("/sql-test-scripts/insert-dialogue.sql")
     void getDialogue() throws Exception {
-        String expectedJson = readResourceToString("/responses/get-dialogue-response.json");
+        String expectedJson = readResourceToString("/responses/dialogue/get/get-dialogue-response.json");
         UUID dialogueId = UUID.fromString("99999999-9999-9999-9999-999999999999");
 
         mockMvc.perform(get(RequestMapping.GET_DIALOGUE, dialogueId))

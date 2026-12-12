@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 
@@ -40,7 +41,7 @@ public class ApiProblemDetail extends ProblemDetail {
     }
 
     static ApiProblemDetail forValidationErrors(Map<String, List<String>> validationErrors) {
-        ApiProblemDetail problemDetail = new ApiProblemDetail(org.springframework.http.HttpStatus.BAD_REQUEST, validationErrors);
+        ApiProblemDetail problemDetail = new ApiProblemDetail(HttpStatus.BAD_REQUEST, validationErrors);
         problemDetail.setType(URI.create("/problems/validation-failed"));
         problemDetail.setTitle("Validation Failed");
         problemDetail.setDetail("The request has invalid fields");
