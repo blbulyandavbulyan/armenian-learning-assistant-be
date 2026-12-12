@@ -19,7 +19,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface ExerciseSessionRepository extends JpaRepository<ExerciseSession, UUID> {
 
-    @EntityGraph(attributePaths = {"learningCard", "learningCard.learningItem"})
+    @EntityGraph(attributePaths = {"learningCard", "learningCard.learningItem", "attempts"})
     Optional<ExerciseSession> findByIdAndUserId(UUID id, UUID userId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

@@ -1,5 +1,7 @@
 package com.blbulyandavbulyan.larm.dao.entities;
 
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.BaseIT;
@@ -20,6 +22,7 @@ import static com.blbulyandavbulyan.larm.srs.SrsTestData.IN_PROGRESS_SESSION_ID;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.LEARNING_ITEM_ID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * This test class is intentionally written to prevent stupid and dumb bugs in JPA entities,
@@ -85,6 +88,7 @@ class JpaEntitiesIT extends BaseIT {
         }).doesNotThrowAnyException();
     }
 
+    @SuppressWarnings("ResultOfMethodCallIgnored")
     @Test
     void dialogueLazyLoading() {
         Dialogue dialogue = transactionTemplate.execute(_ ->
@@ -153,11 +157,10 @@ class JpaEntitiesIT extends BaseIT {
         Phrase phrase = transactionTemplate.execute(_ ->
                 entityManager.find(Phrase.class, UUID.fromString("11111111-1111-1111-1111-111111111111")));
 
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThatThrownBy(() -> phrase.getMediaSet().size())
-                    .as("MediaSet collection must be LAZY loaded")
-                    .isInstanceOf(LazyInitializationException.class);
-        });
+        Set<Media> mediaSet = phrase.getMediaSet();
+        assertThatThrownBy(mediaSet::size)
+                .as("MediaSet collection must be LAZY loaded")
+                .isInstanceOf(LazyInitializationException.class);
     }
 
     @Test
@@ -204,11 +207,11 @@ class JpaEntitiesIT extends BaseIT {
         Media media = transactionTemplate.execute(_ ->
                 entityManager.find(Media.class, UUID.fromString("88888888-1111-1111-1111-111111111111")));
 
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThatThrownBy(() -> media.getPhrase().getPhrase())
-                    .as("Phrase property must be LAZY loaded")
-                    .isInstanceOf(LazyInitializationException.class);
-        });
+        Phrase phrase = media.getPhrase();
+        // noinspection ResultOfMethodCallIgnored
+        assertThatThrownBy(phrase::getPhrase)
+                .as("Phrase property must be LAZY loaded")
+                .isInstanceOf(LazyInitializationException.class);
     }
 
     @Test
@@ -250,6 +253,7 @@ class JpaEntitiesIT extends BaseIT {
         }).doesNotThrowAnyException();
     }
 
+    @SuppressWarnings("ResultOfMethodCallIgnored")
     @Test
     void dialogueSpeakerLazyLoading() {
         DialogueSpeaker speaker = transactionTemplate.execute(_ ->
@@ -307,6 +311,7 @@ class JpaEntitiesIT extends BaseIT {
         }).doesNotThrowAnyException();
     }
 
+    @SuppressWarnings("ResultOfMethodCallIgnored")
     @Test
     void dialoguePhraseLazyLoading() {
         DialoguePhrase dialoguePhrase = transactionTemplate.execute(_ ->
@@ -371,11 +376,11 @@ class JpaEntitiesIT extends BaseIT {
         DialogueTitleTranslation translation = transactionTemplate.execute(_ ->
                 entityManager.find(DialogueTitleTranslation.class, UUID.fromString("77777777-1111-1111-1111-111111111111")));
 
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThatThrownBy(() -> translation.getDialogue().getCreatedAt())
-                    .as("Dialogue property must be LAZY loaded")
-                    .isInstanceOf(LazyInitializationException.class);
-        });
+        Dialogue dialogue = translation.getDialogue();
+        // noinspection ResultOfMethodCallIgnored
+        assertThatThrownBy(dialogue::getCreatedAt)
+                .as("Dialogue property must be LAZY loaded")
+                .isInstanceOf(LazyInitializationException.class);
     }
 
     @Test
@@ -421,11 +426,11 @@ class JpaEntitiesIT extends BaseIT {
         DialogueSpeakerTranslation translation = transactionTemplate.execute(_ ->
                 entityManager.find(DialogueSpeakerTranslation.class, UUID.fromString("77777777-2222-2222-2222-222222222222")));
 
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThatThrownBy(() -> translation.getDialogueSpeaker().getCreatedAt())
-                    .as("DialogueSpeaker property must be LAZY loaded")
-                    .isInstanceOf(LazyInitializationException.class);
-        });
+        DialogueSpeaker dialogueSpeaker = translation.getDialogueSpeaker();
+        // noinspection ResultOfMethodCallIgnored
+        assertThatThrownBy(dialogueSpeaker::getCreatedAt)
+                .as("DialogueSpeaker property must be LAZY loaded")
+                .isInstanceOf(LazyInitializationException.class);
     }
 
     @Test
@@ -470,12 +475,11 @@ class JpaEntitiesIT extends BaseIT {
     void dialoguePhraseTranslationLazyLoading() {
         DialoguePhraseTranslation translation = transactionTemplate.execute(_ ->
                 entityManager.find(DialoguePhraseTranslation.class, UUID.fromString("77777777-4444-4444-4444-444444444444")));
-
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThatThrownBy(() -> translation.getDialoguePhrase().getOrderIndex())
-                    .as("DialoguePhrase property must be LAZY loaded")
-                    .isInstanceOf(LazyInitializationException.class);
-        });
+        DialoguePhrase dialoguePhrase = translation.getDialoguePhrase();
+        // noinspection ResultOfMethodCallIgnored
+        assertThatThrownBy(dialoguePhrase::getOrderIndex)
+                .as("DialoguePhrase property must be LAZY loaded")
+                .isInstanceOf(LazyInitializationException.class);
     }
 
     @Test
@@ -561,6 +565,16 @@ class JpaEntitiesIT extends BaseIT {
         ExerciseSession session = transactionTemplate.execute(_ -> entityManager.find(ExerciseSession.class, IN_PROGRESS_SESSION_ID));
 
         assertThat(session).hasSameHashCodeAs("ExerciseSession");
+    }
+
+    @Test
+    void exerciseSessionLazyLoading() {
+        ExerciseSession session = transactionTemplate.execute(_ -> entityManager.find(ExerciseSession.class, IN_PROGRESS_SESSION_ID));
+
+        List<ExerciseAttempt> attempts = session.getAttempts();
+        assertThatThrownBy(attempts::size)
+                .as("Attempts collection must be LAZY loaded")
+                .isInstanceOf(LazyInitializationException.class);
     }
 
     @Test
