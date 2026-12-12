@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @SuppressWarnings("java:S1452") // out of my face sonar, without wildcard
 @ValidDialogueSpeakers
@@ -57,7 +58,11 @@ public interface DraftGeneratedDialogue {
     }
 
     interface DraftPhrase {
+        int MIN_PHRASE_LENGTH = 1;
+        int MAX_PHRASE_LENGTH = 1000;
+
         @NotBlank
+        @Size(min = MIN_PHRASE_LENGTH, max = MAX_PHRASE_LENGTH)
         String phrase();
 
         @NotBlank

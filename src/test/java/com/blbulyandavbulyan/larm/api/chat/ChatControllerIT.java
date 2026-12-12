@@ -278,6 +278,26 @@ class ChatControllerIT extends BaseIT {
     }
 
     @Test
+    void dialogueChat_withTooLongPhrase() throws Exception {
+        String llmResponseJson = readResourceToString("/structured-dialogue/too-long-phrase.json");
+
+        when(chatModel.call(any(Prompt.class)))
+                .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage(llmResponseJson)))));
+
+        mockMvc.perform(post(RequestMapping.DIALOGUE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/chat/dialogue/dialogue-chat-request.json")))
+                .andExpect(status().isInternalServerError());
+
+        ArgumentCaptor<Prompt> promptCaptor = ArgumentCaptor.forClass(Prompt.class);
+        verify(chatModel, times(6)).call(promptCaptor.capture());
+
+        assertThat(promptCaptor.getAllValues()).elements(1, 2, 3, 4, 5)
+                .allSatisfy(prompt -> assertThat(getFirstUserMessage(prompt))
+                        .contains("Output validation failed because of: dialoguePhrases[0].phrase.phrase size must be between 1 and 1000."));
+    }
+
+    @Test
     void dialogueChat_whenPhraseReferencesUndefinedSpeaker() throws Exception {
         String llmResponseJson = readResourceToString("/structured-dialogue/phrase-referencing-undefined-speaker.json");
 
