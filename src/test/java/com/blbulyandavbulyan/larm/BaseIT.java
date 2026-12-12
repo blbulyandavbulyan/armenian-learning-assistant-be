@@ -32,8 +32,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.json.JsonAssert;
-import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.util.FileSystemUtils;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -125,10 +123,6 @@ public abstract class BaseIT {
         clearCache();
         clearDb();
         cleanTempDirectory();
-    }
-
-    protected static void assertJsonEquals(String expectedJson, String actualJson) {
-        JsonAssert.comparator(JsonCompareMode.STRICT).assertIsMatch(expectedJson, actualJson);
     }
 
     private void clearCache() {

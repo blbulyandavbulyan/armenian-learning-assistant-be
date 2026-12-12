@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.BaseIT;
+import com.blbulyandavbulyan.larm.JsonComparators;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
 import com.blbulyandavbulyan.larm.dao.entities.LearningCard;
 import com.blbulyandavbulyan.larm.dao.repository.LearningCardRepository;
@@ -11,6 +12,7 @@ import com.blbulyandavbulyan.larm.dao.repository.LearningItemRepository;
 import com.blbulyandavbulyan.larm.security.WithMockDatabaseUser;
 import com.blbulyandavbulyan.larm.srs.SrsTestData.Fixtures;
 import com.jayway.jsonpath.JsonPath;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -64,10 +66,12 @@ class LearningItemsControllerIT extends BaseIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ENROL_DIALOGUE_REQUEST))
                 .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id", Matchers.notNullValue()))
+                .andExpect(content().json(readResourceToString("/responses/learning-items/enrol/enrol-response.json"),
+                        JsonComparators.STRICT_ORDER))
                 .andReturn().getResponse().getContentAsString();
 
         UUID learningItemId = UUID.fromString(JsonPath.read(response, "$.id"));
-        assertJsonEquals(readResourceToString("/responses/learning-items/enrol/enrol-response.json").formatted(learningItemId), response);
 
         assertThat(learningItemRepository.findById(learningItemId)).hasValueSatisfying(item -> {
             assertThat(item.getUserId()).isEqualTo(TEST_USER_ID);

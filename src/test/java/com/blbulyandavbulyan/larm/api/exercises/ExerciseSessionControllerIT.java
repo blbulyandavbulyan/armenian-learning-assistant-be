@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.BaseIT;
+import com.blbulyandavbulyan.larm.JsonComparators;
 import com.blbulyandavbulyan.larm.dao.entities.AnswerType;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseAttempt;
 import com.blbulyandavbulyan.larm.dao.repository.ExerciseAttemptRepository;
@@ -65,10 +66,12 @@ class ExerciseSessionControllerIT extends BaseIT {
     void startSession() throws Exception {
         String response = startSessionFor(CARD_A_ID)
                 .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.sessionId", Matchers.notNullValue()))
+                .andExpect(content().json(readResourceToString("/responses/exercises/session/start/start-session-response.json"),
+                        JsonComparators.STRICT_ORDER))
                 .andReturn().getResponse().getContentAsString();
 
         UUID sessionId = UUID.fromString(JsonPath.read(response, "$.sessionId"));
-        assertJsonEquals(readResourceToString("/responses/exercises/session/start/start-session-response.json").formatted(sessionId), response);
         assertThat(exerciseSessionRepository.findAll())
                 .singleElement()
                 .satisfies(session -> {
@@ -119,10 +122,12 @@ class ExerciseSessionControllerIT extends BaseIT {
         // ligature "և" and lower case are accepted for "Բարեւ ձեզ"
         String response = submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "բարև ձեզ")
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
+                .andExpect(content().json(readResourceToString("/responses/exercises/session/attempt/submit-attempt-response.json"),
+                        JsonComparators.STRICT_ORDER))
                 .andReturn().getResponse().getContentAsString();
 
         UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
-        assertJsonEquals(readResourceToString("/responses/exercises/session/attempt/submit-attempt-response.json").formatted(attemptId), response);
         assertThatStoredAttempt(attemptId, LINE_1_ID, "բարև ձեզ", false, 5, 5, true);
     }
 
@@ -131,11 +136,12 @@ class ExerciseSessionControllerIT extends BaseIT {
     void submitAttempt_withWrongAnswer() throws Exception {
         String response = submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_3_ID, false, "Ահա")
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
+                .andExpect(content().json(readResourceToString("/responses/exercises/session/attempt/submit-attempt-wrong-answer-response.json"),
+                        JsonComparators.STRICT_ORDER))
                 .andReturn().getResponse().getContentAsString();
 
         UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
-        assertJsonEquals(readResourceToString("/responses/exercises/session/attempt/submit-attempt-wrong-answer-response.json").formatted(attemptId),
-                response);
         assertThatStoredAttempt(attemptId, LINE_3_ID, "Ահա", false, 1, 1, false);
     }
 
@@ -144,11 +150,12 @@ class ExerciseSessionControllerIT extends BaseIT {
     void submitAttempt_withHint() throws Exception {
         String response = submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_3_ID, true, "Ահա, խնդրեմ")
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
+                .andExpect(content().json(readResourceToString("/responses/exercises/session/attempt/submit-attempt-with-hint-response.json"),
+                        JsonComparators.STRICT_ORDER))
                 .andReturn().getResponse().getContentAsString();
 
         UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
-        assertJsonEquals(readResourceToString("/responses/exercises/session/attempt/submit-attempt-with-hint-response.json").formatted(attemptId),
-                response);
         assertThatStoredAttempt(attemptId, LINE_3_ID, "Ահա, խնդրեմ", true, 5, 4, true);
     }
 
