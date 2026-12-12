@@ -347,6 +347,22 @@ class DialogueControllerIT extends BaseIT {
     }
 
     @Test
+    void saveDialogue_withTooLongPhrase() throws Exception {
+        String requestJson = readResourceToString("/requests/dialogue/save/save-dialogue-request.json")
+                .replace(PhraseMother.DialoguePhrase3.PHRASE, "ա".repeat(1001));
+
+        mockMvc.perform(post(RequestMapping.SAVE_DIALOGUE)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestJson))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.validationErrors", Matchers.aMapWithSize(1)))
+                .andExpect(jsonPath("$.validationErrors['dialoguePhrases[2].phrase.phrase']")
+                        .value(Matchers.contains("size must be between 1 and 1000")));
+
+        verifyNoInteractions(dialogueOrchestrator);
+    }
+
+    @Test
     void saveDialogue_whenPhraseReferencesUndefinedSpeaker() throws Exception {
         String requestJson = readResourceToString("/requests/dialogue/save/save-dialogue-with-phrase-referencing-undefined-speaker-request.json");
 

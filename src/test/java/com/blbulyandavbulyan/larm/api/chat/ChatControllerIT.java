@@ -4,7 +4,9 @@ import java.util.List;
 import java.util.Objects;
 
 import com.blbulyandavbulyan.larm.BaseIT;
+import com.blbulyandavbulyan.larm.ai.DialoguePhraseMother;
 import com.blbulyandavbulyan.larm.ai.StructuredDialogueResourceMother;
+import com.blbulyandavbulyan.larm.ai.chat.DraftPhraseResourceMother;
 import com.blbulyandavbulyan.larm.ai.chat.StructuredDialogueResource;
 import com.blbulyandavbulyan.larm.security.WithMockDatabaseUser;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -275,6 +277,33 @@ class ChatControllerIT extends BaseIT {
             assertThat(retryMessage).contains("dialoguePhrases[0].phrase.translations[0].translationText must not be blank");
             assertThat(retryMessage).contains("dialoguePhrases[0].phrase.translations[0].isoLanguageCode must not be blank");
         }
+    }
+
+    @Test
+    void dialogueChat_withTooLongPhrase() throws Exception {
+        StructuredDialogueResource llmResponse = StructuredDialogueResourceMother.DefaultStructuredDialogueResource.builder()
+                .withDialoguePhrases(List.of(
+                        DialoguePhraseMother.DefaultDialoguePhrase.builder()
+                                .withPhrase(DraftPhraseResourceMother.DefaultDialoguePhrase.builder().withPhrase("ա".repeat(1001)).build())
+                                .build(),
+                        DialoguePhraseMother.SellerDialoguePhrase.build()))
+                .build();
+        String llmResponseJson = objectMapper.writeValueAsString(llmResponse);
+
+        when(chatModel.call(any(Prompt.class)))
+                .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage(llmResponseJson)))));
+
+        mockMvc.perform(post(RequestMapping.DIALOGUE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/chat/dialogue/dialogue-chat-request.json")))
+                .andExpect(status().isInternalServerError());
+
+        ArgumentCaptor<Prompt> promptCaptor = ArgumentCaptor.forClass(Prompt.class);
+        verify(chatModel, times(6)).call(promptCaptor.capture());
+
+        assertThat(promptCaptor.getAllValues()).elements(1, 2, 3, 4, 5)
+                .allSatisfy(prompt -> assertThat(getFirstUserMessage(prompt))
+                        .contains("Output validation failed because of: dialoguePhrases[0].phrase.phrase size must be between 1 and 1000."));
     }
 
     @Test
