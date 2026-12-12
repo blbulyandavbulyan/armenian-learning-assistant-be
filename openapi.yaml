@@ -445,6 +445,7 @@ components:
           type: string
           description: Generated phrase
           example: "Որտե՞ղ է հացի բաժինը:"
+          maxLength: 1000
           minLength: 1
         transcription:
           type: string
