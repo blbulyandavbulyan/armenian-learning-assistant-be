@@ -78,10 +78,9 @@ public class ExerciseSessionService {
         ExerciseSession session = exerciseSessionRepository.findByIdAndUserId(sessionId, userId)
                 .orElseThrow(() -> new ExerciseSessionNotFoundException(sessionId));
         SessionResource resource = toResource(session, session.getLearningCard());
-        Map<UUID, List<AttemptResource>> attemptsBySubItem = exerciseAttemptRepository
-                .findBySessionIdOrderByEvaluatedAtAscIdAsc(sessionId).stream()
+        Map<UUID, List<AttemptResource>> attemptsBySubItem = session.getAttempts().stream()
                 .collect(Collectors.groupingBy(ExerciseAttempt::getContentSubItemId, LinkedHashMap::new,
-                        Collectors.mapping(AttemptResource::from, Collectors.toList())));
+                        Collectors.mapping(AttemptResource::from, Collectors.toUnmodifiableList())));
         List<SubItemAttemptsResource> attempted = resource.subItemIds().stream()
                 .filter(attemptsBySubItem::containsKey)
                 .map(subItemId -> new SubItemAttemptsResource(subItemId, attemptsBySubItem.get(subItemId)))
@@ -138,7 +137,7 @@ public class ExerciseSessionService {
         if (subItemIds.isEmpty()) {
             throw new NothingToAnswerException(sessionId);
         }
-        Map<UUID, List<Integer>> qualitiesBySubItem = exerciseAttemptRepository.findBySessionIdOrderByEvaluatedAtAscIdAsc(sessionId).stream()
+        Map<UUID, List<Integer>> qualitiesBySubItem = session.getAttempts().stream()
                 .collect(Collectors.groupingBy(ExerciseAttempt::getContentSubItemId,
                         Collectors.mapping(ExerciseAttempt::getQuality, Collectors.toUnmodifiableList())));
         List<UUID> pending = subItemIds.stream().filter(subItemId -> !qualitiesBySubItem.containsKey(subItemId)).toList();
