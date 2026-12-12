@@ -20,9 +20,9 @@ class ExerciseQueueControllerIT extends BaseIT {
 
     private static final String QUEUE = "/exercises/queue";
 
-    private static final String DUE_CARD = "/expected-responses/srs/exercises/queue-due-card.json";
+    private static final String DUE_CARD = "/responses/exercises/queue/get-queue-response.json";
 
-    private static final String EMPTY_PAGE = "/expected-responses/srs/exercises/empty-page.json";
+    private static final String EMPTY_PAGE = "/responses/exercises/queue/get-queue-empty-response.json";
 
     @Test
     @Sql(Fixtures.ACTIVE_LEARNING_ITEM)

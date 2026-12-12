@@ -40,12 +40,8 @@ interface LearningItemsApi {
                             content = @Content(schema = @Schema(implementation = LearningItemResponse.class))),
                     @ApiResponse(responseCode = "400",
                             description = "Validation failed, or content item not found (/problems/content-item-not-found)",
-                            content = {
-                                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
-                                            schema = @Schema(implementation = ApiProblemDetail.class)),
-                                    @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                                            schema = @Schema(implementation = ApiProblemDetail.class))
-                            })
+                            content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                    schema = @Schema(implementation = ApiProblemDetail.class)))
             })
     ResponseEntity<LearningItemResponse> enrol(DatabaseUserJwtAuthenticationToken auth,
                                                @Valid @RequestBody EnrolLearningItemRequest request);

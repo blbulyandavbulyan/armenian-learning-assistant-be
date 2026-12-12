@@ -21,9 +21,9 @@ class ExerciseHistoryControllerIT extends BaseIT {
 
     private static final String HISTORY = "/exercises/history";
 
-    private static final String COMPLETED = "/expected-responses/srs/exercises/history-completed-session.json";
+    private static final String COMPLETED = "/responses/exercises/history/get-history-response.json";
 
-    private static final String EMPTY_PAGE = "/expected-responses/srs/exercises/empty-page.json";
+    private static final String EMPTY_PAGE = "/responses/exercises/history/get-history-empty-response.json";
 
     @Test
     void getHistory() throws Exception {

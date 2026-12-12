@@ -27,14 +27,15 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @RequestMapping("/exercises")
 @Tag(name = "Exercises", description = "Spaced repetition queue, exercise sessions and history")
-@ApiResponse(responseCode = "400", description = "Validation failed",
-        content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class)))
 interface ExercisesApi {
 
     @GetMapping(value = "/queue", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Cards due for review, oldest due first", responses = {
             @ApiResponse(responseCode = "200", description = "Queue page",
-                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = QueueResponse.class)))
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = QueueResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Validation failed",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ApiProblemDetail.class)))
     })
     QueueResponse getQueue(DatabaseUserJwtAuthenticationToken auth,
                            @RequestParam(name = "exerciseType", required = false) @Nullable ExerciseType exerciseType,
@@ -49,12 +50,8 @@ interface ExercisesApi {
                     content = @Content(schema = @Schema(implementation = SessionResponse.class))),
             @ApiResponse(responseCode = "400",
                     description = "Validation failed, or card not found (problem type /problems/learning-card-not-found)",
-                    content = {
-                            @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
-                                    schema = @Schema(implementation = ApiProblemDetail.class)),
-                            @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                                    schema = @Schema(implementation = ApiProblemDetail.class))
-                    }),
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ApiProblemDetail.class))),
             @ApiResponse(responseCode = "409", description = "Learning item is excluded (/problems/learning-item-excluded)",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                             schema = @Schema(implementation = ApiProblemDetail.class)))
@@ -75,17 +72,10 @@ interface ExercisesApi {
     @Operation(summary = "Evaluate one answer; retries of the same sub-item are allowed", responses = {
             @ApiResponse(responseCode = "200", description = "Evaluated",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AttemptResponse.class))),
-            @ApiResponse(responseCode = "400", description =
-                    """
-                    Validation failed, sub-item not part of the session (/problems/sub-item-not-in-session), \
-                    or answer type not supported by the exercise (/problems/unsupported-answer-type)\
-                    """,
-                    content = {
-                            @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
-                                    schema = @Schema(implementation = ApiProblemDetail.class)),
-                            @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                                    schema = @Schema(implementation = ApiProblemDetail.class))
-                    }),
+            @ApiResponse(responseCode = "400",
+                    description = "Validation failed, or sub-item not part of the session (/problems/sub-item-not-in-session)",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ApiProblemDetail.class))),
             @ApiResponse(responseCode = "404", description = "Session not found (/problems/exercise-session-not-found)",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                             schema = @Schema(implementation = ApiProblemDetail.class))),
@@ -117,7 +107,10 @@ interface ExercisesApi {
     @GetMapping(value = "/history", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Completed sessions, newest first", responses = {
             @ApiResponse(responseCode = "200", description = "History page",
-                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = HistoryResponse.class)))
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = HistoryResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Validation failed",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ApiProblemDetail.class)))
     })
     HistoryResponse getHistory(DatabaseUserJwtAuthenticationToken auth,
                                @RequestParam(name = "from", required = false) @Nullable Instant from,
