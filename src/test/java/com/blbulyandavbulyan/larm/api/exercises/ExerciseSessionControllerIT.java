@@ -277,11 +277,8 @@ class ExerciseSessionControllerIT extends BaseIT {
     }
 
     @Test
-    @Sql(Fixtures.IN_PROGRESS_SESSION)
+    @Sql({Fixtures.IN_PROGRESS_SESSION, Fixtures.PERFECT_ATTEMPTS})
     void completeSession_withPerfectAnswersRaisesEaseFactor() throws Exception {
-        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "Բարեւ ձեզ").andExpect(status().isOk());
-        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_3_ID, false, "Ահա, խնդրեմ").andExpect(status().isOk());
-
         mockMvc.perform(post(RequestMapping.COMPLETE, IN_PROGRESS_SESSION_ID))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.aggregateScore").value(100))
