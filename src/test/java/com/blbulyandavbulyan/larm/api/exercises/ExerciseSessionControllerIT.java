@@ -236,6 +236,15 @@ class ExerciseSessionControllerIT extends BaseIT {
     }
 
     @Test
+    @Sql(Fixtures.COMPLETED_SESSION)
+    void getSession_whenSessionCompleted() throws Exception {
+        mockMvc.perform(get(RequestMapping.SESSION, COMPLETED_SESSION_ID))
+                .andExpect(status().isOk())
+                .andExpect(content().json(readResourceToString("/expected-responses/srs/exercises/session-status-completed.json"),
+                        JsonCompareMode.STRICT));
+    }
+
+    @Test
     @Sql({Fixtures.OTHER_USER_LEARNING_ITEM, Fixtures.OTHER_USER_SESSION})
     void getSession_whenSessionOwnedByOtherUser() throws Exception {
         mockMvc.perform(get(RequestMapping.SESSION, OTHER_USER_SESSION_ID))
@@ -265,6 +274,33 @@ class ExerciseSessionControllerIT extends BaseIT {
             assertThat(card.getNextReviewAt()).isEqualTo(NOW.plus(Duration.ofDays(15)));
             assertThat(card.getUpdatedAt()).isEqualTo(NOW);
         });
+    }
+
+    @Test
+    @Sql(Fixtures.IN_PROGRESS_SESSION)
+    void completeSession_withPerfectAnswersRaisesEaseFactor() throws Exception {
+        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "Բարեւ ձեզ").andExpect(status().isOk());
+        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_3_ID, false, "Ահա, խնդրեմ").andExpect(status().isOk());
+
+        mockMvc.perform(post(RequestMapping.COMPLETE, IN_PROGRESS_SESSION_ID))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.aggregateScore").value(100))
+                .andExpect(jsonPath("$.cardUpdate.easeFactor").value(2.6));
+
+        assertThat(learningCardRepository.findById(CARD_A_ID)).hasValueSatisfying(card ->
+                assertThat(card.getEaseFactor()).isEqualTo(2.6));
+    }
+
+    @Test
+    @Sql({Fixtures.IN_PROGRESS_SESSION, Fixtures.DELETE_FIRST_SPEAKER_LINES})
+    void completeSession_whenNothingToAnswer() throws Exception {
+        mockMvc.perform(post(RequestMapping.COMPLETE, IN_PROGRESS_SESSION_ID))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.type").value("/problems/nothing-to-answer"))
+                .andExpect(jsonPath("$.detail").value("Session %s has nothing to answer".formatted(IN_PROGRESS_SESSION_ID)));
+
+        assertThat(exerciseSessionRepository.findById(IN_PROGRESS_SESSION_ID)).hasValueSatisfying(session ->
+                assertThat(session.getCompletedAt()).isNull());
     }
 
     @Test
