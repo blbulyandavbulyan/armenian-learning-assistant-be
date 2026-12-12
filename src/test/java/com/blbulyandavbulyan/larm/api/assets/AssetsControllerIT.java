@@ -8,8 +8,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.transaction.annotation.Transactional;
 
+import static com.blbulyandavbulyan.larm.TestUtils.readResourceToString;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -44,7 +46,8 @@ class AssetsControllerIT extends BaseIT {
         Files.write(TEMP_DIR.resolve("b352560f-58f9-4c3e-8f37-46be09978511"), "secret".getBytes());
 
         mockMvc.perform(get(RequestMapping.GET_ASSET, "b352560f-58f9-4c3e-8f37-46be09978511"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(content().json(readResourceToString("/responses/assets/asset-not-found-response.json"), JsonCompareMode.STRICT));
     }
 
     @Test
@@ -53,7 +56,8 @@ class AssetsControllerIT extends BaseIT {
         assertThat(TEMP_DIR.resolve("some-existing-file.wav")).doesNotExist();
         mockMvc.perform(get(RequestMapping.GET_ASSET, "b352560f-58f9-4c3e-8f37-46be09978511"))
                 .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.detail").value("File not found: some-existing-file.wav"));
+                .andExpect(jsonPath("$.detail").value("File not found: some-existing-file.wav"))
+                .andExpect(jsonPath("$.validationErrors").doesNotExist());
     }
 
     @DisplayName(
