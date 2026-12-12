@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -23,12 +24,12 @@ public class ValidationControllerAdvice {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ProblemDetail> handleValidationExceptions(MethodArgumentNotValidException ex) {
         return validationProblem(ex.getBindingResult().getAllErrors().stream()
-                .map(error -> new InvalidField(((FieldError) error).getField(), error.getDefaultMessage())));
+                .map(InvalidField::fromObjectError));
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ProblemDetail> handleConstraintViolationException(ConstraintViolationException ex) {
-        return validationProblem(ex.getConstraintViolations().stream().map(ValidationControllerAdvice::toInvalidField));
+        return validationProblem(ex.getConstraintViolations().stream().map(InvalidField::fromConstraintViolation));
     }
 
     @ExceptionHandler(UnfixableValidationException.class)
@@ -50,12 +51,15 @@ public class ValidationControllerAdvice {
         return ResponseEntity.of(ApiProblemDetail.forValidationErrors(validationErrors)).build();
     }
 
-    private static InvalidField toInvalidField(ConstraintViolation<?> violation) {
-        String propertyPath = violation.getPropertyPath().toString();
-        // propertyPath is usually something like "methodName.paramName", we just want the paramName
-        return new InvalidField(propertyPath.substring(propertyPath.lastIndexOf('.') + 1), violation.getMessage());
-    }
-
     private record InvalidField(String name, String message) {
+        private static InvalidField fromConstraintViolation(ConstraintViolation<?> violation) {
+            String propertyPath = violation.getPropertyPath().toString();
+            // propertyPath is usually something like "methodName.paramName", we just want the paramName
+            return new InvalidField(propertyPath.substring(propertyPath.lastIndexOf('.') + 1), violation.getMessage());
+        }
+
+        private static InvalidField fromObjectError(ObjectError error) {
+            return new InvalidField(((FieldError) error).getField(), error.getDefaultMessage());
+        }
     }
 }
