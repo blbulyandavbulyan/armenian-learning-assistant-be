@@ -3,7 +3,7 @@ package com.blbulyandavbulyan.larm.api.exercises;
 import java.time.Instant;
 import java.util.UUID;
 
-import com.blbulyandavbulyan.larm.api.advice.ValidationErrorResponse;
+import com.blbulyandavbulyan.larm.api.advice.ApiProblemDetail;
 import com.blbulyandavbulyan.larm.api.common.PageRequest;
 import com.blbulyandavbulyan.larm.dao.entities.ContentItemType;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
@@ -17,7 +17,6 @@ import jakarta.validation.Valid;
 import org.jspecify.annotations.Nullable;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.MediaType;
-import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,7 +28,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequestMapping("/exercises")
 @Tag(name = "Exercises", description = "Spaced repetition queue, exercise sessions and history")
 @ApiResponse(responseCode = "400", description = "Validation failed",
-        content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ValidationErrorResponse.class)))
+        content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class)))
 interface ExercisesApi {
 
     @GetMapping(value = "/queue", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -52,13 +51,13 @@ interface ExercisesApi {
                     description = "Validation failed, or card not found (problem type /problems/learning-card-not-found)",
                     content = {
                             @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
-                                    schema = @Schema(implementation = ValidationErrorResponse.class)),
+                                    schema = @Schema(implementation = ApiProblemDetail.class)),
                             @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                                    schema = @Schema(implementation = ProblemDetail.class))
+                                    schema = @Schema(implementation = ApiProblemDetail.class))
                     }),
             @ApiResponse(responseCode = "409", description = "Learning item is excluded (/problems/learning-item-excluded)",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                            schema = @Schema(implementation = ProblemDetail.class)))
+                            schema = @Schema(implementation = ApiProblemDetail.class)))
     })
     ResponseEntity<SessionResponse> startSession(DatabaseUserJwtAuthenticationToken auth, @Valid @RequestBody StartSessionRequest request);
 
@@ -68,7 +67,7 @@ interface ExercisesApi {
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = SessionStatusResponse.class))),
             @ApiResponse(responseCode = "404", description = "Session not found (/problems/exercise-session-not-found)",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                            schema = @Schema(implementation = ProblemDetail.class)))
+                            schema = @Schema(implementation = ApiProblemDetail.class)))
     })
     SessionStatusResponse getSession(DatabaseUserJwtAuthenticationToken auth, @PathVariable("sessionId") UUID sessionId);
 
@@ -83,16 +82,16 @@ interface ExercisesApi {
                     """,
                     content = {
                             @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
-                                    schema = @Schema(implementation = ValidationErrorResponse.class)),
+                                    schema = @Schema(implementation = ApiProblemDetail.class)),
                             @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                                    schema = @Schema(implementation = ProblemDetail.class))
+                                    schema = @Schema(implementation = ApiProblemDetail.class))
                     }),
             @ApiResponse(responseCode = "404", description = "Session not found (/problems/exercise-session-not-found)",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                            schema = @Schema(implementation = ProblemDetail.class))),
+                            schema = @Schema(implementation = ApiProblemDetail.class))),
             @ApiResponse(responseCode = "409", description = "Session completed (/problems/exercise-session-completed)",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                            schema = @Schema(implementation = ProblemDetail.class)))
+                            schema = @Schema(implementation = ApiProblemDetail.class)))
     })
     AttemptResponse submitAttempt(DatabaseUserJwtAuthenticationToken auth, @PathVariable("sessionId") UUID sessionId,
                                   @Valid @RequestBody AttemptRequest request);
@@ -104,14 +103,14 @@ interface ExercisesApi {
                             schema = @Schema(implementation = CompleteSessionResponse.class))),
             @ApiResponse(responseCode = "404", description = "Session not found (/problems/exercise-session-not-found)",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                            schema = @Schema(implementation = ProblemDetail.class))),
+                            schema = @Schema(implementation = ApiProblemDetail.class))),
             @ApiResponse(responseCode = "409", description =
                     """
                     Sub-items without attempts (/problems/pending-sub-items), nothing to answer (/problems/nothing-to-answer), \
                     or already completed (/problems/exercise-session-completed)\
                     """,
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                            schema = @Schema(implementation = ProblemDetail.class)))
+                            schema = @Schema(implementation = ApiProblemDetail.class)))
     })
     CompleteSessionResponse completeSession(DatabaseUserJwtAuthenticationToken auth, @PathVariable("sessionId") UUID sessionId);
 
