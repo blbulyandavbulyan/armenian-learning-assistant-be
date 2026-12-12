@@ -1525,6 +1525,6 @@ components:
             type: string
             description: The typed text
             maxLength: 1000
-            minLength: 0
+            minLength: 1
       required:
       - text

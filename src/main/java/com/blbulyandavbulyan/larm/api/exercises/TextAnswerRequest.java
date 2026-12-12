@@ -1,6 +1,7 @@
 package com.blbulyandavbulyan.larm.api.exercises;
 
 import com.blbulyandavbulyan.larm.api.openapi.OpenApiConstants.Descriptions;
+import com.blbulyandavbulyan.larm.dialogue.DraftGeneratedDialogue.DraftPhrase;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -9,8 +10,6 @@ import jakarta.validation.constraints.Size;
 public record TextAnswerRequest(
         @Schema(description = Descriptions.ANSWER_TEXT, requiredMode = Schema.RequiredMode.REQUIRED)
         @NotBlank
-        @Size(max = MAX_TEXT_LENGTH)
+        @Size(min = DraftPhrase.MIN_PHRASE_LENGTH, max = DraftPhrase.MAX_PHRASE_LENGTH)
         String text) implements AnswerRequest {
-
-    public static final int MAX_TEXT_LENGTH = 1000;
 }
