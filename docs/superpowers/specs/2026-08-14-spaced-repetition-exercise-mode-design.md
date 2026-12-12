@@ -429,7 +429,8 @@ Both texts are normalized before comparison:
 4. Collapse whitespace and trim.
 
 Exact match → `rawQuality = 5`, `correct = true`. Otherwise normalized Levenshtein similarity:
-`> 0.8 → 4`, `> 0.6 → 3`, `> 0.4 → 2`, `> 0.2 → 1`, else `0`. Empty answer → `0`.
+`> 0.8 → 4`, `> 0.6 → 3`, `> 0.4 → 2`, `> 0.2 → 1`, else `0`. An answer that is empty after
+normalization (e.g. only punctuation) → `0`; blank text is rejected with `400`.
 
 Hint penalty: `quality = max(0, rawQuality - 1)` when `usedHint`. The penalty is a constant in
 `ExerciseSessionService`.

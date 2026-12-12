@@ -13,6 +13,8 @@ import com.blbulyandavbulyan.larm.security.WithMockDatabaseUser;
 import com.blbulyandavbulyan.larm.srs.SrsTestData.Fixtures;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.jdbc.Sql;
@@ -189,7 +191,19 @@ class ExerciseSessionControllerIT extends BaseIT {
                 """
                 {"contentSubItemId": "%s", "usedHint": false, "answer": {"type": "TEXT"}}
                 """.formatted(LINE_1_ID))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors['answer.text']").value("must not be blank"));
+
+        assertThat(exerciseAttemptRepository.count()).isZero();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "   "})
+    @Sql(Fixtures.IN_PROGRESS_SESSION)
+    void submitAttempt_withBlankAnswerText(String text) throws Exception {
+        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, text)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors['answer.text']").value("must not be blank"));
 
         assertThat(exerciseAttemptRepository.count()).isZero();
     }
@@ -205,8 +219,8 @@ class ExerciseSessionControllerIT extends BaseIT {
 
     @Test
     @Sql(Fixtures.IN_PROGRESS_SESSION)
-    void submitAttempt_withHintOnEmptyAnswerKeepsQualityAtZero() throws Exception {
-        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, true, "")
+    void submitAttempt_withHintOnCompletelyWrongAnswerKeepsQualityAtZero() throws Exception {
+        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, true, "xyz")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.quality").value(0))
                 .andExpect(jsonPath("$.correct").value(false));
