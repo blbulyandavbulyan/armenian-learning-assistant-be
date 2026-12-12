@@ -264,7 +264,7 @@ class DialogueControllerIT extends BaseIT {
                 .content(requestJson))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(content().json(readResourceToString("/expected-responses/validation/save-dialogue-several-errors-in-one-field.json"),
+                .andExpect(content().json(readResourceToString("/responses/dialogue/save/save-dialogue-several-errors-in-one-field-response.json"),
                         JsonCompareMode.STRICT));
 
         verifyNoInteractions(dialogueOrchestrator);
@@ -422,7 +422,7 @@ class DialogueControllerIT extends BaseIT {
     void searchDialogues() throws Exception {
         when(embeddingModel.embed("buying apples")).thenReturn(generateMockEmbedding(1.0f));
 
-        String expectedJson = readResourceToString("/expected-responses/dialogue/search-dialogues-response.json");
+        String expectedJson = readResourceToString("/responses/dialogue/search/search-dialogues-response.json");
 
         mockMvc.perform(get("/dialogues/search")
                 .param("query", "buying apples"))
@@ -451,7 +451,7 @@ class DialogueControllerIT extends BaseIT {
                 .param("query", " "))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(content().json(readResourceToString("/expected-responses/validation/search-dialogues-blank-query.json"),
+                .andExpect(content().json(readResourceToString("/responses/dialogue/search/search-dialogues-blank-query-response.json"),
                         JsonCompareMode.STRICT));
     }
 }
