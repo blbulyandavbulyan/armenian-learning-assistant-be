@@ -12,9 +12,8 @@ import com.blbulyandavbulyan.larm.dao.repository.LearningCardRepository;
 import com.blbulyandavbulyan.larm.security.WithMockDatabaseUser;
 import com.blbulyandavbulyan.larm.srs.SrsTestData.Fixtures;
 import com.jayway.jsonpath.JsonPath;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.jdbc.Sql;
@@ -192,18 +191,28 @@ class ExerciseSessionControllerIT extends BaseIT {
                 {"contentSubItemId": "%s", "usedHint": false, "answer": {"type": "TEXT"}}
                 """.formatted(LINE_1_ID))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.validationErrors['answer.text']").value("must not be blank"));
+                .andExpect(jsonPath("$.validationErrors['answer.text']").value(Matchers.contains("must not be blank")));
 
         assertThat(exerciseAttemptRepository.count()).isZero();
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"", "   "})
+    @Test
     @Sql(Fixtures.IN_PROGRESS_SESSION)
-    void submitAttempt_withBlankAnswerText(String text) throws Exception {
-        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, text)
+    void submitAttempt_withEmptyAnswerTextReturnsAllErrorsOfTheField() throws Exception {
+        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.validationErrors['answer.text']").value("must not be blank"));
+                .andExpect(jsonPath("$.validationErrors['answer.text']")
+                        .value(Matchers.contains("must not be blank", "size must be between 1 and 1000")));
+
+        assertThat(exerciseAttemptRepository.count()).isZero();
+    }
+
+    @Test
+    @Sql(Fixtures.IN_PROGRESS_SESSION)
+    void submitAttempt_withBlankAnswerText() throws Exception {
+        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "   ")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.validationErrors['answer.text']").value(Matchers.contains("must not be blank")));
 
         assertThat(exerciseAttemptRepository.count()).isZero();
     }
@@ -212,7 +221,8 @@ class ExerciseSessionControllerIT extends BaseIT {
     @Sql(Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_withTooLongAnswerText() throws Exception {
         submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "ա".repeat(1001))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.validationErrors['answer.text']").value(Matchers.contains("size must be between 1 and 1000")));
 
         assertThat(exerciseAttemptRepository.count()).isZero();
     }
