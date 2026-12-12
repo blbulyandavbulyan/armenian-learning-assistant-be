@@ -4,9 +4,7 @@ import java.util.List;
 import java.util.Objects;
 
 import com.blbulyandavbulyan.larm.BaseIT;
-import com.blbulyandavbulyan.larm.ai.DialoguePhraseMother;
 import com.blbulyandavbulyan.larm.ai.StructuredDialogueResourceMother;
-import com.blbulyandavbulyan.larm.ai.chat.DraftPhraseResourceMother;
 import com.blbulyandavbulyan.larm.ai.chat.StructuredDialogueResource;
 import com.blbulyandavbulyan.larm.security.WithMockDatabaseUser;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -281,14 +279,7 @@ class ChatControllerIT extends BaseIT {
 
     @Test
     void dialogueChat_withTooLongPhrase() throws Exception {
-        StructuredDialogueResource llmResponse = StructuredDialogueResourceMother.DefaultStructuredDialogueResource.builder()
-                .withDialoguePhrases(List.of(
-                        DialoguePhraseMother.DefaultDialoguePhrase.builder()
-                                .withPhrase(DraftPhraseResourceMother.DefaultDialoguePhrase.builder().withPhrase("ա".repeat(1001)).build())
-                                .build(),
-                        DialoguePhraseMother.SellerDialoguePhrase.build()))
-                .build();
-        String llmResponseJson = objectMapper.writeValueAsString(llmResponse);
+        String llmResponseJson = readResourceToString("/structured-dialogue/too-long-phrase.json");
 
         when(chatModel.call(any(Prompt.class)))
                 .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage(llmResponseJson)))));

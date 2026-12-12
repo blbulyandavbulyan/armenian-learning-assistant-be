@@ -348,16 +348,15 @@ class DialogueControllerIT extends BaseIT {
 
     @Test
     void saveDialogue_withTooLongPhrase() throws Exception {
-        String requestJson = readResourceToString("/requests/dialogue/save/save-dialogue-request.json")
-                .replace(PhraseMother.DialoguePhrase3.PHRASE, "ա".repeat(1001));
+        String requestJson = readResourceToString("/requests/dialogue/save/save-dialogue-too-long-phrase-request.json");
 
         mockMvc.perform(post(RequestMapping.SAVE_DIALOGUE)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestJson))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.validationErrors", Matchers.aMapWithSize(1)))
-                .andExpect(jsonPath("$.validationErrors['dialoguePhrases[2].phrase.phrase']")
-                        .value(Matchers.contains("size must be between 1 and 1000")));
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(content().json(readResourceToString("/responses/dialogue/save/save-dialogue-too-long-phrase-response.json"),
+                        JsonCompareMode.STRICT));
 
         verifyNoInteractions(dialogueOrchestrator);
     }

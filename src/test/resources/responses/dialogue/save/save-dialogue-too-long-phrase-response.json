@@ -1,0 +1,12 @@
+{
+  "type": "/problems/validation-failed",
+  "title": "Validation Failed",
+  "status": 400,
+  "detail": "The request has invalid fields",
+  "instance": "/dialogues",
+  "validationErrors": {
+    "dialoguePhrases[0].phrase.phrase": [
+      "size must be between 1 and 1000"
+    ]
+  }
+}
