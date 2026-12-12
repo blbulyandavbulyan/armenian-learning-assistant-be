@@ -2,7 +2,7 @@ package com.blbulyandavbulyan.larm.api.dialogues;
 
 import java.util.UUID;
 
-import com.blbulyandavbulyan.larm.api.advice.ValidationErrorResponse;
+import com.blbulyandavbulyan.larm.api.advice.ApiProblemDetail;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -12,7 +12,6 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -50,8 +49,8 @@ interface DialoguesApi {
                             responseCode = "400",
                             description = "Validation failed",
                             content = @Content(
-                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
-                                    schema = @Schema(implementation = ValidationErrorResponse.class)
+                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                    schema = @Schema(implementation = ApiProblemDetail.class)
                             )
                     )
             }
@@ -76,8 +75,8 @@ interface DialoguesApi {
                             responseCode = "404",
                             description = "Dialogue not found",
                             content = @Content(
-                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
-                                    schema = @Schema(implementation = ProblemDetail.class)
+                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                    schema = @Schema(implementation = ApiProblemDetail.class)
                             )
                     )
             }
@@ -101,8 +100,8 @@ interface DialoguesApi {
                             responseCode = "400",
                             description = "Validation failed",
                             content = @Content(
-                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
-                                    schema = @Schema(implementation = ValidationErrorResponse.class)
+                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                    schema = @Schema(implementation = ApiProblemDetail.class)
                             )
                     )
             }

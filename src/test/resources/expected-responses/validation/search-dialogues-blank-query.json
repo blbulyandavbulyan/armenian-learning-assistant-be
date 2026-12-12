@@ -1,0 +1,10 @@
+{
+  "type": "/problems/validation-failed",
+  "title": "Validation Failed",
+  "status": 400,
+  "detail": "The request has invalid fields",
+  "instance": "/dialogues/search",
+  "validationErrors": {
+    "query": ["must not be blank"]
+  }
+}

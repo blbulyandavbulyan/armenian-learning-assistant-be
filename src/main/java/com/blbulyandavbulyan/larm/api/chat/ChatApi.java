@@ -1,6 +1,6 @@
 package com.blbulyandavbulyan.larm.api.chat;
 
-import com.blbulyandavbulyan.larm.api.advice.ValidationErrorResponse;
+import com.blbulyandavbulyan.larm.api.advice.ApiProblemDetail;
 import com.blbulyandavbulyan.larm.security.DatabaseUserJwtAuthenticationToken;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -19,8 +19,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
         responseCode = "400",
         description = "Validation failed",
         content = @Content(
-                mediaType = MediaType.APPLICATION_JSON_VALUE,
-                schema = @Schema(implementation = ValidationErrorResponse.class)
+                mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                schema = @Schema(implementation = ApiProblemDetail.class)
         )
 )
 interface ChatApi {

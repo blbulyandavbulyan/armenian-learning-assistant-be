@@ -1,0 +1,12 @@
+{
+  "type": "/problems/validation-failed",
+  "title": "Validation Failed",
+  "status": 400,
+  "detail": "The request has invalid fields",
+  "instance": "/dialogues",
+  "validationErrors": {
+    "dialoguePhrases[0].phrase.isoLanguageCode": ["Invalid ISO 639-1 language code", "must not be blank"],
+    "dialoguePhrases[1].phrase.isoLanguageCode": ["Invalid ISO 639-1 language code", "must not be blank"],
+    "dialoguePhrases[2].phrase.isoLanguageCode": ["Invalid ISO 639-1 language code", "must not be blank"]
+  }
+}

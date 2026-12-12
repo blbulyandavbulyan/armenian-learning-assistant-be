@@ -1,12 +1,13 @@
 package com.blbulyandavbulyan.larm.api.advice;
 
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
-import java.util.HashMap;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import com.blbulyandavbulyan.larm.ai.chat.UnfixableValidationException;
-import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -20,52 +21,14 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class ValidationControllerAdvice {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ValidationErrorResponse> handleValidationExceptions(MethodArgumentNotValidException ex, HttpServletRequest request) {
-
-        Map<String, String> errors = new HashMap<>();
-
-        // Extract field names and their specific error messages
-        ex.getBindingResult().getAllErrors().forEach(error -> {
-            String fieldName = ((FieldError) error).getField();
-            String errorMessage = error.getDefaultMessage();
-            errors.put(fieldName, errorMessage);
-        });
-
-        ValidationErrorResponse errorResponse = ValidationErrorResponse.builder()
-                .timestamp(LocalDateTime.now(ZoneOffset.UTC))
-                .status(HttpStatus.BAD_REQUEST.value())
-                .error("Validation Failed")
-                .path(request.getRequestURI())
-                .errors(errors)
-                .build();
-
-        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    public ResponseEntity<ProblemDetail> handleValidationExceptions(MethodArgumentNotValidException ex) {
+        return validationProblem(ex.getBindingResult().getAllErrors().stream()
+                .map(error -> new InvalidField(((FieldError) error).getField(), error.getDefaultMessage())));
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<ValidationErrorResponse> handleConstraintViolationException(
-            ConstraintViolationException ex, HttpServletRequest request) {
-
-        Map<String, String> errors = new HashMap<>();
-
-        // Extract field names and their specific error messages
-        ex.getConstraintViolations().forEach(violation -> {
-            String propertyPath = violation.getPropertyPath().toString();
-            // propertyPath is usually something like "methodName.paramName", we just want the paramName
-            String fieldName = propertyPath.substring(propertyPath.lastIndexOf('.') + 1);
-            String errorMessage = violation.getMessage();
-            errors.put(fieldName, errorMessage);
-        });
-
-        ValidationErrorResponse errorResponse = ValidationErrorResponse.builder()
-                .timestamp(LocalDateTime.now(ZoneOffset.UTC))
-                .status(HttpStatus.BAD_REQUEST.value())
-                .error("Validation Failed")
-                .path(request.getRequestURI())
-                .errors(errors)
-                .build();
-
-        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    public ResponseEntity<ProblemDetail> handleConstraintViolationException(ConstraintViolationException ex) {
+        return validationProblem(ex.getConstraintViolations().stream().map(ValidationControllerAdvice::toInvalidField));
     }
 
     @ExceptionHandler(UnfixableValidationException.class)
@@ -74,5 +37,25 @@ public class ValidationControllerAdvice {
                 "Sorry, we could not fulfill your request please try again later");
         return ResponseEntity.of(body)
                 .build();
+    }
+
+    /**
+     * Keeps every message of a field; they are sorted because the validator reports violations in no particular order.
+     */
+    private static ResponseEntity<ProblemDetail> validationProblem(Stream<InvalidField> invalidFields) {
+        Map<String, List<String>> validationErrors = invalidFields
+                .sorted(Comparator.comparing(InvalidField::message))
+                .collect(Collectors.groupingBy(InvalidField::name,
+                        Collectors.mapping(InvalidField::message, Collectors.toList())));
+        return ResponseEntity.of(ApiProblemDetail.forValidationErrors(validationErrors)).build();
+    }
+
+    private static InvalidField toInvalidField(ConstraintViolation<?> violation) {
+        String propertyPath = violation.getPropertyPath().toString();
+        // propertyPath is usually something like "methodName.paramName", we just want the paramName
+        return new InvalidField(propertyPath.substring(propertyPath.lastIndexOf('.') + 1), violation.getMessage());
+    }
+
+    private record InvalidField(String name, String message) {
     }
 }

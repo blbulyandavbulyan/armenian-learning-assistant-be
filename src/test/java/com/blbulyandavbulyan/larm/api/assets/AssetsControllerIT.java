@@ -53,7 +53,8 @@ class AssetsControllerIT extends BaseIT {
         assertThat(TEMP_DIR.resolve("some-existing-file.wav")).doesNotExist();
         mockMvc.perform(get(RequestMapping.GET_ASSET, "b352560f-58f9-4c3e-8f37-46be09978511"))
                 .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.detail").value("File not found: some-existing-file.wav"));
+                .andExpect(jsonPath("$.detail").value("File not found: some-existing-file.wav"))
+                .andExpect(jsonPath("$.validationErrors").doesNotExist());
     }
 
     @DisplayName(

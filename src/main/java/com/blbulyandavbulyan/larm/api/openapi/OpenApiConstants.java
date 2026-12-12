@@ -26,11 +26,7 @@ public interface OpenApiConstants {
         String CONTENT_TYPE = "Content type";
         String ASSET_URL = "Asset URL";
         String TRANSLATION_ID = "Translation ID";
-        String TIMESTAMP_OF_THE_ERROR = "Timestamp of the error";
-        String HTTP_STATUS_CODE = "HTTP status code";
-        String ERROR_TYPE_SUMMARY = "Error type summary";
-        String ERROR_PATH = "The path where the error occurred";
-        String ERROR_MESSAGES_MAP = "Map of field names to their validation error messages";
+        String VALIDATION_ERRORS = "Map of field names to all their validation error messages; present only if the request failed validation";
         String SPEAKER_TITLE = "Speaker title";
         String DIALOGUE_TITLE = "Dialogue title";
         String SPEAKER_ID = "Identifier linking a phrase to a specific speaker";
@@ -58,11 +54,6 @@ public interface OpenApiConstants {
         String ASSET_URL = "http://localhost:8080/assets/c9b251f7-0824-4675-854d-354c063f8045";
         String TRANSLATION_ID = "1ae940f2-1798-4b64-8f04-2f845df8dfe5";
         String PHRASE_ISO_LANGUAGE_CODE = "hy";
-        String TIMESTAMP_OF_THE_ERROR = "2023-10-27T10:00:00";
-        String HTTP_STATUS_CODE = "400";
-        String ERROR_TYPE_SUMMARY = "Validation Failed";
-        @SuppressWarnings("java:S1075") // don't care, this is for open api docs
-        String ERROR_PATH = "/phrases";
         String SPEAKER_TITLE = "Գնորդ";
         String SPEAKER_TRANSCRIPTION = "Gnord";
         String SPEAKER_TRANSLATION_TEXT = "Покупатель";

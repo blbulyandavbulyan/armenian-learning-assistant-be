@@ -235,23 +235,40 @@ class DialogueControllerIT extends BaseIT {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestJson))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors", Matchers.aMapWithSize(15)))
-                .andExpect(jsonPath("$.errors['info.title']").exists())
-                .andExpect(jsonPath("$.errors['info.transcription']").exists())
-                .andExpect(jsonPath("$.errors['info.translations[0].translationText']").exists())
-                .andExpect(jsonPath("$.errors['info.translations[0].isoLanguageCode']").exists())
-                .andExpect(jsonPath("$.errors['speakers[0].id']").exists())
-                .andExpect(jsonPath("$.errors['speakers[0].title']").exists())
-                .andExpect(jsonPath("$.errors['speakers[0].transcription']").exists())
-                .andExpect(jsonPath("$.errors['speakers[0].translations[0].translationText']").exists())
-                .andExpect(jsonPath("$.errors['speakers[0].translations[0].isoLanguageCode']").exists())
-                .andExpect(jsonPath("$.errors['dialoguePhrases[0].speakerId']").exists())
-                .andExpect(jsonPath("$.errors['dialoguePhrases[0].phrase.phrase']").exists())
-                .andExpect(jsonPath("$.errors['dialoguePhrases[0].phrase.isoLanguageCode']").exists())
-                .andExpect(jsonPath("$.errors['dialoguePhrases[0].phrase.transcription']").exists())
-                .andExpect(jsonPath("$.errors['dialoguePhrases[0].phrase.translations[0].translationText']").exists())
-                .andExpect(jsonPath("$.errors['dialoguePhrases[0].phrase.translations[0].isoLanguageCode']").exists());
+                .andExpect(jsonPath("$.validationErrors", Matchers.aMapWithSize(15)))
+                .andExpect(jsonPath("$.validationErrors['info.title']").exists())
+                .andExpect(jsonPath("$.validationErrors['info.transcription']").exists())
+                .andExpect(jsonPath("$.validationErrors['info.translations[0].translationText']").exists())
+                .andExpect(jsonPath("$.validationErrors['info.translations[0].isoLanguageCode']").exists())
+                .andExpect(jsonPath("$.validationErrors['speakers[0].id']").exists())
+                .andExpect(jsonPath("$.validationErrors['speakers[0].title']").exists())
+                .andExpect(jsonPath("$.validationErrors['speakers[0].transcription']").exists())
+                .andExpect(jsonPath("$.validationErrors['speakers[0].translations[0].translationText']").exists())
+                .andExpect(jsonPath("$.validationErrors['speakers[0].translations[0].isoLanguageCode']").exists())
+                .andExpect(jsonPath("$.validationErrors['dialoguePhrases[0].speakerId']").exists())
+                .andExpect(jsonPath("$.validationErrors['dialoguePhrases[0].phrase.phrase']").exists())
+                .andExpect(jsonPath("$.validationErrors['dialoguePhrases[0].phrase.isoLanguageCode']").exists())
+                .andExpect(jsonPath("$.validationErrors['dialoguePhrases[0].phrase.transcription']").exists())
+                .andExpect(jsonPath("$.validationErrors['dialoguePhrases[0].phrase.translations[0].translationText']").exists())
+                .andExpect(jsonPath("$.validationErrors['dialoguePhrases[0].phrase.translations[0].isoLanguageCode']").exists());
         
+        verifyNoInteractions(dialogueOrchestrator);
+    }
+
+    @Test
+    void saveDialogue_withSeveralErrorsInOneField() throws Exception {
+        // todo don't do that ! Create the separate json for this case, cause otherwise, instead of "looking" at the json, I have to like "load the valid json into my mind" and "make it invalid by performing replace in my mind, this is anti pattern too
+        String requestJson = readResourceToString("/requests/dialogue/save/save-dialogue-request.json")
+                .replace("\"isoLanguageCode\": \"hy\"", "\"isoLanguageCode\": \" \"");
+
+        mockMvc.perform(post(RequestMapping.SAVE_DIALOGUE)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestJson))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(content().json(readResourceToString("/expected-responses/validation/save-dialogue-several-errors-in-one-field.json"),
+                        JsonCompareMode.STRICT));
+
         verifyNoInteractions(dialogueOrchestrator);
     }
 
@@ -263,10 +280,10 @@ class DialogueControllerIT extends BaseIT {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestJson))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors", Matchers.aMapWithSize(3)))
-                .andExpect(jsonPath("$.errors.info").exists())
-                .andExpect(jsonPath("$.errors.speakers").exists())
-                .andExpect(jsonPath("$.errors.dialoguePhrases").exists());
+                .andExpect(jsonPath("$.validationErrors", Matchers.aMapWithSize(3)))
+                .andExpect(jsonPath("$.validationErrors.info").exists())
+                .andExpect(jsonPath("$.validationErrors.speakers").exists())
+                .andExpect(jsonPath("$.validationErrors.dialoguePhrases").exists());
         
         verifyNoInteractions(dialogueOrchestrator);
     }
@@ -279,10 +296,10 @@ class DialogueControllerIT extends BaseIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors", Matchers.aMapWithSize(3)))
-                .andExpect(jsonPath("$.errors.info").exists())
-                .andExpect(jsonPath("$.errors.speakers").exists())
-                .andExpect(jsonPath("$.errors.dialoguePhrases").exists());
+                .andExpect(jsonPath("$.validationErrors", Matchers.aMapWithSize(3)))
+                .andExpect(jsonPath("$.validationErrors.info").exists())
+                .andExpect(jsonPath("$.validationErrors.speakers").exists())
+                .andExpect(jsonPath("$.validationErrors.dialoguePhrases").exists());
 
         verifyNoInteractions(dialogueOrchestrator);
     }
@@ -295,10 +312,10 @@ class DialogueControllerIT extends BaseIT {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestJson))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors", Matchers.aMapWithSize(3)))
-                .andExpect(jsonPath("$.errors['info.translations']").exists())
-                .andExpect(jsonPath("$.errors['speakers[0].translations']").exists())
-                .andExpect(jsonPath("$.errors['dialoguePhrases[0].phrase.translations']").exists());
+                .andExpect(jsonPath("$.validationErrors", Matchers.aMapWithSize(3)))
+                .andExpect(jsonPath("$.validationErrors['info.translations']").exists())
+                .andExpect(jsonPath("$.validationErrors['speakers[0].translations']").exists())
+                .andExpect(jsonPath("$.validationErrors['dialoguePhrases[0].phrase.translations']").exists());
         
         verifyNoInteractions(dialogueOrchestrator);
     }
@@ -311,22 +328,22 @@ class DialogueControllerIT extends BaseIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors", Matchers.aMapWithSize(15)))
-                .andExpect(jsonPath("$.errors['info.title']").exists())
-                .andExpect(jsonPath("$.errors['info.transcription']").exists())
-                .andExpect(jsonPath("$.errors['info.translations[0].translationText']").exists())
-                .andExpect(jsonPath("$.errors['info.translations[0].isoLanguageCode']").exists())
-                .andExpect(jsonPath("$.errors['speakers[0].id']").exists())
-                .andExpect(jsonPath("$.errors['speakers[0].title']").exists())
-                .andExpect(jsonPath("$.errors['speakers[0].transcription']").exists())
-                .andExpect(jsonPath("$.errors['speakers[0].translations[0].translationText']").exists())
-                .andExpect(jsonPath("$.errors['speakers[0].translations[0].isoLanguageCode']").exists())
-                .andExpect(jsonPath("$.errors['dialoguePhrases[0].speakerId']").exists())
-                .andExpect(jsonPath("$.errors['dialoguePhrases[0].phrase.phrase']").exists())
-                .andExpect(jsonPath("$.errors['dialoguePhrases[0].phrase.isoLanguageCode']").exists())
-                .andExpect(jsonPath("$.errors['dialoguePhrases[0].phrase.transcription']").exists())
-                .andExpect(jsonPath("$.errors['dialoguePhrases[0].phrase.translations[0].translationText']").exists())
-                .andExpect(jsonPath("$.errors['dialoguePhrases[0].phrase.translations[0].isoLanguageCode']").exists());
+                .andExpect(jsonPath("$.validationErrors", Matchers.aMapWithSize(15)))
+                .andExpect(jsonPath("$.validationErrors['info.title']").exists())
+                .andExpect(jsonPath("$.validationErrors['info.transcription']").exists())
+                .andExpect(jsonPath("$.validationErrors['info.translations[0].translationText']").exists())
+                .andExpect(jsonPath("$.validationErrors['info.translations[0].isoLanguageCode']").exists())
+                .andExpect(jsonPath("$.validationErrors['speakers[0].id']").exists())
+                .andExpect(jsonPath("$.validationErrors['speakers[0].title']").exists())
+                .andExpect(jsonPath("$.validationErrors['speakers[0].transcription']").exists())
+                .andExpect(jsonPath("$.validationErrors['speakers[0].translations[0].translationText']").exists())
+                .andExpect(jsonPath("$.validationErrors['speakers[0].translations[0].isoLanguageCode']").exists())
+                .andExpect(jsonPath("$.validationErrors['dialoguePhrases[0].speakerId']").exists())
+                .andExpect(jsonPath("$.validationErrors['dialoguePhrases[0].phrase.phrase']").exists())
+                .andExpect(jsonPath("$.validationErrors['dialoguePhrases[0].phrase.isoLanguageCode']").exists())
+                .andExpect(jsonPath("$.validationErrors['dialoguePhrases[0].phrase.transcription']").exists())
+                .andExpect(jsonPath("$.validationErrors['dialoguePhrases[0].phrase.translations[0].translationText']").exists())
+                .andExpect(jsonPath("$.validationErrors['dialoguePhrases[0].phrase.translations[0].isoLanguageCode']").exists());
 
         verifyNoInteractions(dialogueOrchestrator);
     }
@@ -339,9 +356,9 @@ class DialogueControllerIT extends BaseIT {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestJson))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors", Matchers.aMapWithSize(1)))
-                .andExpect(jsonPath("$.errors.dialoguePhrases")
-                        .value("Phrase references undefined speaker: unknown_speaker"));
+                .andExpect(jsonPath("$.validationErrors", Matchers.aMapWithSize(1)))
+                .andExpect(jsonPath("$.validationErrors.dialoguePhrases")
+                        .value(Matchers.contains("Phrase references undefined speaker: unknown_speaker")));
         verifyNoInteractions(dialogueOrchestrator);
     }
 
@@ -353,9 +370,9 @@ class DialogueControllerIT extends BaseIT {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestJson))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors", Matchers.aMapWithSize(1)))
-                .andExpect(jsonPath("$.errors.speakers")
-                        .value("Defined speaker is never used: speaker2"));
+                .andExpect(jsonPath("$.validationErrors", Matchers.aMapWithSize(1)))
+                .andExpect(jsonPath("$.validationErrors.speakers")
+                        .value(Matchers.contains("Defined speaker is never used: speaker2")));
         verifyNoInteractions(dialogueOrchestrator);
     }
 
@@ -435,6 +452,8 @@ class DialogueControllerIT extends BaseIT {
         mockMvc.perform(get("/dialogues/search")
                 .param("query", " "))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.query").exists());
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(content().json(readResourceToString("/expected-responses/validation/search-dialogues-blank-query.json"),
+                        JsonCompareMode.STRICT));
     }
 }

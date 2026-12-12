@@ -415,7 +415,7 @@ class ChatControllerIT extends BaseIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(readResourceToString("/requests/chat/dialogue/dialogue-chat-invalid-request.json")))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.message").isNotEmpty())
-                .andExpect(jsonPath("$.errors.chatId").isNotEmpty());
+                .andExpect(jsonPath("$.validationErrors.message").isNotEmpty())
+                .andExpect(jsonPath("$.validationErrors.chatId").isNotEmpty());
     }
 }
