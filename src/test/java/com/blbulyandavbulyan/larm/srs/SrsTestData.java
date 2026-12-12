@@ -33,6 +33,7 @@ public final class SrsTestData {
      */
     public interface Fixtures {
         String DIALOGUE = "/sql-test-scripts/insert-dialogue.sql";
+        String DELETE_FIRST_SPEAKER_LINES = "/sql-test-scripts/srs/delete-first-speaker-lines.sql";
         String TEST_USER = "/sql-test-scripts/srs/insert-test-user.sql";
         String ACTIVE_LEARNING_ITEM = "/sql-test-scripts/srs/insert-active-learning-item.sql";
         String EXCLUDED_LEARNING_ITEM = "/sql-test-scripts/srs/insert-excluded-learning-item.sql";
