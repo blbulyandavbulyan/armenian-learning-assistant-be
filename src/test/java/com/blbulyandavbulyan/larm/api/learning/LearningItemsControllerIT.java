@@ -67,7 +67,7 @@ class LearningItemsControllerIT extends BaseIT {
                 .andReturn().getResponse().getContentAsString();
 
         UUID learningItemId = UUID.fromString(JsonPath.read(response, "$.id"));
-        assertJsonEquals(readResourceToString("/expected-responses/srs/learning-items/enrolled-new.json").formatted(learningItemId), response);
+        assertJsonEquals(readResourceToString("/responses/learning-items/enrol/enrol-response.json").formatted(learningItemId), response);
 
         assertThat(learningItemRepository.findById(learningItemId)).hasValueSatisfying(item -> {
             assertThat(item.getUserId()).isEqualTo(TEST_USER_ID);
@@ -91,7 +91,7 @@ class LearningItemsControllerIT extends BaseIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ENROL_DIALOGUE_REQUEST))
                 .andExpect(status().isOk())
-                .andExpect(content().json(readResourceToString("/expected-responses/srs/learning-items/active-learning-item.json"),
+                .andExpect(content().json(readResourceToString("/responses/learning-items/enrol/enrol-already-enrolled-response.json"),
                         JsonCompareMode.STRICT));
 
         assertThat(learningItemRepository.findById(LEARNING_ITEM_ID)).hasValueSatisfying(item ->
@@ -106,7 +106,7 @@ class LearningItemsControllerIT extends BaseIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ENROL_DIALOGUE_REQUEST))
                 .andExpect(status().isOk())
-                .andExpect(content().json(readResourceToString("/expected-responses/srs/learning-items/active-learning-item.json"),
+                .andExpect(content().json(readResourceToString("/responses/learning-items/enrol/enrol-already-enrolled-response.json"),
                         JsonCompareMode.STRICT));
 
         assertThat(learningItemRepository.count()).isEqualTo(1);
@@ -169,7 +169,7 @@ class LearningItemsControllerIT extends BaseIT {
                         .param("contentItemId", DIALOGUE_ID.toString())
                         .param("contentItemType", "DIALOGUE"))
                 .andExpect(status().isOk())
-                .andExpect(content().json(readResourceToString("/expected-responses/srs/learning-items/active-learning-item.json"),
+                .andExpect(content().json(readResourceToString("/responses/learning-items/find/find-by-content-response.json"),
                         JsonCompareMode.STRICT));
     }
 
@@ -200,7 +200,7 @@ class LearningItemsControllerIT extends BaseIT {
     void getCards() throws Exception {
         mockMvc.perform(get(RequestMapping.LEARNING_ITEM_CARDS, LEARNING_ITEM_ID))
                 .andExpect(status().isOk())
-                .andExpect(content().json(readResourceToString("/expected-responses/srs/learning-items/cards.json"),
+                .andExpect(content().json(readResourceToString("/responses/learning-items/cards/get-cards-response.json"),
                         JsonCompareMode.STRICT));
     }
 

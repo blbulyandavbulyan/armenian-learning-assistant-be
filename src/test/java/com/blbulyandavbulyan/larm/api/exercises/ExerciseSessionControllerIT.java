@@ -68,7 +68,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andReturn().getResponse().getContentAsString();
 
         UUID sessionId = UUID.fromString(JsonPath.read(response, "$.sessionId"));
-        assertJsonEquals(readResourceToString("/expected-responses/srs/exercises/session-started.json").formatted(sessionId), response);
+        assertJsonEquals(readResourceToString("/responses/exercises/session/start/start-session-response.json").formatted(sessionId), response);
         assertThat(exerciseSessionRepository.findAll())
                 .singleElement()
                 .satisfies(session -> {
@@ -83,7 +83,7 @@ class ExerciseSessionControllerIT extends BaseIT {
     void startSession_whenSessionInProgress() throws Exception {
         startSessionFor(CARD_A_ID)
                 .andExpect(status().isOk())
-                .andExpect(content().json(readResourceToString("/expected-responses/srs/exercises/session-in-progress.json"),
+                .andExpect(content().json(readResourceToString("/responses/exercises/session/start/start-session-in-progress-response.json"),
                         JsonCompareMode.STRICT));
 
         assertThat(exerciseSessionRepository.count()).isEqualTo(1);
@@ -122,7 +122,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andReturn().getResponse().getContentAsString();
 
         UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
-        assertJsonEquals(readResourceToString("/expected-responses/srs/exercises/attempt-correct.json").formatted(attemptId), response);
+        assertJsonEquals(readResourceToString("/responses/exercises/session/attempt/submit-attempt-response.json").formatted(attemptId), response);
         assertThatStoredAttempt(attemptId, LINE_1_ID, "բարև ձեզ", false, 5, 5, true);
     }
 
@@ -134,7 +134,8 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andReturn().getResponse().getContentAsString();
 
         UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
-        assertJsonEquals(readResourceToString("/expected-responses/srs/exercises/attempt-wrong.json").formatted(attemptId), response);
+        assertJsonEquals(readResourceToString("/responses/exercises/session/attempt/submit-attempt-wrong-answer-response.json").formatted(attemptId),
+                response);
         assertThatStoredAttempt(attemptId, LINE_3_ID, "Ահա", false, 1, 1, false);
     }
 
@@ -146,7 +147,8 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andReturn().getResponse().getContentAsString();
 
         UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
-        assertJsonEquals(readResourceToString("/expected-responses/srs/exercises/attempt-with-hint.json").formatted(attemptId), response);
+        assertJsonEquals(readResourceToString("/responses/exercises/session/attempt/submit-attempt-with-hint-response.json").formatted(attemptId),
+                response);
         assertThatStoredAttempt(attemptId, LINE_3_ID, "Ահա, խնդրեմ", true, 5, 4, true);
     }
 
@@ -255,7 +257,7 @@ class ExerciseSessionControllerIT extends BaseIT {
     void getSession() throws Exception {
         mockMvc.perform(get(RequestMapping.SESSION, IN_PROGRESS_SESSION_ID))
                 .andExpect(status().isOk())
-                .andExpect(content().json(readResourceToString("/expected-responses/srs/exercises/session-status.json"),
+                .andExpect(content().json(readResourceToString("/responses/exercises/session/get/get-session-response.json"),
                         JsonCompareMode.STRICT));
     }
 
@@ -264,7 +266,7 @@ class ExerciseSessionControllerIT extends BaseIT {
     void getSession_whenSessionCompleted() throws Exception {
         mockMvc.perform(get(RequestMapping.SESSION, COMPLETED_SESSION_ID))
                 .andExpect(status().isOk())
-                .andExpect(content().json(readResourceToString("/expected-responses/srs/exercises/session-status-completed.json"),
+                .andExpect(content().json(readResourceToString("/responses/exercises/session/get/get-session-completed-response.json"),
                         JsonCompareMode.STRICT));
     }
 
@@ -284,7 +286,7 @@ class ExerciseSessionControllerIT extends BaseIT {
     void completeSession() throws Exception {
         mockMvc.perform(post(RequestMapping.COMPLETE, IN_PROGRESS_SESSION_ID))
                 .andExpect(status().isOk())
-                .andExpect(content().json(readResourceToString("/expected-responses/srs/exercises/session-completed.json"),
+                .andExpect(content().json(readResourceToString("/responses/exercises/session/complete/complete-session-response.json"),
                         JsonCompareMode.STRICT));
 
         assertThat(exerciseSessionRepository.findById(IN_PROGRESS_SESSION_ID)).hasValueSatisfying(session -> {
