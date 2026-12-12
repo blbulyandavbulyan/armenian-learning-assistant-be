@@ -1,0 +1,41 @@
+{
+  "info": {
+    "title": "Հացի փռում",
+    "transcription": "Hatsi prrum",
+    "translations": [
+      {
+        "translationText": "В пекарне",
+        "isoLanguageCode": "ru"
+      }
+    ]
+  },
+  "speakers": [
+    {
+      "id": "speaker1",
+      "title": "Հացթուխ",
+      "transcription": "Hatstukh",
+      "translations": [
+        {
+          "translationText": "Пекарь",
+          "isoLanguageCode": "ru"
+        }
+      ]
+    }
+  ],
+  "dialoguePhrases": [
+    {
+      "speakerId": "speaker1",
+      "phrase": {
+        "phrase": "Բարեւ ձեզ",
+        "isoLanguageCode": " ",
+        "transcription": "Barev dzez",
+        "translations": [
+          {
+            "translationText": "Здравствуйте",
+            "isoLanguageCode": "ru"
+          }
+        ]
+      }
+    }
+  ]
+}

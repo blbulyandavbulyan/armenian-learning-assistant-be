@@ -257,9 +257,7 @@ class DialogueControllerIT extends BaseIT {
 
     @Test
     void saveDialogue_withSeveralErrorsInOneField() throws Exception {
-        // todo don't do that ! Create the separate json for this case, cause otherwise, instead of "looking" at the json, I have to like "load the valid json into my mind" and "make it invalid by performing replace in my mind, this is anti pattern too
-        String requestJson = readResourceToString("/requests/dialogue/save/save-dialogue-request.json")
-                .replace("\"isoLanguageCode\": \"hy\"", "\"isoLanguageCode\": \" \"");
+        String requestJson = readResourceToString("/requests/dialogue/save/save-dialogue-several-errors-in-one-field-request.json");
 
         mockMvc.perform(post(RequestMapping.SAVE_DIALOGUE)
                 .contentType(MediaType.APPLICATION_JSON)
