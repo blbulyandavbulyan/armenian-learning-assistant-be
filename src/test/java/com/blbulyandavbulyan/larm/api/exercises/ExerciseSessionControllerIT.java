@@ -192,7 +192,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 {"contentSubItemId": "%s", "usedHint": false, "answer": {"type": "TEXT"}}
                 """.formatted(LINE_1_ID))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors['answer.text']").value("must not be blank"));
+                .andExpect(jsonPath("$.validationErrors['answer.text']").value("must not be blank"));
 
         assertThat(exerciseAttemptRepository.count()).isZero();
     }
@@ -203,7 +203,7 @@ class ExerciseSessionControllerIT extends BaseIT {
     void submitAttempt_withBlankAnswerText(String text) throws Exception {
         submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, text)
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors['answer.text']").value("must not be blank"));
+                .andExpect(jsonPath("$.validationErrors['answer.text']").value("must not be blank"));
 
         assertThat(exerciseAttemptRepository.count()).isZero();
     }
