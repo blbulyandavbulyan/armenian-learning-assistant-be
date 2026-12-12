@@ -1,6 +1,8 @@
 package com.blbulyandavbulyan.larm.dao.entities;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -11,6 +13,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -48,6 +52,14 @@ public class ExerciseSession {
     @Column(name = "completed_at")
     private Instant completedAt;
 
+    /**
+     * Read side only: new attempts are saved through their own repository, so that saving one never loads the others.
+     */
+    @OneToMany(mappedBy = "session")
+    @OrderBy("evaluatedAt ASC, id ASC")
+    @Builder.Default
+    private List<ExerciseAttempt> attempts = new ArrayList<>();
+
     public boolean isCompleted() {
         return completedAt != null;
     }
@@ -70,7 +82,7 @@ public class ExerciseSession {
 
     @Override
     public String toString() {
-        return "ExerciseSession{id=%s, learningCard=%s, userId=%s, aggregateScore=%s, startedAt=%s, completedAt=%s}"
-                .formatted(id, LAZY_LOADING, userId, aggregateScore, startedAt, completedAt);
+        return "ExerciseSession{id=%s, learningCard=%s, userId=%s, aggregateScore=%s, startedAt=%s, completedAt=%s, attempts=%s}"
+                .formatted(id, LAZY_LOADING, userId, aggregateScore, startedAt, completedAt, LAZY_LOADING);
     }
 }
