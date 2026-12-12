@@ -58,10 +58,11 @@ public interface DraftGeneratedDialogue {
     }
 
     interface DraftPhrase {
+        int MIN_PHRASE_LENGTH = 1;
         int MAX_PHRASE_LENGTH = 1000;
 
         @NotBlank
-        @Size(min = 1, max = MAX_PHRASE_LENGTH)
+        @Size(min = MIN_PHRASE_LENGTH, max = MAX_PHRASE_LENGTH)
         String phrase();
 
         @NotBlank
