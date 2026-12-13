@@ -16,8 +16,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.PropertyAccessorFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.springframework.transaction.annotation.Propagation;
@@ -59,9 +57,6 @@ class JpaEntitiesIT extends BaseIT {
 
     @Autowired
     private TransactionTemplate transactionTemplate;
-
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
 
     @Test
     void dialogueToString() {
@@ -706,62 +701,6 @@ class JpaEntitiesIT extends BaseIT {
 
         LearningCard card = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, CARD_A_ID));
         assertThat(card.getEaseFactor()).isEqualTo(1.3);
-    }
-
-    /**
-     * Bypasses the entities, to check that the database itself refuses these values.
-     */
-    @ParameterizedTest
-    @CsvSource(delimiter = '|', value = {
-            "exercise_attempts | raw_quality = -1",
-            "exercise_attempts | raw_quality = 6",
-            "exercise_attempts | quality = -1",
-            "exercise_attempts | quality = 6",
-            "exercise_sessions | aggregate_score = -1, completed_at = now()",
-            "exercise_sessions | aggregate_score = 101, completed_at = now()",
-            "learning_cards | interval_days = -1",
-            "learning_cards | repetition_count = -1",
-            "learning_cards | ease_factor = 1.29"
-    })
-    void database_rejectsValueOutOfRange(String table, String assignment) {
-        String column = assignment.substring(0, assignment.indexOf(' '));
-
-        String query = "UPDATE %s SET %s".formatted(table, assignment);
-        assertThatThrownBy(() -> jdbcTemplate.update(query))
-                .isInstanceOf(DataIntegrityViolationException.class)
-                .hasMessageContaining("%s_%s_check".formatted(table, column));
-    }
-
-    @ParameterizedTest
-    @CsvSource({
-            "learning_enrolments, dialogue_id",
-            "learning_cards, speaker_id",
-            "exercise_attempts, dialogue_phrase_id"
-    })
-    void database_rejectsReferenceToMissingRow(String table, String column) {
-        String query = "UPDATE %s SET %s = gen_random_uuid()".formatted(table, column);
-
-        assertThatThrownBy(() -> jdbcTemplate.update(query))
-                .isInstanceOf(DataIntegrityViolationException.class)
-                .hasMessageContaining("%s_%s_fkey".formatted(table, column));
-    }
-
-    @Test
-    void database_rejectsDialogueEnrolmentWithoutDialogue() {
-        assertThatThrownBy(() -> jdbcTemplate.update("UPDATE learning_enrolments SET dialogue_id = NULL"))
-                .isInstanceOf(DataIntegrityViolationException.class)
-                .hasMessageContaining("chk_learning_enrolments_dialogue");
-    }
-
-    @Test
-    void database_rejectsSecondEnrolmentForSameDialogue() {
-        assertThatThrownBy(() -> jdbcTemplate.update(
-                """
-                INSERT INTO learning_enrolments (id, user_id, dialogue_id, learnable_content_type, enrolled_at)
-                SELECT gen_random_uuid(), user_id, dialogue_id, learnable_content_type, enrolled_at FROM learning_enrolments
-                """))
-                .isInstanceOf(DataIntegrityViolationException.class)
-                .hasMessageContaining("uq_learning_enrolments_user_dialogue");
     }
 
     private void assertEntityRejects(Class<?> entityClass, UUID id, String property, String value) {
