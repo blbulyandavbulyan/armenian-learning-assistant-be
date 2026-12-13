@@ -1,0 +1,76 @@
+package com.blbulyandavbulyan.larm.dao;
+
+import com.blbulyandavbulyan.larm.BaseIT;
+import com.blbulyandavbulyan.larm.srs.SrsTestData.Fixtures;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.jdbc.Sql;
+
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/**
+ * Checks that the database itself refuses invalid data, whatever the application does. No JPA here, only plain SQL.
+ */
+@Sql({Fixtures.DIALOGUE, Fixtures.TEST_USER, Fixtures.ACTIVE_LEARNING_ENROLMENT, Fixtures.IN_PROGRESS_SESSION, Fixtures.FIRST_LINE_ATTEMPTS})
+class DatabaseConstraintsIT extends BaseIT {
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "exercise_attempts | raw_quality = -1",
+            "exercise_attempts | raw_quality = 6",
+            "exercise_attempts | quality = -1",
+            "exercise_attempts | quality = 6",
+            "exercise_sessions | aggregate_score = -1, completed_at = now()",
+            "exercise_sessions | aggregate_score = 101, completed_at = now()",
+            "learning_cards | interval_days = -1",
+            "learning_cards | repetition_count = -1",
+            "learning_cards | ease_factor = 1.29"
+    })
+    void rejectsValueOutOfRange(String table, String assignment) {
+        String column = assignment.substring(0, assignment.indexOf(' '));
+
+        String query = "UPDATE %s SET %s".formatted(table, assignment);
+        assertThatThrownBy(() -> jdbcTemplate.update(query))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("%s_%s_check".formatted(table, column));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "learning_enrolments, dialogue_id",
+            "learning_cards, speaker_id",
+            "exercise_attempts, dialogue_phrase_id"
+    })
+    void rejectsReferenceToMissingRow(String table, String column) {
+        String query = "UPDATE %s SET %s = gen_random_uuid()".formatted(table, column);
+
+        assertThatThrownBy(() -> jdbcTemplate.update(query))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("%s_%s_fkey".formatted(table, column));
+    }
+
+    @Test
+    void rejectsDialogueEnrolmentWithoutDialogue() {
+        assertThatThrownBy(() -> jdbcTemplate.update("UPDATE learning_enrolments SET dialogue_id = NULL"))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("chk_learning_enrolments_dialogue");
+    }
+
+    @Test
+    void rejectsSecondEnrolmentForSameDialogue() {
+        assertThatThrownBy(() -> jdbcTemplate.update(
+                """
+                INSERT INTO learning_enrolments (id, user_id, dialogue_id, learnable_content_type, enrolled_at)
+                SELECT gen_random_uuid(), user_id, dialogue_id, learnable_content_type, enrolled_at FROM learning_enrolments
+                """))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("uq_learning_enrolments_user_dialogue");
+    }
+}
