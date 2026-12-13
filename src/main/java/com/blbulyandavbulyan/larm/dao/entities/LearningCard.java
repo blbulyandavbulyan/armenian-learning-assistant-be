@@ -35,8 +35,8 @@ public class LearningCard {
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "learning_item_id", nullable = false)
-    private LearningItem learningItem;
+    @JoinColumn(name = "learning_enrolment_id", nullable = false)
+    private LearningEnrolment learningEnrolment;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "exercise_type", nullable = false)
@@ -81,7 +81,7 @@ public class LearningCard {
 
     @Override
     public String toString() {
-        return ("LearningCard{id=%s, learningItem=%s, exerciseType=%s, variantId=%s, nextReviewAt=%s, intervalDays=%d, "
+        return ("LearningCard{id=%s, learningEnrolment=%s, exerciseType=%s, variantId=%s, nextReviewAt=%s, intervalDays=%d, "
                 + "easeFactor=%s, repetitionCount=%d, createdAt=%s, updatedAt=%s}")
                 .formatted(id, LAZY_LOADING, exerciseType, variantId, nextReviewAt, intervalDays,
                         easeFactor, repetitionCount, createdAt, updatedAt);

@@ -3,19 +3,19 @@ package com.blbulyandavbulyan.larm.api.learning;
 import java.util.List;
 
 import com.blbulyandavbulyan.larm.learning.LearningCardResource;
-import com.blbulyandavbulyan.larm.learning.LearningItemResource;
+import com.blbulyandavbulyan.larm.learning.LearningEnrolmentResource;
 import org.springframework.stereotype.Component;
 
 @Component
 class LearningResponseMapper {
 
-    LearningItemResponse toResponse(LearningItemResource item) {
-        return LearningItemResponse.builder()
-                .id(item.id())
-                .contentItemId(item.contentItemId())
-                .contentItemType(item.contentItemType())
-                .enrolledAt(item.enrolledAt())
-                .excludedAt(item.excludedAt())
+    LearningEnrolmentResponse toResponse(LearningEnrolmentResource enrolment) {
+        return LearningEnrolmentResponse.builder()
+                .id(enrolment.id())
+                .learnableContentId(enrolment.learnableContentId())
+                .learnableContentType(enrolment.learnableContentType())
+                .enrolledAt(enrolment.enrolledAt())
+                .excludedAt(enrolment.excludedAt())
                 .build();
     }
 
@@ -23,7 +23,7 @@ class LearningResponseMapper {
         return new LearningCardsResponse(cards.stream()
                 .map(card -> LearningCardsResponse.LearningCardResponse.builder()
                         .learningCardId(card.id())
-                        .learningItemId(card.learningItemId())
+                        .learningEnrolmentId(card.learningEnrolmentId())
                         .exerciseType(card.exerciseType())
                         .variantId(card.variantId())
                         .nextReviewAt(card.nextReviewAt())

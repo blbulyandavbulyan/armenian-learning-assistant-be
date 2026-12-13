@@ -1,5 +1,5 @@
 package com.blbulyandavbulyan.larm.dao.entities;
 
-public enum ContentItemType {
+public enum LearnableContentType {
     DIALOGUE
 }

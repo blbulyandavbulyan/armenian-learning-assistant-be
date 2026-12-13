@@ -22,18 +22,18 @@ values / new optional fields**, never a changed field.
 
 | Term | Meaning |
 |---|---|
-| **Content item** | A piece of global learnable content, e.g. a dialogue. Not owned by any user. |
-| **Variant** | A sub-scope of a content item that is practised separately. For `DIALOGUE` the variant is the **speaker the user plays**. Content types without variants use `null`. |
+| **Learnable content** | A piece of global content, e.g. a dialogue. Not owned by any user. |
+| **Variant** | A sub-scope of learnable content that is practised separately. For `DIALOGUE` the variant is the **speaker the user plays**. Content types without variants use `null`. |
 | **Sub-item** | One thing the user must answer inside a session. For `DIALOGUE` it is one `dialogue_phrases` row (one line of the dialogue). |
-| **LearningItem** | User-owned enrolment: "I am studying *this* content item". Can be soft-excluded. |
-| **LearningCard** | SM-2 scheduling state for one `(LearningItem, exerciseType, variant)`. A two-speaker dialogue enrolled for `TYPING` gets two cards with independent schedules. |
+| **LearningEnrolment** | User-owned enrolment: "I am studying *this* learnable content". Can be soft-excluded. |
+| **LearningCard** | SM-2 scheduling state for one `(LearningEnrolment, exerciseType, variant)`. A two-speaker dialogue enrolled for `TYPING` gets two cards with independent schedules. |
 | **ExerciseSession** | One study attempt of a LearningCard, from start to completion. |
 | **ExerciseAttempt** | One evaluated answer for a sub-item inside a session. Retries are allowed; every attempt is kept. |
 
 ### 2.2 Enums
 
 ```
-ContentItemType — DIALOGUE            (later: VOCABULARY, GRAMMAR_RULE, …)
+LearnableContentType — DIALOGUE            (later: VOCABULARY, GRAMMAR_RULE, …)
 ExerciseType    — TYPING              (later: SPEAKING, …)
 AnswerType      — TEXT                (later: AUDIO, …)
 ```
@@ -60,8 +60,8 @@ function of the card's `exerciseType`.
 
 ### 2.5 Content Ownership
 
-Dialogues are **global content**. Any authenticated user may enrol any existing content item.
-Enrolment checks that the content item exists (404 otherwise), but not who created it.
+Dialogues are **global content**. Any authenticated user may enrol any existing learnable content.
+Enrolment checks that the learnable content exists (404 otherwise), but not who created it.
 
 ### 2.6 Hint Integrity
 
@@ -72,18 +72,18 @@ not verify that a hint was shown. This is a personal learning tool; the user onl
 
 ## 3. Database Schema (Flyway `V4__create_srs_tables.sql`)
 
-### `learning_items`
+### `learning_enrolments`
 
 | column | type | notes |
 |---|---|---|
 | `id` | UUID PK | |
 | `user_id` | UUID NOT NULL FK → users | owner |
-| `content_item_id` | UUID NOT NULL | soft reference (e.g. `dialogues.id`); no FK because it points to different tables per type |
-| `content_item_type` | VARCHAR(32) NOT NULL | `CHECK` constraint `chk_learning_items_content_item_type` |
+| `learnable_content_id` | UUID NOT NULL | soft reference (e.g. `dialogues.id`); no FK because it points to different tables per type |
+| `learnable_content_type` | VARCHAR(32) NOT NULL | `CHECK` constraint `chk_learning_enrolments_learnable_content_type` |
 | `enrolled_at` | TIMESTAMPTZ NOT NULL | |
 | `excluded_at` | TIMESTAMPTZ NULL | soft-delete; NULL = active |
 
-`UNIQUE (user_id, content_item_id, content_item_type)`.
+`UNIQUE (user_id, learnable_content_id, learnable_content_type)`.
 
 Soft delete keeps `learning_cards` (and SR progress) across exclude/re-enrol cycles.
 
@@ -92,7 +92,7 @@ Soft delete keeps `learning_cards` (and SR progress) across exclude/re-enrol cyc
 | column | type | notes |
 |---|---|---|
 | `id` | UUID PK | |
-| `learning_item_id` | UUID NOT NULL FK → learning_items | |
+| `learning_enrolment_id` | UUID NOT NULL FK → learning_enrolments | |
 | `exercise_type` | VARCHAR(32) NOT NULL | `CHECK` constraint `chk_learning_cards_exercise_type` |
 | `variant_id` | UUID NULL | for `DIALOGUE`: `dialogue_speakers.id`; NULL for content without variants |
 | `next_review_at` | TIMESTAMPTZ NOT NULL | |
@@ -102,7 +102,7 @@ Soft delete keeps `learning_cards` (and SR progress) across exclude/re-enrol cyc
 | `created_at` | TIMESTAMPTZ NOT NULL | |
 | `updated_at` | TIMESTAMPTZ NOT NULL | last SM-2 update |
 
-`UNIQUE NULLS NOT DISTINCT (learning_item_id, exercise_type, variant_id)`: without
+`UNIQUE NULLS NOT DISTINCT (learning_enrolment_id, exercise_type, variant_id)`: without
 `NULLS NOT DISTINCT`, two cards with a NULL variant would not conflict. Needs PostgreSQL 15+
 (docker-compose uses 16, Testcontainers uses 17).
 
@@ -142,44 +142,44 @@ that odd scores can be debugged. A future `AUDIO` answer adds an `answer_media_i
 ### Indexes
 
 ```sql
-CREATE INDEX idx_learning_cards_item_review ON learning_cards (learning_item_id, next_review_at);
+CREATE INDEX idx_learning_cards_enrolment_review ON learning_cards (learning_enrolment_id, next_review_at);
 CREATE INDEX idx_exercise_sessions_user_completed ON exercise_sessions (user_id, completed_at);
 CREATE INDEX idx_exercise_attempts_session ON exercise_attempts (session_id);
 ```
 
-`learning_items (user_id, …)` lookups are already covered by the unique constraint's index.
+`learning_enrolments (user_id, …)` lookups are already covered by the unique constraint's index.
 
 ---
 
-## 4. Content Item Resolver (content-type plug-in point)
+## 4. Learnable Content Resolver (content-type plug-in point)
 
 The exercise code must work for any content type without knowing its tables. Each content type
-provides one `ContentItemResolver` bean (interface in `larm.learning`):
+provides one `LearnableContentResolver` bean (interface in `larm.learning`):
 
 ```java
-public interface ContentItemResolver {
+public interface LearnableContentResolver {
 
-    ContentItemType supportedType();
+    LearnableContentType supportedType();
 
     /** Exercise types that can be practised on this content type (one card each, per variant). */
     Set<ExerciseType> supportedExerciseTypes();
 
-    boolean exists(UUID contentItemId);
+    boolean exists(UUID learnableContentId);
 
     /** Variants practised separately; an empty list means "no variants" (one card, variant = null). */
-    List<UUID> resolveVariantIds(UUID contentItemId);
+    List<UUID> resolveVariantIds(UUID learnableContentId);
 
     /** Ordered sub-items the user must answer for the given variant (all sub-items when variant is null). */
-    List<UUID> resolveSubItemIds(UUID contentItemId, @Nullable UUID variantId);
+    List<UUID> resolveSubItemIds(UUID learnableContentId, @Nullable UUID variantId);
 
-    /** Expected answer for a sub-item; empty if the sub-item does not belong to the content item. */
-    Optional<ExpectedAnswer> resolveExpectedAnswer(UUID contentItemId, UUID contentSubItemId);
+    /** Expected answer for a sub-item; empty if the sub-item does not belong to the learnable content. */
+    Optional<ExpectedAnswer> resolveExpectedAnswer(UUID learnableContentId, UUID contentSubItemId);
 }
 
 public record ExpectedAnswer(String text, @Nullable String transcription) { }
 ```
 
-`DialogueContentItemResolver` (in `larm.dialogue`) implements it for `DIALOGUE`:
+`DialogueLearnableContentResolver` (in `larm.dialogue`) implements it for `DIALOGUE`:
 
 | method | dialogue implementation |
 |---|---|
@@ -220,16 +220,16 @@ All endpoints require the JWT user (`DatabaseUserJwtAuthenticationToken`). No `/
 Resources of another user are reported as **404**, exactly like missing ones. Every lookup is
 `WHERE id = ? AND user_id = ?`, and 404 does not reveal that the id exists.
 
-### 6.1 Learning items (`/learning-items`)
+### 6.1 Learning enrolments (`/learning-enrolments`)
 
-**`POST /learning-items`** — enrol a content item.
+**`POST /learning-enrolments`** — enrol learnable content.
 
 ```json
-{ "contentItemId": "uuid", "contentItemType": "DIALOGUE" }
+{ "learnableContentId": "uuid", "learnableContentType": "DIALOGUE" }
 ```
 
-- Content item does not exist → `404`.
-- New → `201`, creates the item and one card per `supportedExerciseType × variant`, each with
+- Learnable content does not exist → `404`.
+- New → `201`, creates the enrolment and one card per `supportedExerciseType × variant`, each with
   `next_review_at = now`, so it is due immediately.
 - Already enrolled (active or excluded) → `200`. Clears `excluded_at` and **creates any missing
   cards** (e.g. for an exercise type added after the first enrolment). Existing cards and their
@@ -238,26 +238,26 @@ Resources of another user are reported as **404**, exactly like missing ones. Ev
 ```json
 {
   "id": "uuid",
-  "contentItemId": "uuid",
-  "contentItemType": "DIALOGUE",
+  "learnableContentId": "uuid",
+  "learnableContentType": "DIALOGUE",
   "enrolledAt": "2026-08-15T10:00:00Z",
   "excludedAt": null
 }
 ```
 
-**`DELETE /learning-items/{learningItemId}`** → `204`. Sets `excluded_at` (idempotent). Cards are kept.
+**`DELETE /learning-enrolments/{learningEnrolmentId}`** → `204`. Sets `excluded_at` (idempotent). Cards are kept.
 
-**`GET /learning-items?contentItemId={uuid}&contentItemType={type}`** → `200` with the item above,
+**`GET /learning-enrolments?learnableContentId={uuid}&learnableContentType={type}`** → `200` with the enrolment above,
 `404` if not enrolled or excluded. Used while browsing dialogues ("am I studying this?").
 
-**`GET /learning-items/{learningItemId}/cards`** → all cards of the item (one per exercise type
+**`GET /learning-enrolments/{learningEnrolmentId}/cards`** → all cards of the enrolment (one per exercise type
 and speaker). Used on the dialogue screen: "As Anna: next review in 3 days".
 
 ```json
 {
   "cards": [{
     "learningCardId": "uuid",
-    "learningItemId": "uuid",
+    "learningEnrolmentId": "uuid",
     "exerciseType": "TYPING",
     "variantId": "uuid-speaker",
     "nextReviewAt": "2026-08-23T00:00:00Z",
@@ -270,17 +270,17 @@ and speaker). Used on the dialogue screen: "As Anna: next review in 3 days".
 
 ### 6.2 Queue (`GET /exercises/queue`)
 
-Due cards (`next_review_at <= now`, item not excluded), ordered by `next_review_at, id`.
-Query params (all optional): `exerciseType`, `contentItemType`, `page` (default 0), `size`
+Due cards (`next_review_at <= now`, enrolment not excluded), ordered by `next_review_at, id`.
+Query params (all optional): `exerciseType`, `learnableContentType`, `page` (default 0), `size`
 (default 20, max 100).
 
 ```json
 {
   "items": [{
     "learningCardId": "uuid",
-    "learningItemId": "uuid",
-    "contentItemId": "uuid",
-    "contentItemType": "DIALOGUE",
+    "learningEnrolmentId": "uuid",
+    "learnableContentId": "uuid",
+    "learnableContentType": "DIALOGUE",
     "exerciseType": "TYPING",
     "variantId": "uuid-speaker",
     "nextReviewAt": "2026-08-15T00:00:00Z",
@@ -302,15 +302,15 @@ Query params (all optional): `exerciseType`, `contentItemType`, `page` (default 
 ```
 
 `201` when a session was created, `200` when the open session was returned. `404` for an unknown
-or foreign card, `409` when the card's learning item is excluded.
+or foreign card, `409` when the card's learning enrolment is excluded.
 
 ```json
 {
   "sessionId": "uuid",
   "learningCardId": "uuid",
-  "learningItemId": "uuid",
-  "contentItemId": "uuid",
-  "contentItemType": "DIALOGUE",
+  "learningEnrolmentId": "uuid",
+  "learnableContentId": "uuid",
+  "learnableContentType": "DIALOGUE",
   "exerciseType": "TYPING",
   "variantId": "uuid-speaker",
   "subItemIds": ["uuid-line-1", "uuid-line-3"],
@@ -394,16 +394,16 @@ Errors:
 ### 6.4 History (`GET /exercises/history`)
 
 Completed sessions, newest first. Optional params: `from`, `to` (ISO instants, inclusive on
-`completed_at`), `exerciseType`, `contentItemType`, `page`, `size`.
+`completed_at`), `exerciseType`, `learnableContentType`, `page`, `size`.
 
 ```json
 {
   "items": [{
     "sessionId": "uuid",
     "learningCardId": "uuid",
-    "learningItemId": "uuid",
-    "contentItemId": "uuid",
-    "contentItemType": "DIALOGUE",
+    "learningEnrolmentId": "uuid",
+    "learnableContentId": "uuid",
+    "learnableContentType": "DIALOGUE",
     "exerciseType": "TYPING",
     "variantId": "uuid-speaker",
     "startedAt": "2026-08-15T10:00:00Z",
@@ -471,15 +471,15 @@ the transaction. With `open-in-view: false`, mapping lazy entities in a controll
 
 | Package | Contents |
 |---|---|
-| `dao.entities` | `LearningItem`, `LearningCard`, `ExerciseSession`, `ExerciseAttempt`, enums `ContentItemType`, `ExerciseType`, `AnswerType` |
+| `dao.entities` | `LearningEnrolment`, `LearningCard`, `ExerciseSession`, `ExerciseAttempt`, enums `LearnableContentType`, `ExerciseType`, `AnswerType` |
 | `dao.repository` | repositories for the four entities; `DialoguePhraseRepository`, `DialogueSpeakerRepository` (read queries for the resolver) |
-| `learning` | `ContentItemResolver`, `ContentItemResolverProvider` (lookup by type), `ExpectedAnswer`, `LearningItemService`, resource records |
+| `learning` | `LearnableContentResolver`, `LearnableContentResolverProvider` (lookup by type), `ExpectedAnswer`, `LearningEnrolmentService`, resource records |
 | `exercise` | `ExerciseSessionService`, `ExerciseQueueService`, `ExerciseHistoryService`, `Answer`/`TextAnswer`, resource records |
 | `exercise.evaluation` | `AnswerEvaluator`, `AnswerEvaluatorProvider`, `Evaluation`, `TypingAnswerEvaluator`, `UnsupportedAnswerTypeException` |
 | `exercise.srs` | `Sm2Algorithm`, `Sm2Input`, `Sm2Result` |
-| `dialogue` | `DialogueContentItemResolver` |
+| `dialogue` | `DialogueLearnableContentResolver` |
 | `core.exception` | existing `EntityNotFoundException` (404), new `ConflictException` (409) |
-| `api.learning` | `LearningItemsApi`, controller, DTOs, mapper |
+| `api.learning` | `LearningEnrolmentsApi`, controller, DTOs, mapper |
 | `api.exercises` | `ExercisesApi`, controller, DTOs (incl. polymorphic `AnswerRequest`), mapper |
 
 Dependencies point one way: `exercise → learning → dao`. `learning` never imports `exercise`.
@@ -511,9 +511,9 @@ Integration tests follow the existing conventions (`DialogueControllerIT`):
 
 | Test | Covers |
 |---|---|
-| `LearningItemsControllerIT` | enrol new (cards per speaker), re-enrol excluded (progress kept), enrol active, enrol unknown content, validation, exclude, exclude foreign, lookup (found / excluded / not enrolled), cards (found / foreign) |
+| `LearningEnrolmentsControllerIT` | enrol new (cards per speaker), re-enrol excluded (progress kept), enrol active, enrol unknown content, validation, exclude, exclude foreign, lookup (found / excluded / not enrolled), cards (found / foreign) |
 | `ExerciseSessionControllerIT` | start (new / resume / excluded / foreign), attempt (correct incl. `և` normalization, wrong, hint, other speaker's line, completed session, foreign session, invalid answer), get session, complete (happy path with retries + hint, pending, already completed) |
-| `ExerciseQueueControllerIT` | due vs future card, no filters (null parameters), filters, excluded item |
+| `ExerciseQueueControllerIT` | due vs future card, no filters (null parameters), filters, excluded enrolment |
 | `ExerciseHistoryControllerIT` | completed sessions, filters |
 | `Sm2AlgorithmTest` | interval progression, reset, ease factor unchanged on failure, ease factor floor, averaging, score not a multiple of 20, empty input rejected |
 | `TypingAnswerEvaluatorTest` | exact, case, `և`/`եւ`, punctuation incl. `՞`, whitespace, typo, incomplete, mismatch, empty |
@@ -525,8 +525,8 @@ Integration tests follow the existing conventions (`DialogueControllerIT`):
 
 | Situation | Status | Exception |
 |---|---|---|
-| Learning item / card / session / content item not found, or owned by another user | 404 | `EntityNotFoundException` |
-| Starting a session on an excluded item | 409 | `ConflictException` |
+| Learning enrolment / card / session / learnable content not found, or owned by another user | 404 | `EntityNotFoundException` |
+| Starting a session on an excluded enrolment | 409 | `ConflictException` |
 | Sub-item not part of the session | 409 | `ConflictException` |
 | Attempt on, or completion of, a completed session | 409 | `ConflictException` |
 | Completing with pending sub-items | 409 | `ConflictException` |
@@ -547,8 +547,8 @@ Integration tests follow the existing conventions (`DialogueControllerIT`):
 | `answer_media_id` column on `exercise_attempts` + CHECK `AUDIO ⇒ answer_media_id NOT NULL` | Flyway, `ExerciseAttempt` | no |
 | `SpeakingAnswerEvaluator implements AnswerEvaluator` | `exercise.evaluation` | no |
 | Optional extra feedback, e.g. `recognizedText` on the attempt response | `api.exercises` | no (new nullable field) |
-| `DialogueContentItemResolver.supportedExerciseTypes()` returns `TYPING, SPEAKING` | `dialogue` | no |
-| Cards for already-enrolled items: one `INSERT … SELECT` in the same migration (re-enrolling also fills gaps) | Flyway | no |
+| `DialogueLearnableContentResolver.supportedExerciseTypes()` returns `TYPING, SPEAKING` | `dialogue` | no |
+| Cards for already-enrolled content: one `INSERT … SELECT` in the same migration (re-enrolling also fills gaps) | Flyway | no |
 
 If evaluation becomes slow enough to need asynchronous processing, `quality`/`correct` become
 nullable with an evaluation status. That is a migration plus a new optional response field, not a
@@ -557,7 +557,7 @@ endpoint.
 
 ### 12.2 New content type (e.g. `VOCABULARY`)
 
-Add the enum value + CHECK migration, then implement `ContentItemResolver` for it. No exercise
+Add the enum value + CHECK migration, then implement `LearnableContentResolver` for it. No exercise
 code changes.
 
 ---

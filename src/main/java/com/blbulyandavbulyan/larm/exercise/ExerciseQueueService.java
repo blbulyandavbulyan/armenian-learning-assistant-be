@@ -4,8 +4,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
 
-import com.blbulyandavbulyan.larm.dao.entities.ContentItemType;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
+import com.blbulyandavbulyan.larm.dao.entities.LearnableContentType;
 import com.blbulyandavbulyan.larm.dao.repository.LearningCardRepository;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -24,8 +24,8 @@ public class ExerciseQueueService {
 
     @Transactional(readOnly = true)
     public Page<DueCardResource> getDueCards(UUID userId, @Nullable ExerciseType exerciseType,
-                                             @Nullable ContentItemType contentItemType, Pageable pageable) {
-        return learningCardRepository.findDueCards(userId, Instant.now(clock), exerciseType, contentItemType, pageable)
+                                             @Nullable LearnableContentType learnableContentType, Pageable pageable) {
+        return learningCardRepository.findDueCards(userId, Instant.now(clock), exerciseType, learnableContentType, pageable)
                 .map(DueCardResource::from);
     }
 }

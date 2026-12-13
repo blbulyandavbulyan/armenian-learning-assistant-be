@@ -18,13 +18,13 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "learning_items")
+@Table(name = "learning_enrolments")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class LearningItem {
+public class LearningEnrolment {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -32,12 +32,12 @@ public class LearningItem {
     @Column(name = "user_id", nullable = false)
     private UUID userId;
 
-    @Column(name = "content_item_id", nullable = false)
-    private UUID contentItemId;
+    @Column(name = "learnable_content_id", nullable = false)
+    private UUID learnableContentId;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "content_item_type", nullable = false)
-    private ContentItemType contentItemType;
+    @Column(name = "learnable_content_type", nullable = false)
+    private LearnableContentType learnableContentType;
 
     @Column(name = "enrolled_at", nullable = false)
     private Instant enrolledAt;
@@ -54,7 +54,7 @@ public class LearningItem {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof LearningItem that)) {
+        if (!(o instanceof LearningEnrolment that)) {
             return false;
         }
         return getId() != null && getId().equals(that.getId());
@@ -62,12 +62,12 @@ public class LearningItem {
 
     @Override
     public int hashCode() {
-        return "LearningItem".hashCode();
+        return "LearningEnrolment".hashCode();
     }
 
     @Override
     public String toString() {
-        return "LearningItem{id=%s, userId=%s, contentItemId=%s, contentItemType=%s, enrolledAt=%s, excludedAt=%s}"
-                .formatted(id, userId, contentItemId, contentItemType, enrolledAt, excludedAt);
+        return "LearningEnrolment{id=%s, userId=%s, learnableContentId=%s, learnableContentType=%s, enrolledAt=%s, excludedAt=%s}"
+                .formatted(id, userId, learnableContentId, learnableContentType, enrolledAt, excludedAt);
     }
 }

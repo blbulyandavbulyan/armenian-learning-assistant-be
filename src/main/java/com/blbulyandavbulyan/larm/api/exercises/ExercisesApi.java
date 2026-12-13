@@ -5,8 +5,8 @@ import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.api.advice.ApiProblemDetail;
 import com.blbulyandavbulyan.larm.api.common.PageRequest;
-import com.blbulyandavbulyan.larm.dao.entities.ContentItemType;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
+import com.blbulyandavbulyan.larm.dao.entities.LearnableContentType;
 import com.blbulyandavbulyan.larm.security.DatabaseUserJwtAuthenticationToken;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -39,7 +39,7 @@ interface ExercisesApi {
     })
     QueueResponse getQueue(DatabaseUserJwtAuthenticationToken auth,
                            @RequestParam(name = "exerciseType", required = false) @Nullable ExerciseType exerciseType,
-                           @RequestParam(name = "contentItemType", required = false) @Nullable ContentItemType contentItemType,
+                           @RequestParam(name = "learnableContentType", required = false) @Nullable LearnableContentType learnableContentType,
                            @ParameterObject @Valid PageRequest pageRequest);
 
     @PostMapping(value = "/sessions", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -52,7 +52,7 @@ interface ExercisesApi {
                     description = "Validation failed, or card not found (problem type /problems/learning-card-not-found)",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                             schema = @Schema(implementation = ApiProblemDetail.class))),
-            @ApiResponse(responseCode = "409", description = "Learning item is excluded (/problems/learning-item-excluded)",
+            @ApiResponse(responseCode = "409", description = "Learning enrolment is excluded (/problems/learning-enrolment-excluded)",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                             schema = @Schema(implementation = ApiProblemDetail.class)))
     })
@@ -116,6 +116,6 @@ interface ExercisesApi {
                                @RequestParam(name = "from", required = false) @Nullable Instant from,
                                @RequestParam(name = "to", required = false) @Nullable Instant to,
                                @RequestParam(name = "exerciseType", required = false) @Nullable ExerciseType exerciseType,
-                               @RequestParam(name = "contentItemType", required = false) @Nullable ContentItemType contentItemType,
+                               @RequestParam(name = "learnableContentType", required = false) @Nullable LearnableContentType learnableContentType,
                                @ParameterObject @Valid PageRequest pageRequest);
 }

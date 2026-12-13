@@ -65,12 +65,12 @@ class LearningCard {
   updatedAt : Instant
   variantId : UUID
 }
-class LearningItem {
+class LearningEnrolment {
   id : UUID
-  contentItemId : UUID
-  contentItemType : ContentItemType
   enrolledAt : Instant
   excludedAt : Instant
+  learnableContentId : UUID
+  learnableContentType : LearnableContentType
   userId : UUID
 }
 class Media {
@@ -104,7 +104,7 @@ DialogueSpeaker "1" -- "0..*" DialoguePhrase : speaker
 DialogueSpeaker "1" -- "0..*" DialogueSpeakerTranslation : dialogueSpeaker
 ExerciseSession "1" -- "0..*" ExerciseAttempt : session
 LearningCard "1" -- "0..*" ExerciseSession : learningCard
-LearningItem "1" -- "0..*" LearningCard : learningItem
+LearningEnrolment "1" -- "0..*" LearningCard : learningEnrolment
 Phrase "1" -- "0..*" Dialogue : title
 Phrase "1" -- "0..*" DialoguePhrase : phrase
 Phrase "1" -- "0..*" DialogueSpeaker : namePhrase

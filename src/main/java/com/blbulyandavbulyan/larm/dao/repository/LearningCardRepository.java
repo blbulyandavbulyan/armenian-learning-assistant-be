@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.blbulyandavbulyan.larm.dao.entities.ContentItemType;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
+import com.blbulyandavbulyan.larm.dao.entities.LearnableContentType;
 import com.blbulyandavbulyan.larm.dao.entities.LearningCard;
 import jakarta.persistence.LockModeType;
 import org.jspecify.annotations.Nullable;
@@ -20,26 +20,26 @@ import org.springframework.data.repository.query.Param;
 
 public interface LearningCardRepository extends JpaRepository<LearningCard, UUID> {
 
-    List<LearningCard> findByLearningItemIdOrderByExerciseTypeAscVariantIdAsc(UUID learningItemId);
+    List<LearningCard> findByLearningEnrolmentIdOrderByExerciseTypeAscVariantIdAsc(UUID learningEnrolmentId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT c FROM LearningCard c JOIN FETCH c.learningItem i WHERE c.id = :id AND i.userId = :userId")
+    @Query("SELECT c FROM LearningCard c JOIN FETCH c.learningEnrolment e WHERE c.id = :id AND e.userId = :userId")
     Optional<LearningCard> findByIdAndUserIdForUpdate(@Param("id") UUID id, @Param("userId") UUID userId);
 
-    @EntityGraph(attributePaths = "learningItem")
+    @EntityGraph(attributePaths = "learningEnrolment")
     @Query(value =
             """
-            SELECT c FROM LearningCard c JOIN c.learningItem i
-            WHERE i.userId = :userId
-              AND i.excludedAt IS NULL
+            SELECT c FROM LearningCard c JOIN c.learningEnrolment e
+            WHERE e.userId = :userId
+              AND e.excludedAt IS NULL
               AND c.nextReviewAt <= :now
               AND (:exerciseType IS NULL OR c.exerciseType = :exerciseType)
-              AND (:contentItemType IS NULL OR i.contentItemType = :contentItemType)
+              AND (:learnableContentType IS NULL OR e.learnableContentType = :learnableContentType)
             ORDER BY c.nextReviewAt ASC, c.id ASC
             """)
     Page<LearningCard> findDueCards(@Param("userId") UUID userId,
                                     @Param("now") Instant now,
                                     @Param("exerciseType") @Nullable ExerciseType exerciseType,
-                                    @Param("contentItemType") @Nullable ContentItemType contentItemType,
+                                    @Param("learnableContentType") @Nullable LearnableContentType learnableContentType,
                                     Pageable pageable);
 }

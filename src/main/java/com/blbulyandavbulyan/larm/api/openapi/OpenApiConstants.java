@@ -35,12 +35,12 @@ public interface OpenApiConstants {
         String SPEAKERS_LIST = "List of speakers in the dialogue";
         String DIALOGUE_PHRASES = "List of phrases spoken in the dialogue in chronological order";
         String DIALOGUE_PHRASE_ID = "Id of this line of the dialogue (dialogue phrase), used as sub-item id in exercises";
-        String CONTENT_ITEM_ID = "Id of the learnable content item, e.g. the dialogue id";
-        String CONTENT_ITEM_TYPE = "Type of the content item";
-        String LEARNING_ITEM_ID = "Id of the user's enrolment of a content item";
+        String LEARNABLE_CONTENT_ID = "Id of the learnable content, e.g. the dialogue id";
+        String LEARNABLE_CONTENT_TYPE = "Type of the learnable content";
+        String LEARNING_ENROLMENT_ID = "Id of the user's enrolment of learnable content";
         String LEARNING_CARD_ID = "Id of the spaced repetition card (one per exercise type and variant)";
-        String ENROLLED_AT = "When the user first enrolled the content item";
-        String EXCLUDED_AT = "When the user excluded the item from studying; null while active";
+        String ENROLLED_AT = "When the user first enrolled the learnable content";
+        String EXCLUDED_AT = "When the user excluded the enrolment from studying; null while active";
         String EXERCISE_TYPE = "Type of exercise, defines how answers are given and evaluated";
         String VARIANT_ID = "Part of the content practised separately; for dialogues the id of the speaker the user plays";
         String NEXT_REVIEW_AT = "When the card is due for its next review";
