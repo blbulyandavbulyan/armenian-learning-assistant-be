@@ -7,7 +7,6 @@ import com.blbulyandavbulyan.larm.api.openapi.OpenApiConstants.Descriptions;
 import com.blbulyandavbulyan.larm.dao.entities.LearnableContentType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
-import org.jspecify.annotations.Nullable;
 
 @Schema(name = "Learning Enrolment Response")
 @Builder
@@ -22,9 +21,5 @@ public record LearningEnrolmentResponse(
         LearnableContentType learnableContentType,
 
         @Schema(description = Descriptions.ENROLLED_AT, requiredMode = Schema.RequiredMode.REQUIRED)
-        Instant enrolledAt,
-
-        @Schema(description = Descriptions.EXCLUDED_AT)
-        @Nullable
-        Instant excludedAt) {
+        Instant enrolledAt) {
 }

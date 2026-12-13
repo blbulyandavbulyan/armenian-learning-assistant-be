@@ -1044,11 +1044,6 @@ components:
           type: string
           format: date-time
           description: When the user first enrolled the learnable content
-        excludedAt:
-          type: string
-          format: date-time
-          description: When the user excluded the enrolment from studying; null while
-            active
         id:
           type: string
           format: uuid

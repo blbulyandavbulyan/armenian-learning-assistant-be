@@ -240,8 +240,7 @@ Resources of another user are reported as **404**, exactly like missing ones. Ev
   "id": "uuid",
   "learnableContentId": "uuid",
   "learnableContentType": "DIALOGUE",
-  "enrolledAt": "2026-08-15T10:00:00Z",
-  "excludedAt": null
+  "enrolledAt": "2026-08-15T10:00:00Z"
 }
 ```
 
