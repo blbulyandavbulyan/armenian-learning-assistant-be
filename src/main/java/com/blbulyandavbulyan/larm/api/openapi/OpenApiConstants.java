@@ -40,7 +40,6 @@ public interface OpenApiConstants {
         String LEARNING_ENROLMENT_ID = "Id of the user's enrolment of learnable content";
         String LEARNING_CARD_ID = "Id of the spaced repetition card (one per exercise type and variant)";
         String ENROLLED_AT = "When the user first enrolled the learnable content";
-        String EXCLUDED_AT = "When the user excluded the enrolment from studying; null while active";
         String EXERCISE_TYPE = "Type of exercise, defines how answers are given and evaluated";
         String VARIANT_ID = "Part of the content practised separately; for dialogues the id of the speaker the user plays";
         String NEXT_REVIEW_AT = "When the card is due for its next review";

@@ -15,7 +15,6 @@ class LearningResponseMapper {
                 .learnableContentId(enrolment.learnableContentId())
                 .learnableContentType(enrolment.learnableContentType())
                 .enrolledAt(enrolment.enrolledAt())
-                .excludedAt(enrolment.excludedAt())
                 .build();
     }
 
