@@ -19,8 +19,8 @@ public record LearningCardsResponse(List<LearningCardResponse> cards) {
             @Schema(description = Descriptions.LEARNING_CARD_ID, requiredMode = Schema.RequiredMode.REQUIRED)
             UUID learningCardId,
 
-            @Schema(description = Descriptions.LEARNING_ITEM_ID, requiredMode = Schema.RequiredMode.REQUIRED)
-            UUID learningItemId,
+            @Schema(description = Descriptions.LEARNING_ENROLMENT_ID, requiredMode = Schema.RequiredMode.REQUIRED)
+            UUID learningEnrolmentId,
 
             @Schema(description = Descriptions.EXERCISE_TYPE, requiredMode = Schema.RequiredMode.REQUIRED)
             ExerciseType exerciseType,

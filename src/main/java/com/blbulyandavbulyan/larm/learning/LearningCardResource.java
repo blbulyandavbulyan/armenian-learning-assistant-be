@@ -9,13 +9,13 @@ import lombok.Builder;
 import org.jspecify.annotations.Nullable;
 
 @Builder
-public record LearningCardResource(UUID id, UUID learningItemId, ExerciseType exerciseType, @Nullable UUID variantId,
+public record LearningCardResource(UUID id, UUID learningEnrolmentId, ExerciseType exerciseType, @Nullable UUID variantId,
                                    Instant nextReviewAt, int intervalDays, int repetitionCount, double easeFactor) {
 
     static LearningCardResource from(LearningCard card) {
         return builder()
                 .id(card.getId())
-                .learningItemId(card.getLearningItem().getId())
+                .learningEnrolmentId(card.getLearningEnrolment().getId())
                 .exerciseType(card.getExerciseType())
                 .variantId(card.getVariantId())
                 .nextReviewAt(card.getNextReviewAt())

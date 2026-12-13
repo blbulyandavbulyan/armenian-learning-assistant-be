@@ -10,8 +10,8 @@ import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
 import com.blbulyandavbulyan.larm.dao.repository.DialoguePhraseRepository;
 import com.blbulyandavbulyan.larm.dao.repository.DialogueRepository;
 import com.blbulyandavbulyan.larm.dao.repository.DialogueSpeakerRepository;
-import com.blbulyandavbulyan.larm.learning.ContentItemResolver;
 import com.blbulyandavbulyan.larm.learning.ExpectedAnswer;
+import com.blbulyandavbulyan.larm.learning.LearnableContentResolver;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @RequiredArgsConstructor
-public class DialogueContentItemResolver implements ContentItemResolver {
+public class DialogueLearnableContentResolver implements LearnableContentResolver {
 
     private final DialogueRepository dialogueRepository;
 
@@ -35,26 +35,26 @@ public class DialogueContentItemResolver implements ContentItemResolver {
     }
 
     @Override
-    public boolean exists(UUID contentItemId) {
-        return dialogueRepository.existsById(contentItemId);
+    public boolean exists(UUID learnableContentId) {
+        return dialogueRepository.existsById(learnableContentId);
     }
 
     @Override
-    public List<UUID> resolveVariantIds(UUID contentItemId) {
-        return dialogueSpeakerRepository.findIdsByDialogueId(contentItemId);
+    public List<UUID> resolveVariantIds(UUID learnableContentId) {
+        return dialogueSpeakerRepository.findIdsByDialogueId(learnableContentId);
     }
 
     @Override
-    public List<UUID> resolveSubItemIds(UUID contentItemId, @Nullable UUID variantId) {
+    public List<UUID> resolveSubItemIds(UUID learnableContentId, @Nullable UUID variantId) {
         if (variantId == null) {
-            return dialoguePhraseRepository.findIdsByDialogueId(contentItemId);
+            return dialoguePhraseRepository.findIdsByDialogueId(learnableContentId);
         }
-        return dialoguePhraseRepository.findIdsByDialogueIdAndSpeakerId(contentItemId, variantId);
+        return dialoguePhraseRepository.findIdsByDialogueIdAndSpeakerId(learnableContentId, variantId);
     }
 
     @Override
-    public Optional<ExpectedAnswer> resolveExpectedAnswer(UUID contentItemId, UUID contentSubItemId) {
-        return dialoguePhraseRepository.findPhraseText(contentItemId, contentSubItemId)
+    public Optional<ExpectedAnswer> resolveExpectedAnswer(UUID learnableContentId, UUID contentSubItemId) {
+        return dialoguePhraseRepository.findPhraseText(learnableContentId, contentSubItemId)
                 .map(view -> new ExpectedAnswer(view.getText()));
     }
 }

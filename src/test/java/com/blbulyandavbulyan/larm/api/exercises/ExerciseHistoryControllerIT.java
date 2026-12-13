@@ -14,8 +14,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
-@Sql({Fixtures.DIALOGUE, Fixtures.TEST_USER, Fixtures.ACTIVE_LEARNING_ITEM, Fixtures.IN_PROGRESS_SESSION,
-        Fixtures.COMPLETED_SESSION, Fixtures.OTHER_USER_LEARNING_ITEM, Fixtures.OTHER_USER_COMPLETED_SESSION})
+@Sql({Fixtures.DIALOGUE, Fixtures.TEST_USER, Fixtures.ACTIVE_LEARNING_ENROLMENT, Fixtures.IN_PROGRESS_SESSION,
+        Fixtures.COMPLETED_SESSION, Fixtures.OTHER_USER_LEARNING_ENROLMENT, Fixtures.OTHER_USER_COMPLETED_SESSION})
 @WithMockDatabaseUser
 class ExerciseHistoryControllerIT extends BaseIT {
 
@@ -47,8 +47,8 @@ class ExerciseHistoryControllerIT extends BaseIT {
     }
 
     @Test
-    void getHistory_filteredByExerciseTypeAndContentItemType() throws Exception {
-        mockMvc.perform(get(HISTORY).param("exerciseType", "TYPING").param("contentItemType", "DIALOGUE")
+    void getHistory_filteredByExerciseTypeAndLearnableContentType() throws Exception {
+        mockMvc.perform(get(HISTORY).param("exerciseType", "TYPING").param("learnableContentType", "DIALOGUE")
                         .param("to", "2026-08-14T09:10:00Z"))
                 .andExpect(status().isOk())
                 .andExpect(content().json(readResourceToString(COMPLETED), JsonCompareMode.STRICT));

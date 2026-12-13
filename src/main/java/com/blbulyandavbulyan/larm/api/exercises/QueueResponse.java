@@ -6,8 +6,8 @@ import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.api.common.PageResponse;
 import com.blbulyandavbulyan.larm.api.openapi.OpenApiConstants.Descriptions;
-import com.blbulyandavbulyan.larm.dao.entities.ContentItemType;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
+import com.blbulyandavbulyan.larm.dao.entities.LearnableContentType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import org.jspecify.annotations.Nullable;
@@ -26,14 +26,14 @@ public record QueueResponse(
             @Schema(description = Descriptions.LEARNING_CARD_ID, requiredMode = Schema.RequiredMode.REQUIRED)
             UUID learningCardId,
 
-            @Schema(description = Descriptions.LEARNING_ITEM_ID, requiredMode = Schema.RequiredMode.REQUIRED)
-            UUID learningItemId,
+            @Schema(description = Descriptions.LEARNING_ENROLMENT_ID, requiredMode = Schema.RequiredMode.REQUIRED)
+            UUID learningEnrolmentId,
 
-            @Schema(description = Descriptions.CONTENT_ITEM_ID, requiredMode = Schema.RequiredMode.REQUIRED)
-            UUID contentItemId,
+            @Schema(description = Descriptions.LEARNABLE_CONTENT_ID, requiredMode = Schema.RequiredMode.REQUIRED)
+            UUID learnableContentId,
 
-            @Schema(description = Descriptions.CONTENT_ITEM_TYPE, requiredMode = Schema.RequiredMode.REQUIRED)
-            ContentItemType contentItemType,
+            @Schema(description = Descriptions.LEARNABLE_CONTENT_TYPE, requiredMode = Schema.RequiredMode.REQUIRED)
+            LearnableContentType learnableContentType,
 
             @Schema(description = Descriptions.EXERCISE_TYPE, requiredMode = Schema.RequiredMode.REQUIRED)
             ExerciseType exerciseType,

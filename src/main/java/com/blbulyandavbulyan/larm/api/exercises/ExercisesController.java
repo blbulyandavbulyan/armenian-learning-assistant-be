@@ -4,8 +4,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.api.common.PageRequest;
-import com.blbulyandavbulyan.larm.dao.entities.ContentItemType;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
+import com.blbulyandavbulyan.larm.dao.entities.LearnableContentType;
 import com.blbulyandavbulyan.larm.exercise.AttemptCommand;
 import com.blbulyandavbulyan.larm.exercise.AttemptResultResource;
 import com.blbulyandavbulyan.larm.exercise.CompletionResource;
@@ -41,9 +41,9 @@ class ExercisesController implements ExercisesApi {
 
     @Override
     public QueueResponse getQueue(DatabaseUserJwtAuthenticationToken auth, @Nullable ExerciseType exerciseType,
-                                  @Nullable ContentItemType contentItemType, PageRequest pageRequest) {
+                                  @Nullable LearnableContentType learnableContentType, PageRequest pageRequest) {
         final Page<DueCardResource> dueCards = exerciseQueueService.getDueCards(auth.getUserId(), exerciseType,
-                contentItemType, pageRequest.toPageable());
+                learnableContentType, pageRequest.toPageable());
         return responseMapper.toQueueResponse(dueCards);
     }
 
@@ -76,10 +76,10 @@ class ExercisesController implements ExercisesApi {
 
     @Override
     public HistoryResponse getHistory(DatabaseUserJwtAuthenticationToken auth, @Nullable Instant from, @Nullable Instant to,
-                                      @Nullable ExerciseType exerciseType, @Nullable ContentItemType contentItemType,
+                                      @Nullable ExerciseType exerciseType, @Nullable LearnableContentType learnableContentType,
                                       PageRequest pageRequest) {
         final Page<HistoryItemResource> history = exerciseHistoryService.getHistory(auth.getUserId(), from, to, exerciseType,
-                contentItemType, pageRequest.toPageable());
+                learnableContentType, pageRequest.toPageable());
         return responseMapper.toHistoryResponse(history);
     }
 }

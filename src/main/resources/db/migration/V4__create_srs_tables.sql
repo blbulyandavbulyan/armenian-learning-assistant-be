@@ -1,31 +1,31 @@
-CREATE TABLE learning_items
+CREATE TABLE learning_enrolments
 (
-    id                UUID PRIMARY KEY,
-    user_id           UUID                     NOT NULL REFERENCES users (id),
+    id                     UUID PRIMARY KEY,
+    user_id                UUID                     NOT NULL REFERENCES users (id),
     -- soft reference: points to dialogues.id today, to other content tables later
-    content_item_id   UUID                     NOT NULL,
-    content_item_type VARCHAR(32)              NOT NULL,
-    enrolled_at       TIMESTAMP WITH TIME ZONE NOT NULL,
-    excluded_at       TIMESTAMP WITH TIME ZONE,
-    CONSTRAINT chk_learning_items_content_item_type CHECK (content_item_type IN ('DIALOGUE')),
-    CONSTRAINT uq_learning_items_user_content UNIQUE (user_id, content_item_id, content_item_type)
+    learnable_content_id   UUID                     NOT NULL,
+    learnable_content_type VARCHAR(32)              NOT NULL,
+    enrolled_at            TIMESTAMP WITH TIME ZONE NOT NULL,
+    excluded_at            TIMESTAMP WITH TIME ZONE,
+    CONSTRAINT chk_learning_enrolments_learnable_content_type CHECK (learnable_content_type IN ('DIALOGUE')),
+    CONSTRAINT uq_learning_enrolments_user_content UNIQUE (user_id, learnable_content_id, learnable_content_type)
 );
 
 CREATE TABLE learning_cards
 (
-    id               UUID PRIMARY KEY,
-    learning_item_id UUID                     NOT NULL REFERENCES learning_items (id),
-    exercise_type    VARCHAR(32)              NOT NULL,
+    id                    UUID PRIMARY KEY,
+    learning_enrolment_id UUID                     NOT NULL REFERENCES learning_enrolments (id),
+    exercise_type         VARCHAR(32)              NOT NULL,
     -- DIALOGUE: dialogue_speakers.id (the role the user plays); NULL for content without variants
-    variant_id       UUID,
-    next_review_at   TIMESTAMP WITH TIME ZONE NOT NULL,
-    interval_days    INTEGER                  NOT NULL DEFAULT 0 CHECK (interval_days >= 0),
-    ease_factor      DOUBLE PRECISION         NOT NULL DEFAULT 2.5 CHECK (ease_factor >= 1.3),
-    repetition_count INTEGER                  NOT NULL DEFAULT 0 CHECK (repetition_count >= 0),
-    created_at       TIMESTAMP WITH TIME ZONE NOT NULL,
-    updated_at       TIMESTAMP WITH TIME ZONE NOT NULL,
+    variant_id            UUID,
+    next_review_at        TIMESTAMP WITH TIME ZONE NOT NULL,
+    interval_days         INTEGER                  NOT NULL DEFAULT 0 CHECK (interval_days >= 0),
+    ease_factor           DOUBLE PRECISION         NOT NULL DEFAULT 2.5 CHECK (ease_factor >= 1.3),
+    repetition_count      INTEGER                  NOT NULL DEFAULT 0 CHECK (repetition_count >= 0),
+    created_at            TIMESTAMP WITH TIME ZONE NOT NULL,
+    updated_at            TIMESTAMP WITH TIME ZONE NOT NULL,
     CONSTRAINT chk_learning_cards_exercise_type CHECK (exercise_type IN ('TYPING')),
-    CONSTRAINT uq_learning_cards_item_exercise_variant UNIQUE NULLS NOT DISTINCT (learning_item_id, exercise_type, variant_id)
+    CONSTRAINT uq_learning_cards_enrolment_exercise_variant UNIQUE NULLS NOT DISTINCT (learning_enrolment_id, exercise_type, variant_id)
 );
 
 CREATE TABLE exercise_sessions
@@ -60,6 +60,6 @@ CREATE TABLE exercise_attempts
     CONSTRAINT chk_exercise_attempts_text_answer CHECK (answer_type <> 'TEXT' OR answer_text IS NOT NULL)
 );
 
-CREATE INDEX idx_learning_cards_item_review ON learning_cards (learning_item_id, next_review_at);
+CREATE INDEX idx_learning_cards_enrolment_review ON learning_cards (learning_enrolment_id, next_review_at);
 CREATE INDEX idx_exercise_sessions_user_completed ON exercise_sessions (user_id, completed_at);
 CREATE INDEX idx_exercise_attempts_session ON exercise_attempts (session_id);

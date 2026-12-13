@@ -26,7 +26,7 @@ import static com.blbulyandavbulyan.larm.TestUtils.readResourceToString;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.CARD_A_ID;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.COMPLETED_SESSION_ID;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.IN_PROGRESS_SESSION_ID;
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.LEARNING_ITEM_ID;
+import static com.blbulyandavbulyan.larm.srs.SrsTestData.LEARNING_ENROLMENT_ID;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.LINE_1_ID;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.LINE_2_ID;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.LINE_3_ID;
@@ -40,7 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
-@Sql({Fixtures.DIALOGUE, Fixtures.TEST_USER, Fixtures.ACTIVE_LEARNING_ITEM})
+@Sql({Fixtures.DIALOGUE, Fixtures.TEST_USER, Fixtures.ACTIVE_LEARNING_ENROLMENT})
 @WithMockDatabaseUser
 class ExerciseSessionControllerIT extends BaseIT {
 
@@ -93,18 +93,18 @@ class ExerciseSessionControllerIT extends BaseIT {
     }
 
     @Test
-    @Sql(Fixtures.EXCLUDE_ACTIVE_LEARNING_ITEM)
-    void startSession_whenLearningItemExcluded() throws Exception {
+    @Sql(Fixtures.EXCLUDE_ACTIVE_LEARNING_ENROLMENT)
+    void startSession_whenLearningEnrolmentExcluded() throws Exception {
         startSessionFor(CARD_A_ID)
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.type").value("/problems/learning-item-excluded"))
-                .andExpect(jsonPath("$.detail").value("Learning item %s is excluded".formatted(LEARNING_ITEM_ID)));
+                .andExpect(jsonPath("$.type").value("/problems/learning-enrolment-excluded"))
+                .andExpect(jsonPath("$.detail").value("Learning enrolment %s is excluded".formatted(LEARNING_ENROLMENT_ID)));
 
         assertThat(exerciseSessionRepository.count()).isZero();
     }
 
     @Test
-    @Sql(Fixtures.OTHER_USER_LEARNING_ITEM)
+    @Sql(Fixtures.OTHER_USER_LEARNING_ENROLMENT)
     void startSession_whenCardOwnedByOtherUser() throws Exception {
         startSessionFor(OTHER_USER_CARD_A_ID)
                 .andExpect(status().isBadRequest())
@@ -182,7 +182,7 @@ class ExerciseSessionControllerIT extends BaseIT {
     }
 
     @Test
-    @Sql({Fixtures.OTHER_USER_LEARNING_ITEM, Fixtures.OTHER_USER_SESSION})
+    @Sql({Fixtures.OTHER_USER_LEARNING_ENROLMENT, Fixtures.OTHER_USER_SESSION})
     void submitAttempt_whenSessionOwnedByOtherUser() throws Exception {
         submitTextAttempt(OTHER_USER_SESSION_ID, LINE_1_ID, false, "Բարեւ ձեզ")
                 .andExpect(status().isNotFound())
@@ -278,7 +278,7 @@ class ExerciseSessionControllerIT extends BaseIT {
     }
 
     @Test
-    @Sql({Fixtures.OTHER_USER_LEARNING_ITEM, Fixtures.OTHER_USER_SESSION})
+    @Sql({Fixtures.OTHER_USER_LEARNING_ENROLMENT, Fixtures.OTHER_USER_SESSION})
     void getSession_whenSessionOwnedByOtherUser() throws Exception {
         mockMvc.perform(get(RequestMapping.SESSION, OTHER_USER_SESSION_ID))
                 .andExpect(status().isNotFound())

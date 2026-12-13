@@ -14,7 +14,7 @@ import com.blbulyandavbulyan.larm.core.exception.ReferencedEntityNotFoundExcepti
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseAttempt;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseSession;
 import com.blbulyandavbulyan.larm.dao.entities.LearningCard;
-import com.blbulyandavbulyan.larm.dao.entities.LearningItem;
+import com.blbulyandavbulyan.larm.dao.entities.LearningEnrolment;
 import com.blbulyandavbulyan.larm.dao.repository.ExerciseAttemptRepository;
 import com.blbulyandavbulyan.larm.dao.repository.ExerciseSessionRepository;
 import com.blbulyandavbulyan.larm.exercise.evaluation.AnswerEvaluatorProvider;
@@ -22,9 +22,9 @@ import com.blbulyandavbulyan.larm.exercise.evaluation.Evaluation;
 import com.blbulyandavbulyan.larm.exercise.srs.Sm2Algorithm;
 import com.blbulyandavbulyan.larm.exercise.srs.Sm2Input;
 import com.blbulyandavbulyan.larm.exercise.srs.Sm2Result;
-import com.blbulyandavbulyan.larm.learning.ContentItemResolver;
-import com.blbulyandavbulyan.larm.learning.ContentItemResolverProvider;
 import com.blbulyandavbulyan.larm.learning.ExpectedAnswer;
+import com.blbulyandavbulyan.larm.learning.LearnableContentResolver;
+import com.blbulyandavbulyan.larm.learning.LearnableContentResolverProvider;
 import com.blbulyandavbulyan.larm.learning.LearningCardNotFoundException;
 import com.blbulyandavbulyan.larm.learning.LearningCardService;
 import lombok.RequiredArgsConstructor;
@@ -47,7 +47,7 @@ public class ExerciseSessionService {
 
     private final ExerciseAttemptRepository exerciseAttemptRepository;
 
-    private final ContentItemResolverProvider contentItemResolverProvider;
+    private final LearnableContentResolverProvider learnableContentResolverProvider;
 
     private final AnswerEvaluatorProvider answerEvaluatorProvider;
 
@@ -61,8 +61,8 @@ public class ExerciseSessionService {
     @Transactional
     public SessionStartResult startSession(UUID userId, UUID learningCardId) {
         final LearningCard card = findReferencedCardForUpdate(userId, learningCardId);
-        if (card.getLearningItem().isExcluded()) {
-            throw new LearningItemExcludedException(card.getLearningItem().getId());
+        if (card.getLearningEnrolment().isExcluded()) {
+            throw new LearningEnrolmentExcludedException(card.getLearningEnrolment().getId());
         }
         Optional<ExerciseSession> openSession = exerciseSessionRepository.findByLearningCardIdAndCompletedAtIsNull(card.getId());
         ExerciseSession session = openSession.orElseGet(() -> exerciseSessionRepository.save(ExerciseSession.builder()
@@ -95,12 +95,12 @@ public class ExerciseSessionService {
     public AttemptResultResource submitAttempt(UUID userId, UUID sessionId, AttemptCommand command) {
         ExerciseSession session = lockOpenSession(userId, sessionId);
         LearningCard card = session.getLearningCard();
-        LearningItem item = card.getLearningItem();
-        ContentItemResolver resolver = contentItemResolverProvider.forType(item.getContentItemType());
-        if (!resolver.resolveSubItemIds(item.getContentItemId(), card.getVariantId()).contains(command.contentSubItemId())) {
+        LearningEnrolment enrolment = card.getLearningEnrolment();
+        LearnableContentResolver resolver = learnableContentResolverProvider.forType(enrolment.getLearnableContentType());
+        if (!resolver.resolveSubItemIds(enrolment.getLearnableContentId(), card.getVariantId()).contains(command.contentSubItemId())) {
             throw new SubItemNotInSessionException(command.contentSubItemId(), sessionId);
         }
-        ExpectedAnswer expected = resolver.resolveExpectedAnswer(item.getContentItemId(), command.contentSubItemId())
+        ExpectedAnswer expected = resolver.resolveExpectedAnswer(enrolment.getLearnableContentId(), command.contentSubItemId())
                 .orElseThrow(() -> new SubItemNotInSessionException(command.contentSubItemId(), sessionId));
 
         Evaluation evaluation = answerEvaluatorProvider.forType(card.getExerciseType()).evaluate(expected, command.answer());
@@ -186,18 +186,19 @@ public class ExerciseSessionService {
     }
 
     private List<UUID> resolveSubItemIds(LearningCard card) {
-        LearningItem item = card.getLearningItem();
-        return contentItemResolverProvider.forType(item.getContentItemType()).resolveSubItemIds(item.getContentItemId(), card.getVariantId());
+        LearningEnrolment enrolment = card.getLearningEnrolment();
+        return learnableContentResolverProvider.forType(enrolment.getLearnableContentType())
+                .resolveSubItemIds(enrolment.getLearnableContentId(), card.getVariantId());
     }
 
     private SessionResource toResource(ExerciseSession session, LearningCard card) {
-        LearningItem item = card.getLearningItem();
+        LearningEnrolment enrolment = card.getLearningEnrolment();
         return SessionResource.builder()
                 .sessionId(session.getId())
                 .learningCardId(card.getId())
-                .learningItemId(item.getId())
-                .contentItemId(item.getContentItemId())
-                .contentItemType(item.getContentItemType())
+                .learningEnrolmentId(enrolment.getId())
+                .learnableContentId(enrolment.getLearnableContentId())
+                .learnableContentType(enrolment.getLearnableContentType())
                 .exerciseType(card.getExerciseType())
                 .variantId(card.getVariantId())
                 .subItemIds(resolveSubItemIds(card))

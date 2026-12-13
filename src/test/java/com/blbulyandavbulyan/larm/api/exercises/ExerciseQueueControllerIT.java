@@ -14,7 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
-@Sql({Fixtures.DIALOGUE, Fixtures.TEST_USER, Fixtures.OTHER_USER_LEARNING_ITEM})
+@Sql({Fixtures.DIALOGUE, Fixtures.TEST_USER, Fixtures.OTHER_USER_LEARNING_ENROLMENT})
 @WithMockDatabaseUser
 class ExerciseQueueControllerIT extends BaseIT {
 
@@ -25,7 +25,7 @@ class ExerciseQueueControllerIT extends BaseIT {
     private static final String EMPTY_PAGE = "/responses/exercises/queue/get-queue-empty-response.json";
 
     @Test
-    @Sql(Fixtures.ACTIVE_LEARNING_ITEM)
+    @Sql(Fixtures.ACTIVE_LEARNING_ENROLMENT)
     void getQueue() throws Exception {
         mockMvc.perform(get(QUEUE))
                 .andExpect(status().isOk())
@@ -33,7 +33,7 @@ class ExerciseQueueControllerIT extends BaseIT {
     }
 
     @Test
-    @Sql(Fixtures.ACTIVE_LEARNING_ITEM)
+    @Sql(Fixtures.ACTIVE_LEARNING_ENROLMENT)
     void getQueue_filteredByExerciseType() throws Exception {
         mockMvc.perform(get(QUEUE).param("exerciseType", "TYPING"))
                 .andExpect(status().isOk())
@@ -41,16 +41,16 @@ class ExerciseQueueControllerIT extends BaseIT {
     }
 
     @Test
-    @Sql(Fixtures.ACTIVE_LEARNING_ITEM)
-    void getQueue_filteredByContentItemType() throws Exception {
-        mockMvc.perform(get(QUEUE).param("contentItemType", "DIALOGUE"))
+    @Sql(Fixtures.ACTIVE_LEARNING_ENROLMENT)
+    void getQueue_filteredByLearnableContentType() throws Exception {
+        mockMvc.perform(get(QUEUE).param("learnableContentType", "DIALOGUE"))
                 .andExpect(status().isOk())
                 .andExpect(content().json(readResourceToString(DUE_CARD), JsonCompareMode.STRICT));
     }
 
     @Test
-    @Sql(Fixtures.EXCLUDED_LEARNING_ITEM)
-    void getQueue_whenLearningItemExcluded() throws Exception {
+    @Sql(Fixtures.EXCLUDED_LEARNING_ENROLMENT)
+    void getQueue_whenLearningEnrolmentExcluded() throws Exception {
         mockMvc.perform(get(QUEUE))
                 .andExpect(status().isOk())
                 .andExpect(content().json(readResourceToString(EMPTY_PAGE), JsonCompareMode.STRICT));

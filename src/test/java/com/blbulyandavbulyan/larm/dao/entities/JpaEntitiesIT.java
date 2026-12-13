@@ -20,7 +20,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.CARD_A_ID;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.FIRST_ATTEMPT_ID;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.IN_PROGRESS_SESSION_ID;
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.LEARNING_ITEM_ID;
+import static com.blbulyandavbulyan.larm.srs.SrsTestData.LEARNING_ENROLMENT_ID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -37,7 +37,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         SqlScripts.DROP_ALL_DATA,
         SqlScripts.DIALOGUE,
         "/sql-test-scripts/srs/insert-test-user.sql",
-        "/sql-test-scripts/srs/insert-active-learning-item.sql",
+        "/sql-test-scripts/srs/insert-active-learning-enrolment.sql",
         "/sql-test-scripts/srs/insert-in-progress-session.sql",
         "/sql-test-scripts/srs/insert-first-line-attempts.sql"
 }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
@@ -484,30 +484,30 @@ class JpaEntitiesIT extends BaseIT {
     }
 
     @Test
-    void learningItemToString() {
-        LearningItem item = transactionTemplate.execute(_ -> entityManager.find(LearningItem.class, LEARNING_ITEM_ID));
+    void learningEnrolmentToString() {
+        LearningEnrolment enrolment = transactionTemplate.execute(_ -> entityManager.find(LearningEnrolment.class, LEARNING_ENROLMENT_ID));
 
-        assertThatCode(() -> assertThat(item.toString()).contains("LearningItem{id=" + LEARNING_ITEM_ID))
+        assertThatCode(() -> assertThat(enrolment.toString()).contains("LearningEnrolment{id=" + LEARNING_ENROLMENT_ID))
                 .doesNotThrowAnyException();
     }
 
     @Test
-    void learningItemEquals() {
-        LearningItem first = transactionTemplate.execute(_ -> entityManager.find(LearningItem.class, LEARNING_ITEM_ID));
-        LearningItem second = transactionTemplate.execute(_ -> entityManager.find(LearningItem.class, LEARNING_ITEM_ID));
+    void learningEnrolmentEquals() {
+        LearningEnrolment first = transactionTemplate.execute(_ -> entityManager.find(LearningEnrolment.class, LEARNING_ENROLMENT_ID));
+        LearningEnrolment second = transactionTemplate.execute(_ -> entityManager.find(LearningEnrolment.class, LEARNING_ENROLMENT_ID));
 
         assertThatCode(() -> {
             assertThat(first).isEqualTo(second);
-            assertThat(first).isNotEqualTo(new LearningItem());
-            assertThat(new LearningItem()).isNotEqualTo(new LearningItem());
+            assertThat(first).isNotEqualTo(new LearningEnrolment());
+            assertThat(new LearningEnrolment()).isNotEqualTo(new LearningEnrolment());
         }).doesNotThrowAnyException();
     }
 
     @Test
-    void learningItemHashCode() {
-        LearningItem item = transactionTemplate.execute(_ -> entityManager.find(LearningItem.class, LEARNING_ITEM_ID));
+    void learningEnrolmentHashCode() {
+        LearningEnrolment enrolment = transactionTemplate.execute(_ -> entityManager.find(LearningEnrolment.class, LEARNING_ENROLMENT_ID));
 
-        assertThat(item).hasSameHashCodeAs("LearningItem");
+        assertThat(enrolment).hasSameHashCodeAs("LearningEnrolment");
     }
 
     @Test
