@@ -46,10 +46,11 @@ public class ExerciseAttempt {
     private ExerciseSession session;
 
     /**
-     * What was answered. For dialogues it is the id of the line (dialogue phrase).
+     * The line which was answered.
      */
-    @Column(name = "content_sub_item_id", nullable = false)
-    private UUID contentSubItemId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "dialogue_phrase_id", nullable = false)
+    private DialoguePhrase dialoguePhrase;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "answer_type", nullable = false)
@@ -86,6 +87,13 @@ public class ExerciseAttempt {
     @Column(name = "evaluated_at", nullable = false)
     private Instant evaluatedAt;
 
+    /**
+     * Id of the part of the content which was answered (the line).
+     */
+    public UUID getContentSubItemId() {
+        return dialoguePhrase.getId();
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -104,9 +112,9 @@ public class ExerciseAttempt {
 
     @Override
     public String toString() {
-        return ("ExerciseAttempt{id=%s, session=%s, contentSubItemId=%s, answerType=%s, answerText=%s, usedHint=%s, "
+        return ("ExerciseAttempt{id=%s, session=%s, dialoguePhrase=%s, answerType=%s, answerText=%s, usedHint=%s, "
                 + "rawQuality=%d, quality=%d, correct=%s, evaluatedAt=%s}")
-                .formatted(id, LAZY_LOADING, contentSubItemId, answerType, answerText, usedHint,
+                .formatted(id, LAZY_LOADING, LAZY_LOADING, answerType, answerText, usedHint,
                         rawQuality, quality, correct, evaluatedAt);
     }
 }

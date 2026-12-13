@@ -21,6 +21,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
 import static com.blbulyandavbulyan.larm.dao.entities.LazyLoadingStringConstants.LAZY_LOADING;
 
@@ -54,11 +55,11 @@ public class LearningCard {
     private ExerciseType exerciseType;
 
     /**
-     * Which part of the content is practised. For dialogues it is the id of the speaker the user plays.
-     * Null if the content has no such parts.
+     * The speaker whose lines the user practises, null if the content has no speakers.
      */
-    @Column(name = "variant_id")
-    private UUID variantId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "speaker_id")
+    private DialogueSpeaker speaker;
 
     @Column(name = "next_review_at", nullable = false)
     private Instant nextReviewAt;
@@ -91,6 +92,13 @@ public class LearningCard {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    /**
+     * Id of the part of the content which is practised (the speaker), null if the content has no such parts.
+     */
+    public @Nullable UUID getVariantId() {
+        return speaker == null ? null : speaker.getId();
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -109,9 +117,9 @@ public class LearningCard {
 
     @Override
     public String toString() {
-        return ("LearningCard{id=%s, learningEnrolment=%s, exerciseType=%s, variantId=%s, nextReviewAt=%s, intervalDays=%d, "
+        return ("LearningCard{id=%s, learningEnrolment=%s, exerciseType=%s, speaker=%s, nextReviewAt=%s, intervalDays=%d, "
                 + "easeFactor=%s, repetitionCount=%d, createdAt=%s, updatedAt=%s}")
-                .formatted(id, LAZY_LOADING, exerciseType, variantId, nextReviewAt, intervalDays,
+                .formatted(id, LAZY_LOADING, exerciseType, LAZY_LOADING, nextReviewAt, intervalDays,
                         easeFactor, repetitionCount, createdAt, updatedAt);
     }
 }

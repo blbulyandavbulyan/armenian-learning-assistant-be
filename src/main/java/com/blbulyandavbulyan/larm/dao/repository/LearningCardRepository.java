@@ -20,7 +20,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface LearningCardRepository extends JpaRepository<LearningCard, UUID> {
 
-    List<LearningCard> findByLearningEnrolmentIdOrderByExerciseTypeAscVariantIdAsc(UUID learningEnrolmentId);
+    List<LearningCard> findByLearningEnrolmentIdOrderByExerciseTypeAscSpeakerIdAsc(UUID learningEnrolmentId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT c FROM LearningCard c JOIN FETCH c.learningEnrolment e WHERE c.id = :id AND e.userId = :userId")

@@ -12,6 +12,13 @@ class Dialogue {
   createdAt : Instant
   embedding : float[]
 }
+class DialogueLearningEnrolment {
+  id : UUID
+  enrolledAt : Instant
+  excludedAt : Instant
+  learnableContentType : LearnableContentType
+  userId : UUID
+}
 class DialoguePhrase {
   id : UUID
   createdAt : Instant
@@ -40,7 +47,6 @@ class ExerciseAttempt {
   id : UUID
   answerText : String
   answerType : AnswerType
-  contentSubItemId : UUID
   correct : boolean
   evaluatedAt : Instant
   quality : int
@@ -63,13 +69,11 @@ class LearningCard {
   nextReviewAt : Instant
   repetitionCount : int
   updatedAt : Instant
-  variantId : UUID
 }
 class LearningEnrolment {
   id : UUID
   enrolledAt : Instant
   excludedAt : Instant
-  learnableContentId : UUID
   learnableContentType : LearnableContentType
   userId : UUID
 }
@@ -96,10 +100,13 @@ class User {
   subject : String
 }
 
+Dialogue "1" -- "0..*" DialogueLearningEnrolment : dialogue
 Dialogue "1" -- "0..*" DialoguePhrase : dialogue
 Dialogue "1" -- "0..*" DialogueSpeaker : dialogue
 Dialogue "1" -- "0..*" DialogueTitleTranslation : dialogue
 DialoguePhrase "1" -- "0..*" DialoguePhraseTranslation : dialoguePhrase
+DialoguePhrase "1" -- "0..*" ExerciseAttempt : dialoguePhrase
+DialogueSpeaker "0..1" -- "0..*" LearningCard : speaker
 DialogueSpeaker "1" -- "0..*" DialoguePhrase : speaker
 DialogueSpeaker "1" -- "0..*" DialogueSpeakerTranslation : dialogueSpeaker
 ExerciseSession "1" -- "0..*" ExerciseAttempt : session

@@ -9,6 +9,7 @@ import com.blbulyandavbulyan.larm.SqlScripts;
 import jakarta.persistence.EntityManager;
 import jakarta.validation.ConstraintViolationException;
 import org.assertj.core.api.SoftAssertions;
+import org.hibernate.Hibernate;
 import org.hibernate.LazyInitializationException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,9 +26,12 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.CARD_A_ID;
+import static com.blbulyandavbulyan.larm.srs.SrsTestData.DIALOGUE_ID;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.FIRST_ATTEMPT_ID;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.IN_PROGRESS_SESSION_ID;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.LEARNING_ENROLMENT_ID;
+import static com.blbulyandavbulyan.larm.srs.SrsTestData.LINE_1_ID;
+import static com.blbulyandavbulyan.larm.srs.SrsTestData.SPEAKER_A_ID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -508,8 +512,8 @@ class JpaEntitiesIT extends BaseIT {
 
         assertThatCode(() -> {
             assertThat(first).isEqualTo(second);
-            assertThat(first).isNotEqualTo(new LearningEnrolment());
-            assertThat(new LearningEnrolment()).isNotEqualTo(new LearningEnrolment());
+            assertThat(first).isNotEqualTo(new DialogueLearningEnrolment());
+            assertThat(new DialogueLearningEnrolment()).isNotEqualTo(new DialogueLearningEnrolment());
         }).doesNotThrowAnyException();
     }
 
@@ -518,6 +522,32 @@ class JpaEntitiesIT extends BaseIT {
         LearningEnrolment enrolment = transactionTemplate.execute(_ -> entityManager.find(LearningEnrolment.class, LEARNING_ENROLMENT_ID));
 
         assertThat(enrolment).hasSameHashCodeAs("LearningEnrolment");
+    }
+
+    @Test
+    void learningEnrolment_isLoadedAsSubclassOfItsContentType() {
+        LearningEnrolment enrolment = transactionTemplate.execute(_ -> entityManager.find(LearningEnrolment.class, LEARNING_ENROLMENT_ID));
+
+        assertThat(enrolment).isInstanceOfSatisfying(DialogueLearningEnrolment.class, dialogueEnrolment -> {
+            Dialogue dialogue = dialogueEnrolment.getDialogue();
+            assertThat(dialogueEnrolment.getLearnableContentId()).isEqualTo(DIALOGUE_ID);
+            assertThatThrownBy(dialogue::getCreatedAt)
+                    .as("Dialogue property must be LAZY loaded")
+                    .isInstanceOf(LazyInitializationException.class);
+        });
+    }
+
+    /**
+     * A lazy enrolment is a proxy of the base class, so it must still find the content id through the subclass.
+     */
+    @Test
+    void learningEnrolment_lazyProxyResolvesContentId() {
+        transactionTemplate.executeWithoutResult(_ -> {
+            LearningEnrolment enrolment = entityManager.find(LearningCard.class, CARD_A_ID).getLearningEnrolment();
+
+            assertThat(Hibernate.isInitialized(enrolment)).isFalse();
+            assertThat(enrolment.getLearnableContentId()).isEqualTo(DIALOGUE_ID);
+        });
     }
 
     @Test
@@ -547,6 +577,22 @@ class JpaEntitiesIT extends BaseIT {
         LearningCard card = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, CARD_A_ID));
 
         assertThat(card).hasSameHashCodeAs("LearningCard");
+    }
+
+    @Test
+    void learningCardLazyLoading() {
+        LearningCard card = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, CARD_A_ID));
+        DialogueSpeaker speaker = card.getSpeaker();
+
+        assertThat(card.getVariantId()).isEqualTo(SPEAKER_A_ID);
+        assertThatThrownBy(speaker::getCreatedAt)
+                .as("Speaker property must be LAZY loaded")
+                .isInstanceOf(LazyInitializationException.class);
+    }
+
+    @Test
+    void learningCard_withoutSpeakerHasNoVariant() {
+        assertThat(new LearningCard().getVariantId()).isNull();
     }
 
     @Test
@@ -617,6 +663,17 @@ class JpaEntitiesIT extends BaseIT {
         assertThat(attempt).hasSameHashCodeAs("ExerciseAttempt");
     }
 
+    @Test
+    void exerciseAttemptLazyLoading() {
+        ExerciseAttempt attempt = transactionTemplate.execute(_ -> entityManager.find(ExerciseAttempt.class, FIRST_ATTEMPT_ID));
+        DialoguePhrase dialoguePhrase = attempt.getDialoguePhrase();
+
+        assertThat(attempt.getContentSubItemId()).isEqualTo(LINE_1_ID);
+        assertThatThrownBy(dialoguePhrase::getOrderIndex)
+                .as("DialoguePhrase property must be LAZY loaded")
+                .isInstanceOf(LazyInitializationException.class);
+    }
+
     @ParameterizedTest
     @CsvSource({
             "rawQuality, -1",
@@ -674,6 +731,38 @@ class JpaEntitiesIT extends BaseIT {
         assertThatThrownBy(() -> jdbcTemplate.update(query))
                 .isInstanceOf(DataIntegrityViolationException.class)
                 .hasMessageContaining("%s_%s_check".formatted(table, column));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "learning_enrolments, dialogue_id",
+            "learning_cards, speaker_id",
+            "exercise_attempts, dialogue_phrase_id"
+    })
+    void database_rejectsReferenceToMissingRow(String table, String column) {
+        String query = "UPDATE %s SET %s = gen_random_uuid()".formatted(table, column);
+
+        assertThatThrownBy(() -> jdbcTemplate.update(query))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("%s_%s_fkey".formatted(table, column));
+    }
+
+    @Test
+    void database_rejectsDialogueEnrolmentWithoutDialogue() {
+        assertThatThrownBy(() -> jdbcTemplate.update("UPDATE learning_enrolments SET dialogue_id = NULL"))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("chk_learning_enrolments_dialogue");
+    }
+
+    @Test
+    void database_rejectsSecondEnrolmentForSameDialogue() {
+        assertThatThrownBy(() -> jdbcTemplate.update(
+                """
+                INSERT INTO learning_enrolments (id, user_id, dialogue_id, learnable_content_type, enrolled_at)
+                SELECT gen_random_uuid(), user_id, dialogue_id, learnable_content_type, enrolled_at FROM learning_enrolments
+                """))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("uq_learning_enrolments_user_dialogue");
     }
 
     private void assertEntityRejects(Class<?> entityClass, UUID id, String property, String value) {

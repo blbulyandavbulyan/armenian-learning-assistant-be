@@ -31,6 +31,11 @@ public interface DialoguePhraseRepository extends Repository<DialoguePhrase, UUI
     Optional<PhraseTextView> findPhraseText(@Param("dialogueId") UUID dialogueId, @Param("id") UUID id);
 
     /**
+     * Reference for setting a relationship without loading the row, the id must exist.
+     */
+    DialoguePhrase getReferenceById(UUID id);
+
+    /**
      * Read-only projection of the text of a dialogue line.
      */
     interface PhraseTextView {

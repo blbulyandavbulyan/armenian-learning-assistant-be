@@ -12,4 +12,9 @@ public interface DialogueSpeakerRepository extends Repository<DialogueSpeaker, U
 
     @Query("SELECT s.id FROM DialogueSpeaker s WHERE s.dialogue.id = :dialogueId ORDER BY s.createdAt ASC, s.id ASC")
     List<UUID> findIdsByDialogueId(@Param("dialogueId") UUID dialogueId);
+
+    /**
+     * Reference for setting a relationship without loading the row, the id must exist.
+     */
+    DialogueSpeaker getReferenceById(UUID id);
 }
