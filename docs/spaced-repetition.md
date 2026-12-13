@@ -53,5 +53,9 @@ For example, if every session is perfect, the pauses are 1, 6 and 16 days, and t
 
 * **New way of practising** (e.g. speaking): a new `ExerciseType` with its own `AnswerEvaluator`. It gets separate cards,
   so typing and speaking progress don't mix.
-* **New kind of content** (e.g. single phrases): a new `LearnableContentType` with its own `LearnableContentResolver`,
-  which tells the exercises what has to be answered and what the right answer is.
+* **New kind of content** (e.g. single phrases):
+  * A new `LearnableContentType` with its own `LearnableContentResolver`, which tells the exercises what has to be
+    answered and what the right answer is.
+  * A new subclass of `LearningEnrolment`, and a column with a foreign key and the same two constraints as `dialogue_id`.
+    `LearningEnrolmentStore` finds and creates it.
+  * Cards and attempts currently point to dialogue speakers and lines, so decide there what the new content needs.

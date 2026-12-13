@@ -15,6 +15,7 @@ import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
 import com.blbulyandavbulyan.larm.dao.entities.LearnableContentType;
 import com.blbulyandavbulyan.larm.dao.entities.LearningCard;
 import com.blbulyandavbulyan.larm.dao.entities.LearningEnrolment;
+import com.blbulyandavbulyan.larm.dao.repository.DialogueSpeakerRepository;
 import com.blbulyandavbulyan.larm.dao.repository.LearningCardRepository;
 import com.blbulyandavbulyan.larm.dao.repository.LearningEnrolmentRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +31,11 @@ public class LearningEnrolmentService {
 
     private final LearningEnrolmentRepository learningEnrolmentRepository;
 
+    private final LearningEnrolmentStore learningEnrolmentStore;
+
     private final LearningCardRepository learningCardRepository;
+
+    private final DialogueSpeakerRepository dialogueSpeakerRepository;
 
     private final LearnableContentResolverProvider learnableContentResolverProvider;
 
@@ -46,14 +51,9 @@ public class LearningEnrolmentService {
             throw new ReferencedEntityNotFoundException(new LearnableContentNotFoundException(learnableContentId, learnableContentType));
         }
         Instant now = Instant.now(clock);
-        Optional<LearningEnrolment> existing = learningEnrolmentRepository
-                .findByUserIdAndLearnableContentIdAndLearnableContentType(userId, learnableContentId, learnableContentType);
-        LearningEnrolment enrolment = existing.orElseGet(() -> learningEnrolmentRepository.save(LearningEnrolment.builder()
-                .userId(userId)
-                .learnableContentId(learnableContentId)
-                .learnableContentType(learnableContentType)
-                .enrolledAt(now)
-                .build()));
+        Optional<LearningEnrolment> existing = learningEnrolmentStore.find(userId, learnableContentId, learnableContentType);
+        LearningEnrolment enrolment = existing.orElseGet(() ->
+                learningEnrolmentStore.create(userId, learnableContentId, learnableContentType, now));
         enrolment.setExcludedAt(null);
         createMissingCards(enrolment, resolver, now);
         return new EnrolmentResult(LearningEnrolmentResource.from(enrolment), existing.isEmpty());
@@ -69,7 +69,7 @@ public class LearningEnrolmentService {
 
     @Transactional(readOnly = true)
     public LearningEnrolmentResource findActiveByContent(UUID userId, UUID learnableContentId, LearnableContentType learnableContentType) {
-        return learningEnrolmentRepository.findByUserIdAndLearnableContentIdAndLearnableContentType(userId, learnableContentId, learnableContentType)
+        return learningEnrolmentStore.find(userId, learnableContentId, learnableContentType)
                 .filter(enrolment -> !enrolment.isExcluded())
                 .map(LearningEnrolmentResource::from)
                 .orElseThrow(() -> new ActiveLearningEnrolmentNotFoundException(learnableContentId, learnableContentType));
@@ -78,7 +78,7 @@ public class LearningEnrolmentService {
     @Transactional(readOnly = true)
     public List<LearningCardResource> getCards(UUID userId, UUID learningEnrolmentId) {
         LearningEnrolment enrolment = findOwned(userId, learningEnrolmentId);
-        return learningCardRepository.findByLearningEnrolmentIdOrderByExerciseTypeAscVariantIdAsc(enrolment.getId()).stream()
+        return learningCardRepository.findByLearningEnrolmentIdOrderByExerciseTypeAscSpeakerIdAsc(enrolment.getId()).stream()
                 .map(LearningCardResource::from)
                 .toList();
     }
@@ -89,7 +89,7 @@ public class LearningEnrolmentService {
     }
 
     private void createMissingCards(LearningEnrolment enrolment, LearnableContentResolver resolver, Instant now) {
-        Set<CardKey> existingKeys = learningCardRepository.findByLearningEnrolmentIdOrderByExerciseTypeAscVariantIdAsc(enrolment.getId()).stream()
+        Set<CardKey> existingKeys = learningCardRepository.findByLearningEnrolmentIdOrderByExerciseTypeAscSpeakerIdAsc(enrolment.getId()).stream()
                 .map(card -> new CardKey(card.getExerciseType(), card.getVariantId()))
                 .collect(Collectors.toSet());
         List<UUID> variantIds = resolver.resolveVariantIds(enrolment.getLearnableContentId());
@@ -102,7 +102,7 @@ public class LearningEnrolmentService {
                     missingCards.add(LearningCard.builder()
                             .learningEnrolment(enrolment)
                             .exerciseType(exerciseType)
-                            .variantId(variantId)
+                            .speaker(variantId == null ? null : dialogueSpeakerRepository.getReferenceById(variantId))
                             .nextReviewAt(now)
                             .intervalDays(0)
                             .easeFactor(INITIAL_EASE_FACTOR)

@@ -15,6 +15,7 @@ import com.blbulyandavbulyan.larm.dao.entities.ExerciseAttempt;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseSession;
 import com.blbulyandavbulyan.larm.dao.entities.LearningCard;
 import com.blbulyandavbulyan.larm.dao.entities.LearningEnrolment;
+import com.blbulyandavbulyan.larm.dao.repository.DialoguePhraseRepository;
 import com.blbulyandavbulyan.larm.dao.repository.ExerciseAttemptRepository;
 import com.blbulyandavbulyan.larm.dao.repository.ExerciseSessionRepository;
 import com.blbulyandavbulyan.larm.exercise.evaluation.AnswerEvaluatorProvider;
@@ -46,6 +47,7 @@ public class ExerciseSessionService {
     private final ExerciseSessionRepository exerciseSessionRepository;
 
     private final ExerciseAttemptRepository exerciseAttemptRepository;
+    private final DialoguePhraseRepository dialoguePhraseRepository;
 
     private final LearnableContentResolverProvider learnableContentResolverProvider;
 
@@ -107,7 +109,7 @@ public class ExerciseSessionService {
         int quality = command.usedHint() ? Math.max(0, evaluation.rawQuality() - HINT_PENALTY) : evaluation.rawQuality();
         ExerciseAttempt attempt = exerciseAttemptRepository.save(ExerciseAttempt.builder()
                 .session(session)
-                .contentSubItemId(command.contentSubItemId())
+                .dialoguePhrase(dialoguePhraseRepository.getReferenceById(command.contentSubItemId()))
                 .answerType(command.answer().type())
                 .answerText(answerText(command.answer()))
                 .usedHint(command.usedHint())

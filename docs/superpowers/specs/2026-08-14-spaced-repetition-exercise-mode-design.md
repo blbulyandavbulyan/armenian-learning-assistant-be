@@ -48,8 +48,8 @@ existing `StorageProvider` enum.
 Typing speaker A's lines and typing speaker B's lines are different exercises. If they shared one
 schedule, the user would always pick the easier role and the schedule would describe neither.
 So each speaker gets their own card, and a session only asks for the lines of that card's speaker.
-The card stores the speaker as an opaque `variant_id`, so the exercise code never knows that it
-is a speaker.
+The card references the speaker (`speaker_id`), but the exercise code only works with its id, the
+"variant", so it doesn't depend on what the variant is.
 
 ### 2.4 Why a separate exercise type for speech (future)
 
@@ -78,12 +78,12 @@ not verify that a hint was shown. This is a personal learning tool; the user onl
 |---|---|---|
 | `id` | UUID PK | |
 | `user_id` | UUID NOT NULL FK → users | owner |
-| `learnable_content_id` | UUID NOT NULL | soft reference (e.g. `dialogues.id`); no FK because it points to different tables per type |
-| `learnable_content_type` | VARCHAR(32) NOT NULL | `CHECK` constraint `chk_learning_enrolments_learnable_content_type` |
+| `learnable_content_type` | VARCHAR(32) NOT NULL | `CHECK` constraint `chk_learning_enrolments_learnable_content_type`; selects the `LearningEnrolment` subclass |
+| `dialogue_id` | UUID NULL FK → dialogues | filled only for `DIALOGUE` (`CHECK` constraint `chk_learning_enrolments_dialogue`); each content type gets its own column |
 | `enrolled_at` | TIMESTAMPTZ NOT NULL | |
 | `excluded_at` | TIMESTAMPTZ NULL | soft-delete; NULL = active |
 
-`UNIQUE (user_id, learnable_content_id, learnable_content_type)`.
+`UNIQUE (user_id, dialogue_id)`.
 
 Soft delete keeps `learning_cards` (and SR progress) across exclude/re-enrol cycles.
 
@@ -94,7 +94,7 @@ Soft delete keeps `learning_cards` (and SR progress) across exclude/re-enrol cyc
 | `id` | UUID PK | |
 | `learning_enrolment_id` | UUID NOT NULL FK → learning_enrolments | |
 | `exercise_type` | VARCHAR(32) NOT NULL | `CHECK` constraint `chk_learning_cards_exercise_type` |
-| `variant_id` | UUID NULL | for `DIALOGUE`: `dialogue_speakers.id`; NULL for content without variants |
+| `speaker_id` | UUID NULL FK → dialogue_speakers | the variant of a `DIALOGUE` card; NULL for content without variants |
 | `next_review_at` | TIMESTAMPTZ NOT NULL | |
 | `interval_days` | INTEGER NOT NULL DEFAULT 0 | |
 | `ease_factor` | DOUBLE PRECISION NOT NULL DEFAULT 2.5 | `CHECK (ease_factor >= 1.3)` |
@@ -102,7 +102,7 @@ Soft delete keeps `learning_cards` (and SR progress) across exclude/re-enrol cyc
 | `created_at` | TIMESTAMPTZ NOT NULL | |
 | `updated_at` | TIMESTAMPTZ NOT NULL | last SM-2 update |
 
-`UNIQUE NULLS NOT DISTINCT (learning_enrolment_id, exercise_type, variant_id)`: without
+`UNIQUE NULLS NOT DISTINCT (learning_enrolment_id, exercise_type, speaker_id)`: without
 `NULLS NOT DISTINCT`, two cards with a NULL variant would not conflict. Needs PostgreSQL 15+
 (docker-compose uses 16, Testcontainers uses 17).
 
@@ -127,7 +127,7 @@ application-level lock (§5) were bypassed.
 |---|---|---|
 | `id` | UUID PK | |
 | `session_id` | UUID NOT NULL FK → exercise_sessions | |
-| `content_sub_item_id` | UUID NOT NULL | opaque (for `DIALOGUE`: `dialogue_phrases.id`) |
+| `dialogue_phrase_id` | UUID NOT NULL FK → dialogue_phrases | the answered line |
 | `answer_type` | VARCHAR(32) NOT NULL | `CHECK` constraint `chk_exercise_attempts_answer_type` |
 | `answer_text` | TEXT NULL | the typed text for `TEXT` answers (`CHECK`: required when `answer_type = 'TEXT'`) |
 | `used_hint` | BOOLEAN NOT NULL | |

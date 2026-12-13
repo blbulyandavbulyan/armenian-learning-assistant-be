@@ -25,4 +25,9 @@ public interface DialogueRepository extends CrudRepository<Dialogue, UUID> {
             ORDER BY l2_distance(d.embedding, :embedding)\
             """)
     List<Dialogue> searchByEmbedding(@Param("embedding") float[] embedding, Limit limit);
+
+    /**
+     * Reference for setting a relationship without loading the row, the id must exist.
+     */
+    Dialogue getReferenceById(UUID id);
 }
