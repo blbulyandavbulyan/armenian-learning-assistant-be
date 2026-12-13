@@ -6,10 +6,17 @@ import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.BaseIT;
 import jakarta.persistence.EntityManager;
+import jakarta.validation.ConstraintViolationException;
 import org.assertj.core.api.SoftAssertions;
 import org.hibernate.LazyInitializationException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.PropertyAccessorFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.springframework.transaction.annotation.Propagation;
@@ -48,6 +55,9 @@ class JpaEntitiesIT extends BaseIT {
 
     @Autowired
     private TransactionTemplate transactionTemplate;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void dialogueToString() {
@@ -604,5 +614,74 @@ class JpaEntitiesIT extends BaseIT {
         ExerciseAttempt attempt = transactionTemplate.execute(_ -> entityManager.find(ExerciseAttempt.class, FIRST_ATTEMPT_ID));
 
         assertThat(attempt).hasSameHashCodeAs("ExerciseAttempt");
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "rawQuality, -1",
+            "rawQuality, 6",
+            "quality, -1",
+            "quality, 6"
+    })
+    void exerciseAttempt_rejectsValueOutOfRange(String property, String value) {
+        assertEntityRejects(ExerciseAttempt.class, FIRST_ATTEMPT_ID, property, value);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"-1", "101"})
+    void exerciseSession_rejectsScoreOutOfRange(String value) {
+        assertEntityRejects(ExerciseSession.class, IN_PROGRESS_SESSION_ID, "aggregateScore", value);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "intervalDays, -1",
+            "repetitionCount, -1",
+            "easeFactor, 1.29"
+    })
+    void learningCard_rejectsValueOutOfRange(String property, String value) {
+        assertEntityRejects(LearningCard.class, CARD_A_ID, property, value);
+    }
+
+    @Test
+    void learningCard_acceptsMinimumEaseFactor() {
+        transactionTemplate.executeWithoutResult(_ -> entityManager.find(LearningCard.class, CARD_A_ID).setEaseFactor(1.3));
+
+        LearningCard card = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, CARD_A_ID));
+        assertThat(card.getEaseFactor()).isEqualTo(1.3);
+    }
+
+    /**
+     * Bypasses the entities, to check that the database itself refuses these values.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "exercise_attempts | raw_quality = -1",
+            "exercise_attempts | raw_quality = 6",
+            "exercise_attempts | quality = -1",
+            "exercise_attempts | quality = 6",
+            "exercise_sessions | aggregate_score = -1, completed_at = now()",
+            "exercise_sessions | aggregate_score = 101, completed_at = now()",
+            "learning_cards | interval_days = -1",
+            "learning_cards | repetition_count = -1",
+            "learning_cards | ease_factor = 1.29"
+    })
+    void database_rejectsValueOutOfRange(String table, String assignment) {
+        String column = assignment.substring(0, assignment.indexOf(' '));
+
+        String query = "UPDATE %s SET %s".formatted(table, assignment);
+        assertThatThrownBy(() -> jdbcTemplate.update(query))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("%s_%s_check".formatted(table, column));
+    }
+
+    private void assertEntityRejects(Class<?> entityClass, UUID id, String property, String value) {
+        assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(_ -> {
+            PropertyAccessorFactory.forBeanPropertyAccess(entityManager.find(entityClass, id)).setPropertyValue(property, value);
+            entityManager.flush();
+        })).isInstanceOfSatisfying(ConstraintViolationException.class, exception ->
+                assertThat(exception.getConstraintViolations())
+                        .singleElement()
+                        .satisfies(violation -> assertThat(violation.getPropertyPath()).hasToString(property)));
     }
 }

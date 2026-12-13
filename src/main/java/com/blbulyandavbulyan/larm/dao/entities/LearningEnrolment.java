@@ -17,6 +17,14 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * "I am studying this dialogue": created when a user adds a piece of content to their studies.
+ *
+ * <p>When the user stops studying it, the row is not deleted, only {@link #excludedAt} is set. It disappears from the
+ * review queue, but the progress is kept, so the user continues where they left off if they add it again.
+ *
+ * <p>The progress itself is stored in {@link LearningCard}. The whole flow is described in docs/spaced-repetition.md.
+ */
 @Entity
 @Table(name = "learning_enrolments")
 @Getter
@@ -42,6 +50,9 @@ public class LearningEnrolment {
     @Column(name = "enrolled_at", nullable = false)
     private Instant enrolledAt;
 
+    /**
+     * When the user stopped studying this content, null while they are still studying it.
+     */
     @Column(name = "excluded_at")
     private Instant excludedAt;
 

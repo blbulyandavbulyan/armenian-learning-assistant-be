@@ -14,6 +14,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -22,6 +24,11 @@ import lombok.Setter;
 
 import static com.blbulyandavbulyan.larm.dao.entities.LazyLoadingStringConstants.LAZY_LOADING;
 
+/**
+ * One answer the user gave for one line in an {@link ExerciseSession}.
+ *
+ * <p>The user can retry a line. Every try is a separate row, and all of them count: the line's grade is their average.
+ */
 @Entity
 @Table(name = "exercise_attempts")
 @Getter
@@ -38,6 +45,9 @@ public class ExerciseAttempt {
     @JoinColumn(name = "session_id", nullable = false)
     private ExerciseSession session;
 
+    /**
+     * What was answered. For dialogues it is the id of the line (dialogue phrase).
+     */
     @Column(name = "content_sub_item_id", nullable = false)
     private UUID contentSubItemId;
 
@@ -51,12 +61,25 @@ public class ExerciseAttempt {
     @Column(name = "used_hint", nullable = false)
     private boolean usedHint;
 
+    /**
+     * Grade of the answer itself from 0 (wrong) to 5 (perfect), before the penalty for using a hint.
+     */
+    @Min(0)
+    @Max(5)
     @Column(name = "raw_quality", nullable = false)
     private int rawQuality;
 
+    /**
+     * Final grade from 0 to 5, after the penalty for using a hint. This is the one used for scheduling.
+     */
+    @Min(0)
+    @Max(5)
     @Column(name = "quality", nullable = false)
     private int quality;
 
+    /**
+     * True only if the answer matched the expected text, ignoring case and punctuation. Using a hint does not change it.
+     */
     @Column(name = "correct", nullable = false)
     private boolean correct;
 

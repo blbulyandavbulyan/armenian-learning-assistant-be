@@ -14,6 +14,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -22,6 +24,15 @@ import lombok.Setter;
 
 import static com.blbulyandavbulyan.larm.dao.entities.LazyLoadingStringConstants.LAZY_LOADING;
 
+/**
+ * Remembers when the user should practise something again, and how well they know it so far.
+ *
+ * <p>It is not a flashcard with a question and an answer, it only holds the schedule. One enrolment has several cards,
+ * one per exercise type and role. For a dialogue between Anna and Aram there is a card for typing Anna's lines and
+ * another one for typing Aram's, because the user can know one role well and the other one badly.
+ *
+ * <p>The card is updated by the SM-2 algorithm each time an {@link ExerciseSession} is completed.
+ */
 @Entity
 @Table(name = "learning_cards")
 @Getter
@@ -42,18 +53,35 @@ public class LearningCard {
     @Column(name = "exercise_type", nullable = false)
     private ExerciseType exerciseType;
 
+    /**
+     * Which part of the content is practised. For dialogues it is the id of the speaker the user plays.
+     * Null if the content has no such parts.
+     */
     @Column(name = "variant_id")
     private UUID variantId;
 
     @Column(name = "next_review_at", nullable = false)
     private Instant nextReviewAt;
 
+    /**
+     * Days between the last review and the next one, 0 if the card was never reviewed.
+     */
+    @Min(0)
     @Column(name = "interval_days", nullable = false)
     private int intervalDays;
 
+    /**
+     * How fast the interval grows: after the first two successful reviews it is multiplied by this number.
+     * Starts at 2.5, goes up after a perfect review and down after a barely passed one, but never below 1.3.
+     */
+    @DecimalMin("1.3")
     @Column(name = "ease_factor", nullable = false)
     private double easeFactor;
 
+    /**
+     * Successful reviews in a row, goes back to 0 after a failed one.
+     */
+    @Min(0)
     @Column(name = "repetition_count", nullable = false)
     private int repetitionCount;
 
