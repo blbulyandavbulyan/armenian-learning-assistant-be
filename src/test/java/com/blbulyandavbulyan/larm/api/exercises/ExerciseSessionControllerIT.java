@@ -10,13 +10,19 @@ import com.blbulyandavbulyan.larm.dao.entities.ExerciseAttempt;
 import com.blbulyandavbulyan.larm.dao.repository.ExerciseAttemptRepository;
 import com.blbulyandavbulyan.larm.dao.repository.ExerciseSessionRepository;
 import com.blbulyandavbulyan.larm.dao.repository.LearningCardRepository;
+import com.blbulyandavbulyan.larm.exercise.evaluation.Evaluation;
+import com.blbulyandavbulyan.larm.exercise.evaluation.TypingAnswerEvaluator;
 import com.blbulyandavbulyan.larm.security.WithMockDatabaseUser;
 import com.blbulyandavbulyan.larm.srs.SrsTestData.Fixtures;
 import com.jayway.jsonpath.JsonPath;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.springframework.test.json.JsonCompareMode;
@@ -33,6 +39,8 @@ import static com.blbulyandavbulyan.larm.srs.SrsTestData.LINE_3_ID;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.OTHER_USER_CARD_A_ID;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.OTHER_USER_SESSION_ID;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -42,6 +50,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
 @Sql({Fixtures.DIALOGUE, Fixtures.TEST_USER, Fixtures.ACTIVE_LEARNING_ENROLMENT})
 @WithMockDatabaseUser
+@ExtendWith(OutputCaptureExtension.class)
 class ExerciseSessionControllerIT extends BaseIT {
 
     interface RequestMapping {
@@ -59,6 +68,9 @@ class ExerciseSessionControllerIT extends BaseIT {
 
     @Autowired
     private LearningCardRepository learningCardRepository;
+
+    @MockitoSpyBean
+    private TypingAnswerEvaluator typingAnswerEvaluator;
 
     // ======================== start ========================
 
@@ -255,6 +267,23 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(status().isBadRequest());
 
         assertThat(exerciseAttemptRepository.count()).isZero();
+    }
+
+    /**
+     * The evaluator never returns such a grade, so the only way to simulate this bug is to stub it.
+     */
+    @Test
+    @Sql(Fixtures.IN_PROGRESS_SESSION)
+    void submitAttempt_whenOurGradeIsOutOfRangeReturnsServerError(CapturedOutput output) throws Exception {
+        doReturn(new Evaluation(6, false)).when(typingAnswerEvaluator).evaluate(any(), any());
+
+        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "Բարեւ ձեզ")
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.detail").value("Sorry, we could not fulfill your request please try again later"))
+                .andExpect(jsonPath("$.validationErrors").doesNotExist());
+
+        assertThat(exerciseAttemptRepository.count()).isZero();
+        assertThat(output).contains("Tried to save an invalid entity").contains("rawQuality");
     }
 
     // ======================== recovery ========================

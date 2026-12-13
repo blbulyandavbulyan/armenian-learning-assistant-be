@@ -16,6 +16,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -24,6 +26,13 @@ import lombok.Setter;
 
 import static com.blbulyandavbulyan.larm.dao.entities.LazyLoadingStringConstants.LAZY_LOADING;
 
+/**
+ * One run through a {@link LearningCard}, for example typing all of Anna's lines once.
+ *
+ * <p>The user can leave in the middle and come back later: a card has at most one unfinished session, and starting it
+ * again returns that session. It can be completed only when every line has at least one {@link ExerciseAttempt}.
+ * Completing it calculates the score and schedules the next review of the card.
+ */
 @Entity
 @Table(name = "exercise_sessions")
 @Getter
@@ -43,6 +52,11 @@ public class ExerciseSession {
     @Column(name = "user_id", nullable = false)
     private UUID userId;
 
+    /**
+     * Overall result from 0 to 100, null until the session is completed.
+     */
+    @Min(0)
+    @Max(100)
     @Column(name = "aggregate_score")
     private Integer aggregateScore;
 
