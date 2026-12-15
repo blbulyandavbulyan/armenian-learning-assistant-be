@@ -4,6 +4,8 @@ import com.blbulyandavbulyan.larm.exercise.TextAnswer;
 import com.blbulyandavbulyan.larm.learning.ExpectedAnswer;
 import org.apache.commons.text.similarity.LevenshteinDistance;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -45,6 +47,26 @@ class TypingAnswerEvaluatorTest {
     void evaluate_withOneTypo() {
         // "բարեւ ձեզ" vs "բարեվ ձեզ": 1 edit out of 9 characters -> similarity 0.89
         assertThat(evaluate("Բարեւ ձեզ", "Բարեվ ձեզ")).isEqualTo(new Evaluation(4, false));
+    }
+
+    /**
+     * The expected text has 10 letters, so every wrong letter lowers the similarity by 0.1.
+     * A similarity which is exactly on a limit gets the lower grade.
+     */
+    @ParameterizedTest
+    @CsvSource({
+        "աբգդզէըթժօ, 4", // similarity 0.9
+        "աբգդզէըթօօ, 3", // 0.8, on the limit
+        "աբգդզէըօօօ, 3", // 0.7
+        "աբգդզէօօօօ, 2", // 0.6, on the limit
+        "աբգդզօօօօօ, 2", // 0.5
+        "աբգդօօօօօօ, 1", // 0.4, on the limit
+        "աբգօօօօօօօ, 1", // 0.3
+        "աբօօօօօօօօ, 0", // 0.2, on the limit
+        "աօօօօօօօօօ, 0"  // 0.1
+    })
+    void evaluate_gradesBySimilarity(String typed, int expectedQuality) {
+        assertThat(evaluate("աբգդզէըթժի", typed)).isEqualTo(new Evaluation(expectedQuality, false));
     }
 
     @Test

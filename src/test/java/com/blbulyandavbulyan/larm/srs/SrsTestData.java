@@ -44,6 +44,7 @@ public final class SrsTestData {
         String IN_PROGRESS_SESSION = "/sql-test-scripts/srs/insert-in-progress-session.sql";
         String FIRST_LINE_ATTEMPTS = "/sql-test-scripts/srs/insert-first-line-attempts.sql";
         String LAST_LINE_ATTEMPT = "/sql-test-scripts/srs/insert-last-line-attempt.sql";
+        String FAILED_ATTEMPTS = "/sql-test-scripts/srs/insert-failed-attempts.sql";
         String PERFECT_ATTEMPTS = "/sql-test-scripts/srs/insert-perfect-attempts.sql";
         String COMPLETED_SESSION = "/sql-test-scripts/srs/insert-completed-session.sql";
         String OTHER_USER_COMPLETED_SESSION = "/sql-test-scripts/srs/insert-other-user-completed-session.sql";

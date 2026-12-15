@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -44,13 +44,22 @@ class Sm2AlgorithmTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {0, 1, 2})
-    void apply_failedReviewResetsScheduleAndKeepsEaseFactor(int quality) {
+    @CsvSource({"0, 0", "1, 20", "2, 40"})
+    void apply_failedReviewResetsScheduleAndKeepsEaseFactor(int quality, int expectedScore) {
         Sm2Result result = applySingle(3, 15, 2.5, quality);
 
-        assertThat(result.repetitionCount()).isZero();
-        assertThat(result.intervalDays()).isEqualTo(1);
-        assertThat(result.easeFactor()).isEqualTo(2.5);
+        assertThat(result).isEqualTo(new Sm2Result(0, 1, 2.5, quality, expectedScore));
+    }
+
+    @Test
+    void apply_lowestPassingQualityContinuesSchedule() {
+        Sm2Result result = applySingle(2, 6, 2.5, 3);
+
+        assertThat(result.repetitionCount()).isEqualTo(3);
+        assertThat(result.intervalDays()).isEqualTo(15);
+        assertThat(result.easeFactor()).isCloseTo(2.36, within(1e-9));
+        assertThat(result.aggregateQuality()).isEqualTo(3);
+        assertThat(result.aggregateScore()).isEqualTo(60);
     }
 
     @Test
