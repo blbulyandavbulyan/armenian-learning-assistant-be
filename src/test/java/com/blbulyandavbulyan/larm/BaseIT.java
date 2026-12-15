@@ -11,6 +11,8 @@ import javax.sql.DataSource;
 
 import com.blbulyandavbulyan.larm.ai.tts.PiperWireMock;
 import com.blbulyandavbulyan.larm.dialogue.util.DialogueRecordAssertHelper;
+import com.blbulyandavbulyan.larm.exercise.util.ExerciseSessionRecordAssertHelper;
+import com.blbulyandavbulyan.larm.learning.util.LearningEnrolmentRecordAssertHelper;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.google.genai.Client;
 import lombok.extern.slf4j.Slf4j;
@@ -48,7 +50,7 @@ import static org.mockito.Mockito.when;
 @EnableWireMock({
     @ConfigureWireMock(name = "piper-tts-service", baseUrlProperties = "app.piper.url")
 })
-@Import({DialogueRecordAssertHelper.class})
+@Import({DialogueRecordAssertHelper.class, LearningEnrolmentRecordAssertHelper.class, ExerciseSessionRecordAssertHelper.class})
 public abstract class BaseIT {
 
     @ServiceConnection
@@ -85,6 +87,12 @@ public abstract class BaseIT {
 
     @Autowired
     protected DialogueRecordAssertHelper dialogueRecordAssertHelper;
+
+    @Autowired
+    protected LearningEnrolmentRecordAssertHelper learningEnrolmentRecordAssertHelper;
+
+    @Autowired
+    protected ExerciseSessionRecordAssertHelper exerciseSessionRecordAssertHelper;
 
     @MockitoBean
     protected Client mockGeminiClient;

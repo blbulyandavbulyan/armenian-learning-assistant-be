@@ -1,17 +1,21 @@
 package com.blbulyandavbulyan.larm.api.exercises;
 
 import java.time.Duration;
+import java.util.Set;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.BaseIT;
 import com.blbulyandavbulyan.larm.JsonComparators;
 import com.blbulyandavbulyan.larm.dao.entities.AnswerType;
-import com.blbulyandavbulyan.larm.dao.entities.ExerciseAttempt;
+import com.blbulyandavbulyan.larm.exercise.dao.ExerciseAttemptMother;
+import com.blbulyandavbulyan.larm.exercise.dao.ExerciseSessionMother;
 import com.blbulyandavbulyan.larm.exercise.dao.TestExerciseAttemptRepository;
 import com.blbulyandavbulyan.larm.exercise.dao.TestExerciseSessionRepository;
+import com.blbulyandavbulyan.larm.exercise.dao.projections.ExerciseAttemptRecord;
+import com.blbulyandavbulyan.larm.exercise.dao.projections.ExerciseSessionRecord;
 import com.blbulyandavbulyan.larm.exercise.evaluation.Evaluation;
 import com.blbulyandavbulyan.larm.exercise.evaluation.TypingAnswerEvaluator;
-import com.blbulyandavbulyan.larm.learning.dao.TestLearningCardRepository;
+import com.blbulyandavbulyan.larm.learning.dao.LearningCardMother;
 import com.blbulyandavbulyan.larm.security.WithMockDatabaseUser;
 import com.blbulyandavbulyan.larm.srs.SrsTestData.Fixtures;
 import com.jayway.jsonpath.JsonPath;
@@ -66,9 +70,6 @@ class ExerciseSessionControllerIT extends BaseIT {
     @Autowired
     private TestExerciseAttemptRepository testExerciseAttemptRepository;
 
-    @Autowired
-    private TestLearningCardRepository testLearningCardRepository;
-
     @MockitoSpyBean
     private TypingAnswerEvaluator typingAnswerEvaluator;
 
@@ -84,13 +85,8 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andReturn().getResponse().getContentAsString();
 
         UUID sessionId = UUID.fromString(JsonPath.read(response, "$.sessionId"));
-        assertThat(testExerciseSessionRepository.findAll())
-                .singleElement()
-                .satisfies(session -> {
-                    assertThat(session.getId()).isEqualTo(sessionId);
-                    assertThat(session.getStartedAt()).isEqualTo(NOW);
-                    assertThat(session.getCompletedAt()).isNull();
-                });
+        assertThat(testExerciseSessionRepository.count()).isEqualTo(1);
+        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.NewSession.builder(NOW).withId(sessionId).build());
     }
 
     @Test
@@ -140,7 +136,19 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andReturn().getResponse().getContentAsString();
 
         UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
-        assertThatStoredAttempt(attemptId, LINE_1_ID, "բարև ձեզ", false, 5, 5, true);
+        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.builder()
+                .withAttempts(Set.of(ExerciseAttemptRecord.builder()
+                        .withId(attemptId)
+                        .withContentSubItemId(LINE_1_ID)
+                        .withAnswerType(AnswerType.TEXT)
+                        .withAnswerText("բարև ձեզ")
+                        .withUsedHint(false)
+                        .withRawQuality(5)
+                        .withQuality(5)
+                        .withCorrect(true)
+                        .withEvaluatedAt(NOW)
+                        .build()))
+                .build());
     }
 
     @Test
@@ -154,7 +162,19 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andReturn().getResponse().getContentAsString();
 
         UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
-        assertThatStoredAttempt(attemptId, LINE_3_ID, "Ահա", false, 1, 1, false);
+        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.builder()
+                .withAttempts(Set.of(ExerciseAttemptRecord.builder()
+                        .withId(attemptId)
+                        .withContentSubItemId(LINE_3_ID)
+                        .withAnswerType(AnswerType.TEXT)
+                        .withAnswerText("Ահա")
+                        .withUsedHint(false)
+                        .withRawQuality(1)
+                        .withQuality(1)
+                        .withCorrect(false)
+                        .withEvaluatedAt(NOW)
+                        .build()))
+                .build());
     }
 
     @Test
@@ -168,7 +188,19 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andReturn().getResponse().getContentAsString();
 
         UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
-        assertThatStoredAttempt(attemptId, LINE_3_ID, "Ահա, խնդրեմ", true, 5, 4, true);
+        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.builder()
+                .withAttempts(Set.of(ExerciseAttemptRecord.builder()
+                        .withId(attemptId)
+                        .withContentSubItemId(LINE_3_ID)
+                        .withAnswerType(AnswerType.TEXT)
+                        .withAnswerText("Ահա, խնդրեմ")
+                        .withUsedHint(true)
+                        .withRawQuality(5)
+                        .withQuality(4)
+                        .withCorrect(true)
+                        .withEvaluatedAt(NOW)
+                        .build()))
+                .build());
     }
 
     @Test
@@ -325,17 +357,21 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(content().json(readResourceToString("/responses/exercises/session/complete/complete-session-response.json"),
                         JsonCompareMode.STRICT));
 
-        assertThat(testExerciseSessionRepository.findById(IN_PROGRESS_SESSION_ID)).hasValueSatisfying(session -> {
-            assertThat(session.getCompletedAt()).isEqualTo(NOW);
-            assertThat(session.getAggregateScore()).isEqualTo(75);
-        });
-        assertThat(testLearningCardRepository.findById(CARD_A_ID)).hasValueSatisfying(card -> {
-            assertThat(card.getRepetitionCount()).isEqualTo(3);
-            assertThat(card.getIntervalDays()).isEqualTo(15);
-            assertThat(card.getEaseFactor()).isEqualTo(2.5);
-            assertThat(card.getNextReviewAt()).isEqualTo(NOW.plus(Duration.ofDays(15)));
-            assertThat(card.getUpdatedAt()).isEqualTo(NOW);
-        });
+        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.builder()
+                .withCompletedAt(NOW)
+                .withAggregateScore(75)
+                .withLearningCard(LearningCardMother.CardA.builder()
+                        .withRepetitionCount(3)
+                        .withIntervalDays(15)
+                        .withEaseFactor(2.5)
+                        .withNextReviewAt(NOW.plus(Duration.ofDays(15)))
+                        .withUpdatedAt(NOW)
+                        .build())
+                .withAttempts(Set.of(
+                        ExerciseAttemptMother.FirstLineWrongAttempt.build(),
+                        ExerciseAttemptMother.FirstLineCorrectAttempt.build(),
+                        ExerciseAttemptMother.LastLineAttemptWithHint.build()))
+                .build());
     }
 
     @Test
@@ -346,8 +382,20 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(jsonPath("$.aggregateScore").value(100))
                 .andExpect(jsonPath("$.cardUpdate.easeFactor").value(2.6));
 
-        assertThat(testLearningCardRepository.findById(CARD_A_ID)).hasValueSatisfying(card ->
-                assertThat(card.getEaseFactor()).isEqualTo(2.6));
+        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.builder()
+                .withCompletedAt(NOW)
+                .withAggregateScore(100)
+                .withLearningCard(LearningCardMother.CardA.builder()
+                        .withRepetitionCount(3)
+                        .withIntervalDays(15)
+                        .withEaseFactor(2.6)
+                        .withNextReviewAt(NOW.plus(Duration.ofDays(15)))
+                        .withUpdatedAt(NOW)
+                        .build())
+                .withAttempts(Set.of(
+                        ExerciseAttemptMother.FirstLinePerfectAttempt.build(),
+                        ExerciseAttemptMother.LastLinePerfectAttempt.build()))
+                .build());
     }
 
     @Test
@@ -358,8 +406,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(jsonPath("$.type").value("/problems/nothing-to-answer"))
                 .andExpect(jsonPath("$.detail").value("Session %s has nothing to answer".formatted(IN_PROGRESS_SESSION_ID)));
 
-        assertThat(testExerciseSessionRepository.findById(IN_PROGRESS_SESSION_ID)).hasValueSatisfying(session ->
-                assertThat(session.getCompletedAt()).isNull());
+        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.build());
     }
 
     @Test
@@ -371,10 +418,11 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(jsonPath("$.detail")
                         .value("Session %s has sub-items without attempts: [%s]".formatted(IN_PROGRESS_SESSION_ID, LINE_3_ID)));
 
-        assertThat(testExerciseSessionRepository.findById(IN_PROGRESS_SESSION_ID)).hasValueSatisfying(session ->
-                assertThat(session.getCompletedAt()).isNull());
-        assertThat(testLearningCardRepository.findById(CARD_A_ID)).hasValueSatisfying(card ->
-                assertThat(card.getRepetitionCount()).isEqualTo(2));
+        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.builder()
+                .withAttempts(Set.of(
+                        ExerciseAttemptMother.FirstLineWrongAttempt.build(),
+                        ExerciseAttemptMother.FirstLineCorrectAttempt.build()))
+                .build());
     }
 
     @Test
@@ -385,8 +433,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(jsonPath("$.type").value("/problems/exercise-session-completed"))
                 .andExpect(jsonPath("$.detail").value("Session %s is already completed".formatted(COMPLETED_SESSION_ID)));
 
-        assertThat(testExerciseSessionRepository.findById(COMPLETED_SESSION_ID)).hasValueSatisfying(session ->
-                assertThat(session.getAggregateScore()).isEqualTo(80));
+        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.CompletedSession.build());
     }
 
     // ======================== helpers ========================
@@ -413,12 +460,11 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .content(body));
     }
 
-    private void assertThatStoredAttempt(UUID attemptId, UUID subItemId, String answerText, boolean usedHint,
-                                         int rawQuality, int quality, boolean correct) {
-        assertThat(testExerciseAttemptRepository.findById(attemptId)).get()
-                .extracting(ExerciseAttempt::getContentSubItemId, ExerciseAttempt::getAnswerType, ExerciseAttempt::getAnswerText,
-                        ExerciseAttempt::isUsedHint, ExerciseAttempt::getRawQuality, ExerciseAttempt::getQuality,
-                        ExerciseAttempt::isCorrect, ExerciseAttempt::getEvaluatedAt)
-                .containsExactly(subItemId, AnswerType.TEXT, answerText, usedHint, rawQuality, quality, correct, NOW);
+    private void assertThatStoredSessionIsEqualTo(ExerciseSessionRecord expected) {
+        exerciseSessionRecordAssertHelper.assertThatExerciseSessionWithId(expected.id())
+                .get()
+                .usingRecursiveComparison()
+                .ignoringCollectionOrder()
+                .isEqualTo(expected);
     }
 }
