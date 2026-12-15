@@ -20,9 +20,9 @@ CREATE TABLE learning_cards
     -- the role the user plays; NULL for content without roles
     speaker_id            UUID REFERENCES dialogue_speakers (id),
     next_review_at        TIMESTAMP WITH TIME ZONE NOT NULL,
-    interval_days         INTEGER                  NOT NULL DEFAULT 0 CHECK (interval_days >= 0),
-    ease_factor           DOUBLE PRECISION         NOT NULL DEFAULT 2.5 CHECK (ease_factor >= 1.3),
-    repetition_count      INTEGER                  NOT NULL DEFAULT 0 CHECK (repetition_count >= 0),
+    interval_days         INTEGER                  NOT NULL CHECK (interval_days >= 0),
+    ease_factor           DOUBLE PRECISION         NOT NULL CHECK (ease_factor >= 1.3),
+    repetition_count      INTEGER                  NOT NULL CHECK (repetition_count >= 0),
     created_at            TIMESTAMP WITH TIME ZONE NOT NULL,
     updated_at            TIMESTAMP WITH TIME ZONE NOT NULL,
     CONSTRAINT chk_learning_cards_exercise_type CHECK (exercise_type IN ('TYPING')),

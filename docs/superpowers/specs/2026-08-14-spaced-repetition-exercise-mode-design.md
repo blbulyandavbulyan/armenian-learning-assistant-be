@@ -96,9 +96,9 @@ Soft delete keeps `learning_cards` (and SR progress) across exclude/re-enrol cyc
 | `exercise_type` | VARCHAR(32) NOT NULL | `CHECK` constraint `chk_learning_cards_exercise_type` |
 | `speaker_id` | UUID NULL FK → dialogue_speakers | the variant of a `DIALOGUE` card; NULL for content without variants |
 | `next_review_at` | TIMESTAMPTZ NOT NULL | |
-| `interval_days` | INTEGER NOT NULL DEFAULT 0 | |
-| `ease_factor` | DOUBLE PRECISION NOT NULL DEFAULT 2.5 | `CHECK (ease_factor >= 1.3)` |
-| `repetition_count` | INTEGER NOT NULL DEFAULT 0 | |
+| `interval_days` | INTEGER NOT NULL | |
+| `ease_factor` | DOUBLE PRECISION NOT NULL | `CHECK (ease_factor >= 1.3)` |
+| `repetition_count` | INTEGER NOT NULL | |
 | `created_at` | TIMESTAMPTZ NOT NULL | |
 | `updated_at` | TIMESTAMPTZ NOT NULL | last SM-2 update |
 
