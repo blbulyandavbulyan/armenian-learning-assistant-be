@@ -695,6 +695,12 @@ class JpaEntitiesIT extends BaseIT {
         assertEntityRejects(LearningCard.class, CARD_A_ID, property, value);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"intervalDays", "repetitionCount", "easeFactor"})
+    void learningCard_rejectsMissingScheduleValue(String property) {
+        assertEntityRejects(LearningCard.class, CARD_A_ID, property, null);
+    }
+
     @Test
     void learningCard_acceptsMinimumEaseFactor() {
         transactionTemplate.executeWithoutResult(_ -> entityManager.find(LearningCard.class, CARD_A_ID).setEaseFactor(1.3));

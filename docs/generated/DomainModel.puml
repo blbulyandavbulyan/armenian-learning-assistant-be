@@ -63,11 +63,11 @@ class ExerciseSession {
 class LearningCard {
   id : UUID
   createdAt : Instant
-  easeFactor : double
+  easeFactor : Double
   exerciseType : ExerciseType
-  intervalDays : int
+  intervalDays : Integer
   nextReviewAt : Instant
-  repetitionCount : int
+  repetitionCount : Integer
   updatedAt : Instant
 }
 class LearningEnrolment {

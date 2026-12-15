@@ -16,6 +16,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -31,6 +32,8 @@ import static com.blbulyandavbulyan.larm.dao.entities.LazyLoadingStringConstants
  * <p>It is not a flashcard with a question and an answer, it only holds the schedule. One enrolment has several cards,
  * one per exercise type and role. For a dialogue between Anna and Aram there is a card for typing Anna's lines and
  * another one for typing Aram's, because the user can know one role well and the other one badly.
+ *
+ * <p>The schedule fields are wrappers and not primitives on purpose: a forgotten value must fail, not be saved as 0.
  *
  * <p>The card is updated by the SM-2 algorithm each time an {@link ExerciseSession} is completed.
  */
@@ -67,24 +70,27 @@ public class LearningCard {
     /**
      * Days between the last review and the next one, 0 if the card was never reviewed.
      */
+    @NotNull
     @Min(0)
     @Column(name = "interval_days", nullable = false)
-    private int intervalDays;
+    private Integer intervalDays;
 
     /**
      * How fast the interval grows: after the first two successful reviews it is multiplied by this number.
      * Starts at 2.5, goes up after a perfect review and down after a barely passed one, but never below 1.3.
      */
+    @NotNull
     @DecimalMin("1.3")
     @Column(name = "ease_factor", nullable = false)
-    private double easeFactor;
+    private Double easeFactor;
 
     /**
      * Successful reviews in a row, goes back to 0 after a failed one.
      */
+    @NotNull
     @Min(0)
     @Column(name = "repetition_count", nullable = false)
-    private int repetitionCount;
+    private Integer repetitionCount;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
