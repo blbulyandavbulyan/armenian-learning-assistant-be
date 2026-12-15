@@ -5,7 +5,6 @@ import com.blbulyandavbulyan.larm.srs.SrsTestData.Fixtures;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -44,12 +43,20 @@ class DatabaseConstraintsIT extends BaseIT {
     }
 
     /**
-     * These columns must have no default value, otherwise a forgotten one would be silently stored as a brand-new schedule.
+     * These columns must have no default value, otherwise a forgotten one would be silently stored as if it was real data.
      */
     @ParameterizedTest
-    @ValueSource(strings = {"interval_days", "ease_factor", "repetition_count"})
-    void rejectsLearningCardWithoutExplicitScheduleValue(String column) {
-        String query = "UPDATE learning_cards SET %s = DEFAULT".formatted(column);
+    @CsvSource({
+            "learning_cards, interval_days",
+            "learning_cards, ease_factor",
+            "learning_cards, repetition_count",
+            "exercise_attempts, raw_quality",
+            "exercise_attempts, quality",
+            "exercise_attempts, used_hint",
+            "exercise_attempts, correct"
+    })
+    void rejectsMissingValue(String table, String column) {
+        String query = "UPDATE %s SET %s = DEFAULT".formatted(table, column);
 
         assertThatThrownBy(() -> jdbcTemplate.update(query))
                 .isInstanceOf(DataIntegrityViolationException.class)
