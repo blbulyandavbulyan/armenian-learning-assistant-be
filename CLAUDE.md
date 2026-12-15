@@ -84,6 +84,10 @@ Typically, local machine runs the mutation tests faster than github runner, so t
 The mutation testing is the "pre final" step, before you say that you implemented the feature, you must run it first.
 
 - Integration tests extend `BaseIT`: Testcontainers Postgres, MockMvc, WireMock for Piper (`PiperWireMock`), and `@MockitoBean` for the Gemini `Client`, `EmbeddingModel` and `JwtDecoder`. After each test it truncates data (`sql-test-scripts/drop-all-data-after-test.sql`), clears caches and the temp storage dir.
+- **NEVER verify the database state in a test with production repositories, queries or services!** It is an anti-pattern: the test would check production code with that same production code, so a bug in a query hides itself.
+  - Use a separate repository in the test scope: `Test<Entity>Repository extends JpaRepository<Entity, UUID>` in `<feature>.dao`, e.g. `TestLearningCardRepository`. If there is none for the entity yet, create it.
+  - Use **only** the default methods provided by Spring (`findById`, `findAll`, `count`...). **Never** define custom methods there and **never** copy a production query; filter and compare in the assertion instead, e.g. `assertThat(testLearningCardRepository.findAll()).extracting(...).containsExactlyInAnyOrder(...)`.
+  - This applies even when only a default method like `findById` or `count` is needed: never inject a production repository to verify the state.
 - Test data is seeded with SQL scripts in `src/test/resources/sql-test-scripts/`. Object Mothers (`*Mother`) build test objects; `@WithMockDatabaseUser` sets up an authenticated user.
 - JSON fixtures of OUR API (the endpoints this application provides) live under `src/test/resources/`, grouped by feature and operation:
   - requests: `requests/<feature>/<operation>/<operation>-<case>-request.json`

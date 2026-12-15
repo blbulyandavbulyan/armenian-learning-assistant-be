@@ -1,14 +1,13 @@
 package com.blbulyandavbulyan.larm.api.learning;
 
-import java.util.List;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.BaseIT;
 import com.blbulyandavbulyan.larm.JsonComparators;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
 import com.blbulyandavbulyan.larm.dao.entities.LearningCard;
-import com.blbulyandavbulyan.larm.dao.repository.LearningCardRepository;
-import com.blbulyandavbulyan.larm.dao.repository.LearningEnrolmentRepository;
+import com.blbulyandavbulyan.larm.learning.dao.TestLearningCardRepository;
+import com.blbulyandavbulyan.larm.learning.dao.TestLearningEnrolmentRepository;
 import com.blbulyandavbulyan.larm.security.WithMockDatabaseUser;
 import com.blbulyandavbulyan.larm.srs.SrsTestData.Fixtures;
 import com.jayway.jsonpath.JsonPath;
@@ -55,10 +54,10 @@ class LearningEnrolmentsControllerIT extends BaseIT {
             """.formatted(DIALOGUE_ID);
 
     @Autowired
-    private LearningEnrolmentRepository learningEnrolmentRepository;
+    private TestLearningEnrolmentRepository testLearningEnrolmentRepository;
 
     @Autowired
-    private LearningCardRepository learningCardRepository;
+    private TestLearningCardRepository testLearningCardRepository;
 
     @Test
     void enrol() throws Exception {
@@ -73,19 +72,20 @@ class LearningEnrolmentsControllerIT extends BaseIT {
 
         UUID learningEnrolmentId = UUID.fromString(JsonPath.read(response, "$.id"));
 
-        assertThat(learningEnrolmentRepository.findById(learningEnrolmentId)).hasValueSatisfying(enrolment -> {
+        assertThat(testLearningEnrolmentRepository.findById(learningEnrolmentId)).hasValueSatisfying(enrolment -> {
             assertThat(enrolment.getUserId()).isEqualTo(TEST_USER_ID);
             assertThat(enrolment.getLearnableContentId()).isEqualTo(DIALOGUE_ID);
             assertThat(enrolment.getEnrolledAt()).isEqualTo(NOW);
             assertThat(enrolment.getExcludedAt()).isNull();
         });
-        assertThat(learningCardRepository.findByLearningEnrolmentIdOrderByExerciseTypeAscIdAsc(learningEnrolmentId))
-                .extracting(LearningCard::getExerciseType, LearningCard::getVariantId, LearningCard::getNextReviewAt,
+        assertThat(testLearningCardRepository.findAll())
+                .extracting(card -> card.getLearningEnrolment().getId(), LearningCard::getExerciseType,
+                        LearningCard::getVariantId, LearningCard::getNextReviewAt,
                         LearningCard::getIntervalDays, LearningCard::getEaseFactor, LearningCard::getRepetitionCount,
                         LearningCard::getCreatedAt, LearningCard::getUpdatedAt)
                 .containsExactlyInAnyOrder(
-                        tuple(ExerciseType.TYPING, SPEAKER_A_ID, NOW, 0, 2.5, 0, NOW, NOW),
-                        tuple(ExerciseType.TYPING, SPEAKER_B_ID, NOW, 0, 2.5, 0, NOW, NOW));
+                        tuple(learningEnrolmentId, ExerciseType.TYPING, SPEAKER_A_ID, NOW, 0, 2.5, 0, NOW, NOW),
+                        tuple(learningEnrolmentId, ExerciseType.TYPING, SPEAKER_B_ID, NOW, 0, 2.5, 0, NOW, NOW));
     }
 
     @Test
@@ -98,7 +98,7 @@ class LearningEnrolmentsControllerIT extends BaseIT {
                 .andExpect(content().json(readResourceToString("/responses/learning-enrolments/enrol/enrol-already-enrolled-response.json"),
                         JsonCompareMode.STRICT));
 
-        assertThat(learningEnrolmentRepository.findById(LEARNING_ENROLMENT_ID)).hasValueSatisfying(enrolment ->
+        assertThat(testLearningEnrolmentRepository.findById(LEARNING_ENROLMENT_ID)).hasValueSatisfying(enrolment ->
                 assertThat(enrolment.getExcludedAt()).isNull());
         assertThatCardProgressIsUnchanged();
     }
@@ -113,7 +113,7 @@ class LearningEnrolmentsControllerIT extends BaseIT {
                 .andExpect(content().json(readResourceToString("/responses/learning-enrolments/enrol/enrol-already-enrolled-response.json"),
                         JsonCompareMode.STRICT));
 
-        assertThat(learningEnrolmentRepository.count()).isEqualTo(1);
+        assertThat(testLearningEnrolmentRepository.count()).isEqualTo(1);
         assertThatCardProgressIsUnchanged();
     }
 
@@ -129,8 +129,8 @@ class LearningEnrolmentsControllerIT extends BaseIT {
                 .andExpect(jsonPath("$.type").value("/problems/learnable-content-not-found"))
                 .andExpect(jsonPath("$.detail").value("Learnable content 00000000-0000-0000-0000-000000000000 of type DIALOGUE not found"));
 
-        assertThat(learningEnrolmentRepository.count()).isZero();
-        assertThat(learningCardRepository.count()).isZero();
+        assertThat(testLearningEnrolmentRepository.count()).isZero();
+        assertThat(testLearningCardRepository.count()).isZero();
     }
 
     @Test
@@ -140,7 +140,7 @@ class LearningEnrolmentsControllerIT extends BaseIT {
                         .content("{}"))
                 .andExpect(status().isBadRequest());
 
-        assertThat(learningEnrolmentRepository.count()).isZero();
+        assertThat(testLearningEnrolmentRepository.count()).isZero();
     }
 
     @Test
@@ -149,7 +149,7 @@ class LearningEnrolmentsControllerIT extends BaseIT {
         mockMvc.perform(delete(RequestMapping.LEARNING_ENROLMENT, LEARNING_ENROLMENT_ID))
                 .andExpect(status().isNoContent());
 
-        assertThat(learningEnrolmentRepository.findById(LEARNING_ENROLMENT_ID)).hasValueSatisfying(enrolment ->
+        assertThat(testLearningEnrolmentRepository.findById(LEARNING_ENROLMENT_ID)).hasValueSatisfying(enrolment ->
                 assertThat(enrolment.getExcludedAt()).isEqualTo(NOW));
         assertThatCardProgressIsUnchanged();
     }
@@ -162,7 +162,7 @@ class LearningEnrolmentsControllerIT extends BaseIT {
                 .andExpect(jsonPath("$.type").value("/problems/learning-enrolment-not-found"))
                 .andExpect(jsonPath("$.detail").value("Learning enrolment %s not found".formatted(OTHER_USER_LEARNING_ENROLMENT_ID)));
 
-        assertThat(learningEnrolmentRepository.findById(OTHER_USER_LEARNING_ENROLMENT_ID)).hasValueSatisfying(enrolment ->
+        assertThat(testLearningEnrolmentRepository.findById(OTHER_USER_LEARNING_ENROLMENT_ID)).hasValueSatisfying(enrolment ->
                 assertThat(enrolment.getExcludedAt()).isNull());
     }
 
@@ -220,10 +220,9 @@ class LearningEnrolmentsControllerIT extends BaseIT {
     }
 
     private void assertThatCardProgressIsUnchanged() {
-        List<LearningCard> cards = learningCardRepository.findByLearningEnrolmentIdOrderByExerciseTypeAscIdAsc(LEARNING_ENROLMENT_ID);
-        assertThat(cards)
+        assertThat(testLearningCardRepository.findAll())
                 .extracting(LearningCard::getId, LearningCard::getRepetitionCount, LearningCard::getIntervalDays,
                         LearningCard::getEaseFactor)
-                .containsExactly(tuple(CARD_A_ID, 2, 6, 2.5), tuple(CARD_B_ID, 2, 6, 2.6));
+                .containsExactlyInAnyOrder(tuple(CARD_A_ID, 2, 6, 2.5), tuple(CARD_B_ID, 2, 6, 2.6));
     }
 }
