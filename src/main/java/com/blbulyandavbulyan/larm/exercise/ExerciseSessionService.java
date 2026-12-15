@@ -107,17 +107,18 @@ public class ExerciseSessionService {
 
         Evaluation evaluation = answerEvaluatorProvider.forType(card.getExerciseType()).evaluate(expected, command.answer());
         int quality = command.usedHint() ? Math.max(0, evaluation.rawQuality() - HINT_PENALTY) : evaluation.rawQuality();
-        ExerciseAttempt attempt = exerciseAttemptRepository.save(ExerciseAttempt.builder()
+        final var newAttemptBuilder = ExerciseAttempt.builder()
                 .session(session)
-                .dialoguePhrase(dialoguePhraseRepository.getReferenceById(command.contentSubItemId()))
                 .answerType(command.answer().type())
                 .answerText(answerText(command.answer()))
                 .usedHint(command.usedHint())
                 .rawQuality(evaluation.rawQuality())
                 .quality(quality)
                 .correct(evaluation.correct())
-                .evaluatedAt(Instant.now(clock))
-                .build());
+                .evaluatedAt(Instant.now(clock));
+        ExerciseAttempt attempt = exerciseAttemptRepository.save(switch (enrolment.getLearnableContentType()) {
+            case DIALOGUE -> newAttemptBuilder.dialoguePhrase(dialoguePhraseRepository.getReferenceById(command.contentSubItemId())).build();
+        });
         return AttemptResultResource.builder()
                 .attemptId(attempt.getId())
                 .contentSubItemId(command.contentSubItemId())

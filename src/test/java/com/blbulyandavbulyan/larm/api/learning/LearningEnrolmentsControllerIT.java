@@ -79,11 +79,11 @@ class LearningEnrolmentsControllerIT extends BaseIT {
             assertThat(enrolment.getEnrolledAt()).isEqualTo(NOW);
             assertThat(enrolment.getExcludedAt()).isNull();
         });
-        assertThat(learningCardRepository.findByLearningEnrolmentIdOrderByExerciseTypeAscSpeakerIdAsc(learningEnrolmentId))
+        assertThat(learningCardRepository.findByLearningEnrolmentIdOrderByExerciseTypeAscIdAsc(learningEnrolmentId))
                 .extracting(LearningCard::getExerciseType, LearningCard::getVariantId, LearningCard::getNextReviewAt,
                         LearningCard::getIntervalDays, LearningCard::getEaseFactor, LearningCard::getRepetitionCount,
                         LearningCard::getCreatedAt, LearningCard::getUpdatedAt)
-                .containsExactly(
+                .containsExactlyInAnyOrder(
                         tuple(ExerciseType.TYPING, SPEAKER_A_ID, NOW, 0, 2.5, 0, NOW, NOW),
                         tuple(ExerciseType.TYPING, SPEAKER_B_ID, NOW, 0, 2.5, 0, NOW, NOW));
     }
@@ -220,7 +220,7 @@ class LearningEnrolmentsControllerIT extends BaseIT {
     }
 
     private void assertThatCardProgressIsUnchanged() {
-        List<LearningCard> cards = learningCardRepository.findByLearningEnrolmentIdOrderByExerciseTypeAscSpeakerIdAsc(LEARNING_ENROLMENT_ID);
+        List<LearningCard> cards = learningCardRepository.findByLearningEnrolmentIdOrderByExerciseTypeAscIdAsc(LEARNING_ENROLMENT_ID);
         assertThat(cards)
                 .extracting(LearningCard::getId, LearningCard::getRepetitionCount, LearningCard::getIntervalDays,
                         LearningCard::getEaseFactor)
