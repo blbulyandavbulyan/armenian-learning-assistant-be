@@ -330,6 +330,15 @@ class ExerciseSessionControllerIT extends BaseIT {
     }
 
     @Test
+    @Sql({Fixtures.IN_PROGRESS_SESSION, Fixtures.LAST_LINE_ATTEMPT})
+    void getSession_whenHintWasUsed() throws Exception {
+        mockMvc.perform(get(RequestMapping.SESSION, IN_PROGRESS_SESSION_ID))
+                .andExpect(status().isOk())
+                .andExpect(content().json(readResourceToString("/responses/exercises/session/get/get-session-with-hint-response.json"),
+                        JsonCompareMode.STRICT));
+    }
+
+    @Test
     @Sql(Fixtures.COMPLETED_SESSION)
     void getSession_whenSessionCompleted() throws Exception {
         mockMvc.perform(get(RequestMapping.SESSION, COMPLETED_SESSION_ID))
@@ -395,6 +404,29 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .withAttempts(Set.of(
                         ExerciseAttemptMother.FirstLinePerfectAttempt.build(),
                         ExerciseAttemptMother.LastLinePerfectAttempt.build()))
+                .build());
+    }
+
+    @Test
+    @Sql({Fixtures.IN_PROGRESS_SESSION, Fixtures.FAILED_ATTEMPTS})
+    void completeSession_withFailedAnswersResetsSchedule() throws Exception {
+        mockMvc.perform(post(RequestMapping.COMPLETE, IN_PROGRESS_SESSION_ID))
+                .andExpect(status().isOk())
+                .andExpect(content().json(readResourceToString("/responses/exercises/session/complete/complete-session-failed-response.json"),
+                        JsonCompareMode.STRICT));
+
+        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.builder()
+                .withCompletedAt(NOW)
+                .withAggregateScore(30)
+                .withLearningCard(LearningCardMother.CardA.builder()
+                        .withRepetitionCount(0)
+                        .withIntervalDays(1)
+                        .withNextReviewAt(NOW.plus(Duration.ofDays(1)))
+                        .withUpdatedAt(NOW)
+                        .build())
+                .withAttempts(Set.of(
+                        ExerciseAttemptMother.FirstLineFailedAttempt.build(),
+                        ExerciseAttemptMother.LastLineFailedAttempt.build()))
                 .build());
     }
 

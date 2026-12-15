@@ -1,0 +1,6 @@
+INSERT INTO exercise_attempts (id, session_id, dialogue_phrase_id, answer_type, answer_text, used_hint,
+                               raw_quality, quality, correct, evaluated_at)
+VALUES ('4d4d4d4d-0000-0000-0000-000000000007', '3c3c3c3c-0000-0000-0000-000000000001',
+        'cccccccc-cccc-cccc-cccc-cccccccccccc', 'TEXT', 'Բարև', FALSE, 2, 2, FALSE, '2026-08-15T09:51:00Z'),
+       ('4d4d4d4d-0000-0000-0000-000000000008', '3c3c3c3c-0000-0000-0000-000000000001',
+        'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee', 'TEXT', 'Ահա', FALSE, 1, 1, FALSE, '2026-08-15T09:52:00Z');

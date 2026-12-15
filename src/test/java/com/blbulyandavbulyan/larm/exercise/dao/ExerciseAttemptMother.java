@@ -143,4 +143,48 @@ public interface ExerciseAttemptMother {
             return LastLinePerfectAttempt.builder().build();
         }
     }
+
+    /**
+     * Attempt for the first line from insert-failed-attempts.sql.
+     */
+    interface FirstLineFailedAttempt {
+        static ExerciseAttemptRecord.ExerciseAttemptRecordBuilder builder() {
+            return ExerciseAttemptRecord.builder()
+                    .withId(UUID.fromString("4d4d4d4d-0000-0000-0000-000000000007"))
+                    .withContentSubItemId(LINE_1_ID)
+                    .withAnswerType(AnswerType.TEXT)
+                    .withAnswerText("Բարև")
+                    .withUsedHint(false)
+                    .withRawQuality(2)
+                    .withQuality(2)
+                    .withCorrect(false)
+                    .withEvaluatedAt(Instant.parse("2026-08-15T09:51:00Z"));
+        }
+
+        static ExerciseAttemptRecord build() {
+            return FirstLineFailedAttempt.builder().build();
+        }
+    }
+
+    /**
+     * Attempt for the last line from insert-failed-attempts.sql.
+     */
+    interface LastLineFailedAttempt {
+        static ExerciseAttemptRecord.ExerciseAttemptRecordBuilder builder() {
+            return ExerciseAttemptRecord.builder()
+                    .withId(UUID.fromString("4d4d4d4d-0000-0000-0000-000000000008"))
+                    .withContentSubItemId(LINE_3_ID)
+                    .withAnswerType(AnswerType.TEXT)
+                    .withAnswerText("Ահա")
+                    .withUsedHint(false)
+                    .withRawQuality(1)
+                    .withQuality(1)
+                    .withCorrect(false)
+                    .withEvaluatedAt(Instant.parse("2026-08-15T09:52:00Z"));
+        }
+
+        static ExerciseAttemptRecord build() {
+            return LastLineFailedAttempt.builder().build();
+        }
+    }
 }
