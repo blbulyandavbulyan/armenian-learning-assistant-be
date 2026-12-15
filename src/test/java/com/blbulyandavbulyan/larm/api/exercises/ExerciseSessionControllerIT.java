@@ -7,11 +7,11 @@ import com.blbulyandavbulyan.larm.BaseIT;
 import com.blbulyandavbulyan.larm.JsonComparators;
 import com.blbulyandavbulyan.larm.dao.entities.AnswerType;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseAttempt;
-import com.blbulyandavbulyan.larm.dao.repository.ExerciseAttemptRepository;
-import com.blbulyandavbulyan.larm.dao.repository.ExerciseSessionRepository;
-import com.blbulyandavbulyan.larm.dao.repository.LearningCardRepository;
+import com.blbulyandavbulyan.larm.exercise.dao.TestExerciseAttemptRepository;
+import com.blbulyandavbulyan.larm.exercise.dao.TestExerciseSessionRepository;
 import com.blbulyandavbulyan.larm.exercise.evaluation.Evaluation;
 import com.blbulyandavbulyan.larm.exercise.evaluation.TypingAnswerEvaluator;
+import com.blbulyandavbulyan.larm.learning.dao.TestLearningCardRepository;
 import com.blbulyandavbulyan.larm.security.WithMockDatabaseUser;
 import com.blbulyandavbulyan.larm.srs.SrsTestData.Fixtures;
 import com.jayway.jsonpath.JsonPath;
@@ -61,13 +61,13 @@ class ExerciseSessionControllerIT extends BaseIT {
     }
 
     @Autowired
-    private ExerciseSessionRepository exerciseSessionRepository;
+    private TestExerciseSessionRepository testExerciseSessionRepository;
 
     @Autowired
-    private ExerciseAttemptRepository exerciseAttemptRepository;
+    private TestExerciseAttemptRepository testExerciseAttemptRepository;
 
     @Autowired
-    private LearningCardRepository learningCardRepository;
+    private TestLearningCardRepository testLearningCardRepository;
 
     @MockitoSpyBean
     private TypingAnswerEvaluator typingAnswerEvaluator;
@@ -84,7 +84,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andReturn().getResponse().getContentAsString();
 
         UUID sessionId = UUID.fromString(JsonPath.read(response, "$.sessionId"));
-        assertThat(exerciseSessionRepository.findAll())
+        assertThat(testExerciseSessionRepository.findAll())
                 .singleElement()
                 .satisfies(session -> {
                     assertThat(session.getId()).isEqualTo(sessionId);
@@ -101,7 +101,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(content().json(readResourceToString("/responses/exercises/session/start/start-session-in-progress-response.json"),
                         JsonCompareMode.STRICT));
 
-        assertThat(exerciseSessionRepository.count()).isEqualTo(1);
+        assertThat(testExerciseSessionRepository.count()).isEqualTo(1);
     }
 
     @Test
@@ -112,7 +112,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(jsonPath("$.type").value("/problems/learning-enrolment-excluded"))
                 .andExpect(jsonPath("$.detail").value("Learning enrolment %s is excluded".formatted(LEARNING_ENROLMENT_ID)));
 
-        assertThat(exerciseSessionRepository.count()).isZero();
+        assertThat(testExerciseSessionRepository.count()).isZero();
     }
 
     @Test
@@ -123,7 +123,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(jsonPath("$.type").value("/problems/learning-card-not-found"))
                 .andExpect(jsonPath("$.detail").value("Learning card %s not found".formatted(OTHER_USER_CARD_A_ID)));
 
-        assertThat(exerciseSessionRepository.count()).isZero();
+        assertThat(testExerciseSessionRepository.count()).isZero();
     }
 
     // ======================== attempts ========================
@@ -179,7 +179,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(jsonPath("$.type").value("/problems/sub-item-not-in-session"))
                 .andExpect(jsonPath("$.detail").value("Sub-item %s is not part of session %s".formatted(LINE_2_ID, IN_PROGRESS_SESSION_ID)));
 
-        assertThat(exerciseAttemptRepository.count()).isZero();
+        assertThat(testExerciseAttemptRepository.count()).isZero();
     }
 
     @Test
@@ -190,7 +190,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(jsonPath("$.type").value("/problems/exercise-session-completed"))
                 .andExpect(jsonPath("$.detail").value("Session %s is already completed".formatted(COMPLETED_SESSION_ID)));
 
-        assertThat(exerciseAttemptRepository.count()).isEqualTo(1);
+        assertThat(testExerciseAttemptRepository.count()).isEqualTo(1);
     }
 
     @Test
@@ -201,7 +201,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(jsonPath("$.type").value("/problems/exercise-session-not-found"))
                 .andExpect(jsonPath("$.detail").value("Exercise session %s not found".formatted(OTHER_USER_SESSION_ID)));
 
-        assertThat(exerciseAttemptRepository.count()).isZero();
+        assertThat(testExerciseAttemptRepository.count()).isZero();
     }
 
     @Test
@@ -214,7 +214,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.validationErrors['answer.text']").value(Matchers.contains("must not be blank")));
 
-        assertThat(exerciseAttemptRepository.count()).isZero();
+        assertThat(testExerciseAttemptRepository.count()).isZero();
     }
 
     @Test
@@ -225,7 +225,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(jsonPath("$.validationErrors['answer.text']")
                         .value(Matchers.contains("must not be blank", "size must be between 1 and 1000")));
 
-        assertThat(exerciseAttemptRepository.count()).isZero();
+        assertThat(testExerciseAttemptRepository.count()).isZero();
     }
 
     @Test
@@ -235,7 +235,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.validationErrors['answer.text']").value(Matchers.contains("must not be blank")));
 
-        assertThat(exerciseAttemptRepository.count()).isZero();
+        assertThat(testExerciseAttemptRepository.count()).isZero();
     }
 
     @Test
@@ -245,7 +245,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.validationErrors['answer.text']").value(Matchers.contains("size must be between 1 and 1000")));
 
-        assertThat(exerciseAttemptRepository.count()).isZero();
+        assertThat(testExerciseAttemptRepository.count()).isZero();
     }
 
     @Test
@@ -266,7 +266,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 """.formatted(LINE_1_ID, UUID.randomUUID()))
                 .andExpect(status().isBadRequest());
 
-        assertThat(exerciseAttemptRepository.count()).isZero();
+        assertThat(testExerciseAttemptRepository.count()).isZero();
     }
 
     /**
@@ -282,7 +282,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(jsonPath("$.detail").value("Sorry, we could not fulfill your request please try again later"))
                 .andExpect(jsonPath("$.validationErrors").doesNotExist());
 
-        assertThat(exerciseAttemptRepository.count()).isZero();
+        assertThat(testExerciseAttemptRepository.count()).isZero();
         assertThat(output).contains("Tried to save an invalid entity").contains("rawQuality");
     }
 
@@ -325,11 +325,11 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(content().json(readResourceToString("/responses/exercises/session/complete/complete-session-response.json"),
                         JsonCompareMode.STRICT));
 
-        assertThat(exerciseSessionRepository.findById(IN_PROGRESS_SESSION_ID)).hasValueSatisfying(session -> {
+        assertThat(testExerciseSessionRepository.findById(IN_PROGRESS_SESSION_ID)).hasValueSatisfying(session -> {
             assertThat(session.getCompletedAt()).isEqualTo(NOW);
             assertThat(session.getAggregateScore()).isEqualTo(75);
         });
-        assertThat(learningCardRepository.findById(CARD_A_ID)).hasValueSatisfying(card -> {
+        assertThat(testLearningCardRepository.findById(CARD_A_ID)).hasValueSatisfying(card -> {
             assertThat(card.getRepetitionCount()).isEqualTo(3);
             assertThat(card.getIntervalDays()).isEqualTo(15);
             assertThat(card.getEaseFactor()).isEqualTo(2.5);
@@ -346,7 +346,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(jsonPath("$.aggregateScore").value(100))
                 .andExpect(jsonPath("$.cardUpdate.easeFactor").value(2.6));
 
-        assertThat(learningCardRepository.findById(CARD_A_ID)).hasValueSatisfying(card ->
+        assertThat(testLearningCardRepository.findById(CARD_A_ID)).hasValueSatisfying(card ->
                 assertThat(card.getEaseFactor()).isEqualTo(2.6));
     }
 
@@ -358,7 +358,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(jsonPath("$.type").value("/problems/nothing-to-answer"))
                 .andExpect(jsonPath("$.detail").value("Session %s has nothing to answer".formatted(IN_PROGRESS_SESSION_ID)));
 
-        assertThat(exerciseSessionRepository.findById(IN_PROGRESS_SESSION_ID)).hasValueSatisfying(session ->
+        assertThat(testExerciseSessionRepository.findById(IN_PROGRESS_SESSION_ID)).hasValueSatisfying(session ->
                 assertThat(session.getCompletedAt()).isNull());
     }
 
@@ -371,9 +371,9 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(jsonPath("$.detail")
                         .value("Session %s has sub-items without attempts: [%s]".formatted(IN_PROGRESS_SESSION_ID, LINE_3_ID)));
 
-        assertThat(exerciseSessionRepository.findById(IN_PROGRESS_SESSION_ID)).hasValueSatisfying(session ->
+        assertThat(testExerciseSessionRepository.findById(IN_PROGRESS_SESSION_ID)).hasValueSatisfying(session ->
                 assertThat(session.getCompletedAt()).isNull());
-        assertThat(learningCardRepository.findById(CARD_A_ID)).hasValueSatisfying(card ->
+        assertThat(testLearningCardRepository.findById(CARD_A_ID)).hasValueSatisfying(card ->
                 assertThat(card.getRepetitionCount()).isEqualTo(2));
     }
 
@@ -385,7 +385,7 @@ class ExerciseSessionControllerIT extends BaseIT {
                 .andExpect(jsonPath("$.type").value("/problems/exercise-session-completed"))
                 .andExpect(jsonPath("$.detail").value("Session %s is already completed".formatted(COMPLETED_SESSION_ID)));
 
-        assertThat(exerciseSessionRepository.findById(COMPLETED_SESSION_ID)).hasValueSatisfying(session ->
+        assertThat(testExerciseSessionRepository.findById(COMPLETED_SESSION_ID)).hasValueSatisfying(session ->
                 assertThat(session.getAggregateScore()).isEqualTo(80));
     }
 
@@ -415,7 +415,7 @@ class ExerciseSessionControllerIT extends BaseIT {
 
     private void assertThatStoredAttempt(UUID attemptId, UUID subItemId, String answerText, boolean usedHint,
                                          int rawQuality, int quality, boolean correct) {
-        assertThat(exerciseAttemptRepository.findById(attemptId)).get()
+        assertThat(testExerciseAttemptRepository.findById(attemptId)).get()
                 .extracting(ExerciseAttempt::getContentSubItemId, ExerciseAttempt::getAnswerType, ExerciseAttempt::getAnswerText,
                         ExerciseAttempt::isUsedHint, ExerciseAttempt::getRawQuality, ExerciseAttempt::getQuality,
                         ExerciseAttempt::isCorrect, ExerciseAttempt::getEvaluatedAt)
