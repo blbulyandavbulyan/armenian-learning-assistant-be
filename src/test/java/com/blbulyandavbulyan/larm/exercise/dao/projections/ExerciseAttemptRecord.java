@@ -20,7 +20,7 @@ public record ExerciseAttemptRecord(
         Instant evaluatedAt) {
 
     public ExerciseAttemptRecord(ExerciseAttempt attempt) {
-        this(attempt.getId(), attempt.getContentSubItemId(), attempt.getAnswerType(), attempt.getAnswerText(), attempt.isUsedHint(),
-                attempt.getRawQuality(), attempt.getQuality(), attempt.isCorrect(), attempt.getEvaluatedAt());
+        this(attempt.getId(), attempt.getContentSubItemId(), attempt.getAnswerType(), attempt.getAnswerText(), attempt.getUsedHint(),
+                attempt.getRawQuality(), attempt.getQuality(), attempt.getCorrect(), attempt.getEvaluatedAt());
     }
 }

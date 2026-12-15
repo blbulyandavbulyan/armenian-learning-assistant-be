@@ -17,9 +17,9 @@ public record AttemptResource(UUID attemptId, AnswerType answerType, @Nullable S
                 .attemptId(attempt.getId())
                 .answerType(attempt.getAnswerType())
                 .answerText(attempt.getAnswerText())
-                .usedHint(attempt.isUsedHint())
+                .usedHint(attempt.getUsedHint())
                 .quality(attempt.getQuality())
-                .correct(attempt.isCorrect())
+                .correct(attempt.getCorrect())
                 .evaluatedAt(attempt.getEvaluatedAt())
                 .build();
     }

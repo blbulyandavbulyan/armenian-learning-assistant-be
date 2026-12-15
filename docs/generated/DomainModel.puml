@@ -47,11 +47,11 @@ class ExerciseAttempt {
   id : UUID
   answerText : String
   answerType : AnswerType
-  correct : boolean
+  correct : Boolean
   evaluatedAt : Instant
-  quality : int
-  rawQuality : int
-  usedHint : boolean
+  quality : Integer
+  rawQuality : Integer
+  usedHint : Boolean
 }
 class ExerciseSession {
   id : UUID

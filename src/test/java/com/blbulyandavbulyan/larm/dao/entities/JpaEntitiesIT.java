@@ -680,6 +680,12 @@ class JpaEntitiesIT extends BaseIT {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"rawQuality", "quality", "usedHint", "correct"})
+    void exerciseAttempt_rejectsMissingValue(String property) {
+        assertEntityRejects(ExerciseAttempt.class, FIRST_ATTEMPT_ID, property, null);
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {"-1", "101"})
     void exerciseSession_rejectsScoreOutOfRange(String value) {
         assertEntityRejects(ExerciseSession.class, IN_PROGRESS_SESSION_ID, "aggregateScore", value);
