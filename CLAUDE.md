@@ -85,9 +85,16 @@ The mutation testing is the "pre final" step, before you say that you implemente
 
 - Integration tests extend `BaseIT`: Testcontainers Postgres, MockMvc, WireMock for Piper (`PiperWireMock`), and `@MockitoBean` for the Gemini `Client`, `EmbeddingModel` and `JwtDecoder`. After each test it truncates data (`sql-test-scripts/drop-all-data-after-test.sql`), clears caches and the temp storage dir.
 - **NEVER verify the database state in a test with production repositories, queries or services!** It is an anti-pattern: the test would check production code with that same production code, so a bug in a query hides itself.
-  - Use a separate repository in the test scope: `Test<Entity>Repository extends JpaRepository<Entity, UUID>` in `<feature>.dao`, e.g. `TestLearningCardRepository`. If there is none for the entity yet, create it.
-  - Use **only** the default methods provided by Spring (`findById`, `findAll`, `count`...). **Never** define custom methods there and **never** copy a production query; filter and compare in the assertion instead, e.g. `assertThat(testLearningCardRepository.findAll()).extracting(...).containsExactlyInAnyOrder(...)`.
+  - Use a separate repository in the test scope: `Test<Entity>Repository` in `<feature>.dao`, e.g. `TestExerciseSessionRepository`. If there is none for the entity yet, create it.
+  - Prefer the default Spring methods (`findById`, `findAll`, `count`...). The only custom methods allowed there are `find...Eagerly` ones: a trivial select by id (or of everything) with an `@EntityGraph` which fetches all that the assertions need. **Never** copy a production query; filter in the test code instead.
   - This applies even when only a default method like `findById` or `count` is needed: never inject a production repository to verify the state.
+- **Assert the stored state as a whole object, NEVER with `tuple(...)` or field by field on entities!** See `DialogueControllerIT#saveDialogue` and `ExerciseSessionControllerIT#completeSession`. The steps:
+  1. `Test<Entity>Repository` fetches the entity eagerly.
+  2. A `<Entity>RecordAssertHelper` (in `<feature>.util`, imported in `BaseIT`) converts it to a `<Entity>Record` (in `<feature>.dao.projections`) which has all the fields important for assertions.
+  3. A `<Entity>Mother` (in `<feature>.dao`) builds the expected record; the test overrides only what the tested operation changes.
+     Always write the mother's name: `ExerciseSessionMother.NewSession.builder(NOW)`, **never** import the nested interface and write just `NewSession.builder(NOW)`. Otherwise it is unclear which mother it comes from, and different mothers can have nested interfaces with the same name.
+  4. The test compares them with `usingRecursiveComparison()`, ignoring only the fields which are really unpredictable, e.g. generated ids. `Instant`s are predictable when they come from the mocked `clock` (`NOW`), so compare them.
+- **Never** put `@Transactional` on a test to get rid of a `LazyInitializationException`: it hides real lazy loading bugs in the production code. Fetch eagerly in the test repository instead.
 - Test data is seeded with SQL scripts in `src/test/resources/sql-test-scripts/`. Object Mothers (`*Mother`) build test objects; `@WithMockDatabaseUser` sets up an authenticated user.
 - JSON fixtures of OUR API (the endpoints this application provides) live under `src/test/resources/`, grouped by feature and operation:
   - requests: `requests/<feature>/<operation>/<operation>-<case>-request.json`

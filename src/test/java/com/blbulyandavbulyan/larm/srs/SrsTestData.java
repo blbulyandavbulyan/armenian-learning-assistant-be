@@ -18,11 +18,13 @@ public final class SrsTestData {
     public static final UUID LINE_3_ID = UUID.fromString("eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee");
 
     public static final UUID TEST_USER_ID = UUID.fromString("5a5a5a5a-0000-0000-0000-000000000001");
+    public static final UUID OTHER_USER_ID = UUID.fromString("5a5a5a5a-0000-0000-0000-000000000002");
     public static final UUID LEARNING_ENROLMENT_ID = UUID.fromString("1a1a1a1a-0000-0000-0000-000000000001");
     public static final UUID OTHER_USER_LEARNING_ENROLMENT_ID = UUID.fromString("1a1a1a1a-0000-0000-0000-000000000002");
     public static final UUID CARD_A_ID = UUID.fromString("2b2b2b2b-0000-0000-0000-0000000000aa");
     public static final UUID CARD_B_ID = UUID.fromString("2b2b2b2b-0000-0000-0000-0000000000bb");
     public static final UUID OTHER_USER_CARD_A_ID = UUID.fromString("2b2b2b2b-0000-0000-0000-0000000002aa");
+    public static final UUID OTHER_USER_CARD_B_ID = UUID.fromString("2b2b2b2b-0000-0000-0000-0000000002bb");
     public static final UUID IN_PROGRESS_SESSION_ID = UUID.fromString("3c3c3c3c-0000-0000-0000-000000000001");
     public static final UUID COMPLETED_SESSION_ID = UUID.fromString("3c3c3c3c-0000-0000-0000-000000000002");
     public static final UUID OTHER_USER_SESSION_ID = UUID.fromString("3c3c3c3c-0000-0000-0000-000000000003");
