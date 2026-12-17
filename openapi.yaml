@@ -467,7 +467,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/Learning Enrolment Request"
+              $ref: "#/components/schemas/Create Learning Enrolment Request"
         required: true
       responses:
         "200":
@@ -746,6 +746,34 @@ components:
       - cardUpdate
       - completedAt
       - sessionId
+    Create Learning Enrolment Request:
+      type: object
+      properties:
+        exerciseTypes:
+          type: array
+          description: "Complete list of exercise types the user wants to practise;\
+            \ must be supported by the learnable content type. When enrolling again,\
+            \ types left out are no longer practised, but their progress is saved\
+            \ in case the user chooses them again."
+          items:
+            type: string
+            enum:
+            - TYPING
+          minItems: 1
+          uniqueItems: true
+        learnableContentId:
+          type: string
+          format: uuid
+          description: "Id of the learnable content, e.g. the dialogue id"
+        learnableContentType:
+          type: string
+          description: Type of the learnable content
+          enum:
+          - DIALOGUE
+      required:
+      - exerciseTypes
+      - learnableContentId
+      - learnableContentType
     Dialogue Chat Response:
       type: object
       properties:
@@ -1023,34 +1051,6 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Learning Card Response"
-    Learning Enrolment Request:
-      type: object
-      properties:
-        exerciseTypes:
-          type: array
-          description: "Complete list of exercise types the user wants to practise;\
-            \ must be supported by the learnable content type. When enrolling again,\
-            \ types left out are no longer practised, but their progress is saved\
-            \ in case the user chooses them again."
-          items:
-            type: string
-            enum:
-            - TYPING
-          minItems: 1
-          uniqueItems: true
-        learnableContentId:
-          type: string
-          format: uuid
-          description: "Id of the learnable content, e.g. the dialogue id"
-        learnableContentType:
-          type: string
-          description: Type of the learnable content
-          enum:
-          - DIALOGUE
-      required:
-      - exerciseTypes
-      - learnableContentId
-      - learnableContentType
     Learning Enrolment Response:
       type: object
       properties:

@@ -48,7 +48,7 @@ interface LearningEnrolmentsApi {
                                     schema = @Schema(implementation = ApiProblemDetail.class)))
             })
     ResponseEntity<LearningEnrolmentResponse> enrol(DatabaseUserJwtAuthenticationToken auth,
-                                               @Valid @RequestBody LearningEnrolmentRequest request);
+                                               @Valid @RequestBody CreateLearningEnrolmentRequest request);
 
     @DeleteMapping("/{learningEnrolmentId}")
     @Operation(summary = "Exclude a learning enrolment from studying; progress is kept", responses = {
