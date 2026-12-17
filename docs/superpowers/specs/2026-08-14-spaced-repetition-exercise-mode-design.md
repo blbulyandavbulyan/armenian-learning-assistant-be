@@ -161,7 +161,7 @@ public interface LearnableContentResolver {
 
     LearnableContentType supportedType();
 
-    /** Exercise types that can be practised on this content type (one card each, per variant). */
+    /** Exercise types the user can choose from for this content type (one card per chosen type and variant). */
     Set<ExerciseType> supportedExerciseTypes();
 
     boolean exists(UUID learnableContentId);
@@ -225,21 +225,26 @@ Resources of another user are reported as **404**, exactly like missing ones. Ev
 **`POST /learning-enrolments`** — enrol learnable content.
 
 ```json
-{ "learnableContentId": "uuid", "learnableContentType": "DIALOGUE" }
+{ "learnableContentId": "uuid", "learnableContentType": "DIALOGUE", "exerciseTypes": ["TYPING"] }
 ```
 
-- Learnable content does not exist → `404`.
-- New → `201`, creates the enrolment and one card per `supportedExerciseType × variant`, each with
+- `exerciseTypes` is the complete list of types the user wants to practise; required and not empty. The user is never enrolled in a type
+  they did not choose.
+- Learnable content does not exist → `400` (`/problems/learnable-content-not-found`).
+- A type is not in `supportedExerciseTypes()` → `400` (`/problems/unsupported-exercise-types`).
+- New → `201`, creates the enrolment and one card per `chosen exercise type × variant`, each with
   `next_review_at = now`, so it is due immediately.
 - Already enrolled (active or excluded) → `200`. Clears `excluded_at` and **creates any missing
-  cards** (e.g. for an exercise type added after the first enrolment). Existing cards and their
-  progress are untouched.
+  cards** of the chosen types (e.g. when the user adds a newly released type). Existing cards
+  keep their progress. Types left out of the request are switched off: their cards leave the queue, the
+  progress is saved. With a single type this can't happen yet, so it is built with the second one (§12.1).
 
 ```json
 {
   "id": "uuid",
   "learnableContentId": "uuid",
   "learnableContentType": "DIALOGUE",
+  "exerciseTypes": ["TYPING"],
   "enrolledAt": "2026-08-15T10:00:00Z"
 }
 ```
@@ -510,7 +515,7 @@ Integration tests follow the existing conventions (`DialogueControllerIT`):
 
 | Test | Covers |
 |---|---|
-| `LearningEnrolmentsControllerIT` | enrol new (cards per speaker), re-enrol excluded (progress kept), enrol active, enrol unknown content, validation, exclude, exclude foreign, lookup (found / excluded / not enrolled), cards (found / foreign) |
+| `LearningEnrolmentsControllerIT` | enrol new (cards per speaker), re-enrol excluded (progress kept), enrol active, enrol with some cards missing, enrol unknown content, unsupported exercise type, validation, exclude, exclude foreign, lookup (found / excluded / not enrolled), cards (found / foreign) |
 | `ExerciseSessionControllerIT` | start (new / resume / excluded / foreign), attempt (correct incl. `և` normalization, wrong, hint, other speaker's line, completed session, foreign session, invalid answer), get session, complete (happy path with retries + hint, pending, already completed) |
 | `ExerciseQueueControllerIT` | due vs future card, no filters (null parameters), filters, excluded enrolment |
 | `ExerciseHistoryControllerIT` | completed sessions, filters |
@@ -529,6 +534,7 @@ Integration tests follow the existing conventions (`DialogueControllerIT`):
 | Sub-item not part of the session | 409 | `ConflictException` |
 | Attempt on, or completion of, a completed session | 409 | `ConflictException` |
 | Completing with pending sub-items | 409 | `ConflictException` |
+| Exercise type not supported by the content type | 400 | `UnsupportedExerciseTypesException` |
 | Answer type unsuitable for the exercise type | 400 | `UnsupportedAnswerTypeException` |
 | Bean validation / unreadable JSON | 400 | existing `ValidationControllerAdvice` / Spring defaults |
 
@@ -547,7 +553,11 @@ Integration tests follow the existing conventions (`DialogueControllerIT`):
 | `SpeakingAnswerEvaluator implements AnswerEvaluator` | `exercise.evaluation` | no |
 | Optional extra feedback, e.g. `recognizedText` on the attempt response | `api.exercises` | no (new nullable field) |
 | `DialogueLearnableContentResolver.supportedExerciseTypes()` returns `TYPING, SPEAKING` | `dialogue` | no |
-| Cards for already-enrolled content: one `INSERT … SELECT` in the same migration (re-enrolling also fills gaps) | Flyway | no |
+| `GET /learnable-content-types` returning the supported exercise types per content type, so clients can offer the choice | new `api` endpoint | no (new endpoint) |
+| `POST /learning-enrolments` switches off the types left out of `exerciseTypes` and back on the ones chosen again: nullable `excluded_at` on `learning_cards`, respected by queue, session start and `exerciseTypes` in the response | `learning`, `dao`, Flyway | no (already the documented contract) |
+
+Already enrolled users do **not** get speaking cards automatically, so there is no data migration. They
+opt in by enrolling again with `TYPING, SPEAKING`, see "A new exercise type appears" in `docs/spaced-repetition.md`.
 
 If evaluation becomes slow enough to need asynchronous processing, `quality`/`correct` become
 nullable with an evaluation status. That is a migration plus a new optional response field, not a

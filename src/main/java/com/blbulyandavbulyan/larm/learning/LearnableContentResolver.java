@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 public interface LearnableContentResolver {
 
     /**
-     * Exercise types offered for this content type; enrolment creates one card per type and variant.
+     * Exercise types the user can choose from for this content type; enrolment creates one card per chosen type and variant.
      */
     Set<ExerciseType> supportedExerciseTypes();
 
