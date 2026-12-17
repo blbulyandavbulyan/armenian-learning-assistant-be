@@ -22,6 +22,14 @@ mvn test-compile org.pitest:pitest-maven:mutationCoverage   # mutation testing (
 - Hibernate bytecode enhancement (`hibernate-maven-plugin`, `compile` phase) is required for lazy-loading large fields such as embeddings. In IntelliJ, don't delegate build to Maven; instead add a "Run Maven Goal: compile" step *after* "Build" in the run config's "Before launch" list, otherwise IDE builds overwrite the enhanced classes.
 - CI (`.github/workflows/maven.yml`): compile → test → verify → Pitest → SonarCloud.
 
+## Generated files
+
+**NEVER edit these files manually!** They are generated automatically during `mvn verify`:
+
+- `openapi.yaml`: from the Swagger annotations
+- `docs/generated/DomainModel.puml`: from the JPA entities
+- `docs/generated/DB.puml`: from the database schema after all Flyway migrations
+
 ## Architecture
 
 Request flow: `api` (controllers) → `core` (orchestrators) / domain services → `dao` (JPA entities + repositories).
