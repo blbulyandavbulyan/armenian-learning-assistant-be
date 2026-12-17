@@ -152,8 +152,27 @@ First, the session gets one grade from 0 to 5: the tries of each line are averag
 
 For example, if every session is perfect, the pauses are 1, 6 and 16 days, and they keep growing up to 10 years.
 
+## Why it is built this way
+
+* **Real foreign keys, not just ids.** At first, enrolments, cards and attempts stored plain ids of the content. The
+  database didn't check them, it wasn't obvious what they point to, and they were missing from the database diagram.
+  * Each content type has its own column in `learning_enrolments` (`dialogue_id`) and its own subclass of
+    `LearningEnrolment`, so an enrolment can't have getters for content it isn't about.
+  * Rejected: a separate link table per content type. The database can't easily guarantee that every enrolment has content.
+  * Cards and attempts simply point to the speaker and the line. Rejected for now: wrapping these in an `@Embeddable`. It
+    would hold only one field. Reconsider it when a second content type needs its own foreign key there.
+* **The user chooses the exercise types.** Nobody should be forced to study something they didn't pick, so a new type is
+  never added to existing enrolments automatically.
+* **`POST /learning-enrolments` also updates an existing enrolment.** The frontend sends the same request to start, change
+  the exercise types or come back. Rejected: a separate `PUT`. The frontend would have to know whether an enrolment
+  exists, but `GET` returns `404` for one the user has stopped studying.
+* **No default values in the database for the progress of a card.** A forgotten value should fail, not silently become 0.
+
 ## Adding more later
 
+* **Editing dialogues:** Right now, there is no plan to add it, BUT sessions don't store which lines they had, and
+  attempts don't store the expected answer. Save both **before the first edit** is possible. Otherwise old sessions
+  change, and the original data is lost.
 * **New way of practising** (e.g. speaking): a new `ExerciseType` with its own `AnswerEvaluator`. It gets separate cards,
   so typing and speaking progress don't mix. Don't create these cards for existing enrolments in a migration: the user
   decides whether they want the new type. Build what is listed in "Not built yet" together with it.
