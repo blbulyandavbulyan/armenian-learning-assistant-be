@@ -515,7 +515,7 @@ Integration tests follow the existing conventions (`DialogueControllerIT`):
 
 | Test | Covers |
 |---|---|
-| `LearningEnrolmentsControllerIT` | enrol new (cards per speaker), re-enrol excluded (progress kept), enrol active, enrol with some cards missing, enrol unknown content, unsupported exercise type, validation, exclude, exclude foreign, lookup (found / excluded / not enrolled), cards (found / foreign) |
+| `LearningEnrolmentsControllerIT` | enrol new (cards per speaker), re-enrol excluded (progress kept), enrol active, enrol unknown content, unsupported exercise type, validation, exclude, exclude foreign, lookup (found / excluded / not enrolled), cards (found / foreign) |
 | `ExerciseSessionControllerIT` | start (new / resume / excluded / foreign), attempt (correct incl. `և` normalization, wrong, hint, other speaker's line, completed session, foreign session, invalid answer), get session, complete (happy path with retries + hint, pending, already completed) |
 | `ExerciseQueueControllerIT` | due vs future card, no filters (null parameters), filters, excluded enrolment |
 | `ExerciseHistoryControllerIT` | completed sessions, filters |
@@ -558,6 +558,8 @@ Integration tests follow the existing conventions (`DialogueControllerIT`):
 
 Already enrolled users do **not** get speaking cards automatically, so there is no data migration. They
 opt in by enrolling again with `TYPING, SPEAKING`, see "A new exercise type appears" in `docs/spaced-repetition.md`.
+Test it in `LearningEnrolmentsControllerIT`: enrolled with `TYPING`, enrol with `TYPING, SPEAKING` → typing cards untouched,
+speaking cards created for every speaker.
 
 If evaluation becomes slow enough to need asynchronous processing, `quality`/`correct` become
 nullable with an evaluation status. That is a migration plus a new optional response field, not a
