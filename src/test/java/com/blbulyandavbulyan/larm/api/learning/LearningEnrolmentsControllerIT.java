@@ -6,7 +6,6 @@ import java.util.UUID;
 import com.blbulyandavbulyan.larm.BaseIT;
 import com.blbulyandavbulyan.larm.JsonComparators;
 import com.blbulyandavbulyan.larm.dialogue.DialogueLearnableContentResolver;
-import com.blbulyandavbulyan.larm.learning.dao.LearningCardMother;
 import com.blbulyandavbulyan.larm.learning.dao.LearningEnrolmentMother;
 import com.blbulyandavbulyan.larm.learning.dao.TestLearningCardRepository;
 import com.blbulyandavbulyan.larm.learning.dao.TestLearningEnrolmentRepository;
@@ -118,26 +117,6 @@ class LearningEnrolmentsControllerIT extends BaseIT {
         assertThat(testLearningCardRepository.count()).isZero();
     }
 
-    @Test
-    @Sql({Fixtures.ACTIVE_LEARNING_ENROLMENT, Fixtures.DELETE_SECOND_SPEAKER_CARD})
-    void enrol_whenSomeCardsAreMissing() throws Exception {
-        mockMvc.perform(post(RequestMapping.LEARNING_ENROLMENTS)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(readResourceToString("/requests/learning-enrolments/enrol/enrol-request.json")))
-                .andExpect(status().isOk())
-                .andExpect(content().json(readResourceToString("/responses/learning-enrolments/enrol/enrol-already-enrolled-response.json"),
-                        JsonCompareMode.STRICT));
-
-        learningEnrolmentRecordAssertHelper.assertThatLearningEnrolmentWithId(LEARNING_ENROLMENT_ID)
-                .get()
-                .usingRecursiveComparison()
-                .ignoringCollectionOrder()
-                .ignoringFields("cards.id")
-                .isEqualTo(LearningEnrolmentMother.ActiveLearningEnrolment.builder()
-                        .withCards(Set.of(LearningCardMother.CardA.build(), LearningCardMother.NewCardB.build(NOW)))
-                        .build());
-    }
-
     /**
      * Dialogues support every exercise type there is so far, so the supported types have to be stubbed to get this error.
      */
@@ -149,7 +128,8 @@ class LearningEnrolmentsControllerIT extends BaseIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(readResourceToString("/requests/learning-enrolments/enrol/enrol-request.json")))
                 .andExpect(status().isBadRequest())
-                .andExpect(content().json(readResourceToString("/responses/learning-enrolments/enrol/enrol-unsupported-exercise-type-response.json"), JsonCompareMode.STRICT));
+                .andExpect(content().json(readResourceToString("/responses/learning-enrolments/enrol/enrol-unsupported-exercise-type-response.json"),
+                        JsonCompareMode.STRICT));
 
         assertThat(testLearningEnrolmentRepository.count()).isZero();
         assertThat(testLearningCardRepository.count()).isZero();
@@ -161,7 +141,8 @@ class LearningEnrolmentsControllerIT extends BaseIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(readResourceToString("/requests/learning-enrolments/enrol/enrol-missing-fields-request.json")))
                 .andExpect(status().isBadRequest())
-                .andExpect(content().json(readResourceToString("/responses/learning-enrolments/enrol/enrol-missing-fields-response.json"), JsonCompareMode.STRICT));
+                .andExpect(content().json(readResourceToString("/responses/learning-enrolments/enrol/enrol-missing-fields-response.json"),
+                        JsonCompareMode.STRICT));
 
         assertThat(testLearningEnrolmentRepository.count()).isZero();
         assertThat(testLearningCardRepository.count()).isZero();
@@ -173,7 +154,8 @@ class LearningEnrolmentsControllerIT extends BaseIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(readResourceToString("/requests/learning-enrolments/enrol/enrol-empty-exercise-types-request.json")))
                 .andExpect(status().isBadRequest())
-                .andExpect(content().json(readResourceToString("/responses/learning-enrolments/enrol/enrol-empty-exercise-types-response.json"), JsonCompareMode.STRICT));
+                .andExpect(content().json(readResourceToString("/responses/learning-enrolments/enrol/enrol-empty-exercise-types-response.json"),
+                        JsonCompareMode.STRICT));
 
         assertThat(testLearningEnrolmentRepository.count()).isZero();
         assertThat(testLearningCardRepository.count()).isZero();

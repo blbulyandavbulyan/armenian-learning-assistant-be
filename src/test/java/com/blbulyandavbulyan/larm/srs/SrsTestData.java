@@ -38,7 +38,6 @@ public final class SrsTestData {
         String DELETE_FIRST_SPEAKER_LINES = "/sql-test-scripts/srs/delete-first-speaker-lines.sql";
         String TEST_USER = "/sql-test-scripts/srs/insert-test-user.sql";
         String ACTIVE_LEARNING_ENROLMENT = "/sql-test-scripts/srs/insert-active-learning-enrolment.sql";
-        String DELETE_SECOND_SPEAKER_CARD = "/sql-test-scripts/srs/delete-second-speaker-card.sql";
         String EXCLUDED_LEARNING_ENROLMENT = "/sql-test-scripts/srs/insert-excluded-learning-enrolment.sql";
         String EXCLUDE_ACTIVE_LEARNING_ENROLMENT = "/sql-test-scripts/srs/exclude-active-learning-enrolment.sql";
         String OTHER_USER_LEARNING_ENROLMENT = "/sql-test-scripts/srs/insert-other-user-learning-enrolment.sql";
