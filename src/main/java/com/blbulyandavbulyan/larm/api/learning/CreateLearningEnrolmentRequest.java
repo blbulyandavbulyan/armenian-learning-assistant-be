@@ -10,8 +10,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
-@Schema(name = "Learning Enrolment Request")
-public record LearningEnrolmentRequest(
+@Schema(name = "Create Learning Enrolment Request")
+public record CreateLearningEnrolmentRequest(
         @Schema(description = Descriptions.LEARNABLE_CONTENT_ID, requiredMode = Schema.RequiredMode.REQUIRED)
         @NotNull
         UUID learnableContentId,

@@ -22,7 +22,7 @@ class LearningEnrolmentsController implements LearningEnrolmentsApi {
     private final LearningResponseMapper mapper;
 
     @Override
-    public ResponseEntity<LearningEnrolmentResponse> enrol(DatabaseUserJwtAuthenticationToken auth, LearningEnrolmentRequest request) {
+    public ResponseEntity<LearningEnrolmentResponse> enrol(DatabaseUserJwtAuthenticationToken auth, CreateLearningEnrolmentRequest request) {
         EnrolmentResult result = learningEnrolmentService.enrol(auth.getUserId(), request.learnableContentId(),
                 request.learnableContentType(), request.exerciseTypes());
         return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK).body(mapper.toResponse(result.enrolment()));
