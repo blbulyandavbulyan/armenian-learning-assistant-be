@@ -14,6 +14,7 @@ class LearningResponseMapper {
                 .id(enrolment.id())
                 .learnableContentId(enrolment.learnableContentId())
                 .learnableContentType(enrolment.learnableContentType())
+                .exerciseTypes(enrolment.exerciseTypes())
                 .enrolledAt(enrolment.enrolledAt())
                 .build();
     }

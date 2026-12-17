@@ -42,21 +42,29 @@ public class LearningEnrolmentService {
     private final Clock clock;
 
     /**
-     * Enrols the learnable content, or re-enrols it, and makes sure every card it should have exists.
+     * Enrols the learnable content, or re-enrols it, and makes sure every card of the chosen exercise types exists.
+     *
+     * <p>The chosen exercise types are the complete list of what the user wants to practise. Switching off the types which
+     * are left out is not implemented, because there is only one type so far. It has to be added together with the second one.
      */
     @Transactional
-    public EnrolmentResult enrol(UUID userId, UUID learnableContentId, LearnableContentType learnableContentType) {
+    public EnrolmentResult enrol(UUID userId, UUID learnableContentId, LearnableContentType learnableContentType,
+                                 Set<ExerciseType> exerciseTypes) {
         LearnableContentResolver resolver = learnableContentResolverProvider.forType(learnableContentType);
         if (!resolver.exists(learnableContentId)) {
             throw new ReferencedEntityNotFoundException(new LearnableContentNotFoundException(learnableContentId, learnableContentType));
+        }
+        Set<ExerciseType> supportedExerciseTypes = resolver.supportedExerciseTypes();
+        if (!supportedExerciseTypes.containsAll(exerciseTypes)) {
+            throw new UnsupportedExerciseTypesException(exerciseTypes, learnableContentType, supportedExerciseTypes);
         }
         Instant now = Instant.now(clock);
         Optional<LearningEnrolment> existing = learningEnrolmentStore.find(userId, learnableContentId, learnableContentType);
         LearningEnrolment enrolment = existing.orElseGet(() ->
                 learningEnrolmentStore.create(userId, learnableContentId, learnableContentType, now));
         enrolment.setExcludedAt(null);
-        createMissingCards(enrolment, resolver, now);
-        return new EnrolmentResult(LearningEnrolmentResource.from(enrolment), existing.isEmpty());
+        createMissingCards(enrolment, exerciseTypes, resolver, now);
+        return new EnrolmentResult(toResource(enrolment), existing.isEmpty());
     }
 
     @Transactional
@@ -71,7 +79,7 @@ public class LearningEnrolmentService {
     public LearningEnrolmentResource findActiveByContent(UUID userId, UUID learnableContentId, LearnableContentType learnableContentType) {
         return learningEnrolmentStore.find(userId, learnableContentId, learnableContentType)
                 .filter(enrolment -> !enrolment.isExcluded())
-                .map(LearningEnrolmentResource::from)
+                .map(this::toResource)
                 .orElseThrow(() -> new ActiveLearningEnrolmentNotFoundException(learnableContentId, learnableContentType));
     }
 
@@ -88,7 +96,16 @@ public class LearningEnrolmentService {
                 .orElseThrow(() -> new LearningEnrolmentNotFoundException(learningEnrolmentId));
     }
 
-    private void createMissingCards(LearningEnrolment enrolment, LearnableContentResolver resolver, Instant now) {
+    private LearningEnrolmentResource toResource(LearningEnrolment enrolment) {
+        return LearningEnrolmentResource.from(enrolment, learningCardRepository.findExerciseTypesByLearningEnrolmentId(enrolment.getId()));
+    }
+
+    /**
+     * Cards are missing for a new enrolment, or when the user adds an exercise type to an existing one.
+     * Cards which already exist are left untouched, because they hold the user's progress.
+     */
+    private void createMissingCards(LearningEnrolment enrolment, Set<ExerciseType> exerciseTypes, LearnableContentResolver resolver,
+                                    Instant now) {
         Set<CardKey> existingKeys = learningCardRepository.findByLearningEnrolmentIdOrderByExerciseTypeAscIdAsc(enrolment.getId()).stream()
                 .map(card -> new CardKey(card.getExerciseType(), card.getVariantId()))
                 .collect(Collectors.toSet());
@@ -96,7 +113,7 @@ public class LearningEnrolmentService {
         List<@Nullable UUID> variants = variantIds.isEmpty() ? Collections.singletonList(null) : variantIds;
 
         List<LearningCard> missingCards = new ArrayList<>();
-        for (ExerciseType exerciseType : resolver.supportedExerciseTypes()) {
+        for (ExerciseType exerciseType : exerciseTypes) {
             for (UUID variantId : variants) {
                 if (!existingKeys.contains(new CardKey(exerciseType, variantId))) {
                     missingCards.add(newCard(enrolment, exerciseType, variantId, now));

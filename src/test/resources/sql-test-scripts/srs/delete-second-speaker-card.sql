@@ -1,0 +1,1 @@
+DELETE FROM learning_cards WHERE id = '2b2b2b2b-0000-0000-0000-0000000000bb';

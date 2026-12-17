@@ -2,5 +2,6 @@
   "id": "1a1a1a1a-0000-0000-0000-000000000001",
   "learnableContentId": "99999999-9999-9999-9999-999999999999",
   "learnableContentType": "DIALOGUE",
+  "exerciseTypes": ["TYPING"],
   "enrolledAt": "2026-08-01T09:00:00Z"
 }

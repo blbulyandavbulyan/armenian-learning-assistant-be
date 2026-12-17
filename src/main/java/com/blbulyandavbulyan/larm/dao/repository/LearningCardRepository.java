@@ -22,6 +22,12 @@ public interface LearningCardRepository extends JpaRepository<LearningCard, UUID
 
     List<LearningCard> findByLearningEnrolmentIdOrderByExerciseTypeAscIdAsc(UUID learningEnrolmentId);
 
+    /**
+     * Exercise types the user practises in this enrolment, the ones which have cards.
+     */
+    @Query("SELECT DISTINCT c.exerciseType FROM LearningCard c WHERE c.learningEnrolment.id = :learningEnrolmentId ORDER BY c.exerciseType")
+    List<ExerciseType> findExerciseTypesByLearningEnrolmentId(@Param("learningEnrolmentId") UUID learningEnrolmentId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT c FROM LearningCard c JOIN FETCH c.learningEnrolment e WHERE c.id = :id AND e.userId = :userId")
     Optional<LearningCard> findByIdAndUserIdForUpdate(@Param("id") UUID id, @Param("userId") UUID userId);

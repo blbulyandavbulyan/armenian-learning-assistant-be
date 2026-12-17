@@ -30,8 +30,8 @@ interface LearningEnrolmentsApi {
             summary = "Enrol learnable content",
             description =
                     """
-                    Enrols the learnable content and creates one card per exercise type and speaker, due immediately. \
-                    Enrolling again re-activates an excluded enrolment and creates missing cards; progress is kept.\
+                    Enrols the learnable content and creates one card per chosen exercise type and speaker, due immediately. \
+                    Enrolling again updates the existing enrolment, and re-activates it if it was excluded.\
                     """,
             responses = {
                     @ApiResponse(responseCode = "201", description = "Enrolled",
@@ -39,7 +39,11 @@ interface LearningEnrolmentsApi {
                     @ApiResponse(responseCode = "200", description = "Already enrolled, re-activated",
                             content = @Content(schema = @Schema(implementation = LearningEnrolmentResponse.class))),
                     @ApiResponse(responseCode = "400",
-                            description = "Validation failed, or learnable content not found (/problems/learnable-content-not-found)",
+                            description =
+                                    """
+                                    Validation failed, learnable content not found (/problems/learnable-content-not-found), \
+                                    or exercise types not supported by it (/problems/unsupported-exercise-types)\
+                                    """,
                             content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                                     schema = @Schema(implementation = ApiProblemDetail.class)))
             })

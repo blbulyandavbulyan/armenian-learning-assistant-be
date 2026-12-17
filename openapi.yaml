@@ -459,9 +459,9 @@ paths:
       tags:
       - Learning enrolments
     post:
-      description: "Enrols the learnable content and creates one card per exercise\
-        \ type and speaker, due immediately. Enrolling again re-activates an excluded\
-        \ enrolment and creates missing cards; progress is kept."
+      description: "Enrols the learnable content and creates one card per chosen exercise\
+        \ type and speaker, due immediately. Enrolling again updates the existing\
+        \ enrolment, and re-activates it if it was excluded."
       operationId: enrol
       requestBody:
         content:
@@ -487,7 +487,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem Detail"
-          description: "Validation failed, or learnable content not found (/problems/learnable-content-not-found)"
+          description: "Validation failed, learnable content not found (/problems/learnable-content-not-found),\
+            \ or exercise types not supported by it (/problems/unsupported-exercise-types)"
       summary: Enrol learnable content
       tags:
       - Learning enrolments
@@ -1025,6 +1026,18 @@ components:
     Learning Enrolment Request:
       type: object
       properties:
+        exerciseTypes:
+          type: array
+          description: "Complete list of exercise types the user wants to practise;\
+            \ must be supported by the learnable content type. When enrolling again,\
+            \ types left out are no longer practised, but their progress is saved\
+            \ in case the user chooses them again."
+          items:
+            type: string
+            enum:
+            - TYPING
+          minItems: 1
+          uniqueItems: true
         learnableContentId:
           type: string
           format: uuid
@@ -1035,6 +1048,7 @@ components:
           enum:
           - DIALOGUE
       required:
+      - exerciseTypes
       - learnableContentId
       - learnableContentType
     Learning Enrolment Response:
@@ -1044,6 +1058,13 @@ components:
           type: string
           format: date-time
           description: When the user first enrolled the learnable content
+        exerciseTypes:
+          type: array
+          description: Exercise types the user practises for this learnable content
+          items:
+            type: string
+            enum:
+            - TYPING
         id:
           type: string
           format: uuid
@@ -1059,6 +1080,7 @@ components:
           - DIALOGUE
       required:
       - enrolledAt
+      - exerciseTypes
       - id
       - learnableContentId
       - learnableContentType
