@@ -5,6 +5,7 @@ import com.blbulyandavbulyan.larm.srs.SrsTestData.Fixtures;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -96,6 +97,29 @@ class DatabaseConstraintsIT extends BaseIT {
         assertThatThrownBy(() -> jdbcTemplate.update("UPDATE learning_enrolments SET dialogue_id = NULL"))
                 .isInstanceOf(DataIntegrityViolationException.class)
                 .hasMessageContaining("chk_learning_enrolments_dialogue");
+    }
+
+    @Test
+    void rejectsTextAnswerWithoutText() {
+        assertThatThrownBy(() -> jdbcTemplate.update("UPDATE exercise_attempts SET answer_text = NULL WHERE answer_type = 'TEXT'"))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("chk_exercise_attempts_text_answer");
+    }
+
+    /**
+     * The session is in progress, so it has neither a completion time nor a score. Setting only one of them is invalid.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "completed_at = now()",
+            "aggregate_score = 50"
+    })
+    void rejectsSessionWithOnlyCompletionTimeOrOnlyScore(String assignment) {
+        String query = "UPDATE exercise_sessions SET %s".formatted(assignment);
+
+        assertThatThrownBy(() -> jdbcTemplate.update(query))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("chk_exercise_sessions_completed_has_score");
     }
 
     @Test
