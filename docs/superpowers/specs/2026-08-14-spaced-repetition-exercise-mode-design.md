@@ -38,10 +38,13 @@ ExerciseType    — TYPING              (later: SPEAKING, …)
 AnswerType      — TEXT                (later: AUDIO, …)
 ```
 
-All three are stored as `VARCHAR(32)` with a **named** `CHECK` constraint, so that adding a value
-is `ALTER TABLE … DROP CONSTRAINT … ; ALTER TABLE … ADD CONSTRAINT …` in a new Flyway migration.
-They are mapped with `@Enumerated(EnumType.STRING)` and live in `larm.dao.entities` next to the
-existing `StorageProvider` enum.
+All three are PostgreSQL enum types (`learnable_content_type`, `exercise_type`, `answer_type`), so
+adding a value is `ALTER TYPE … ADD VALUE …` in a new Flyway migration. Rejected: `VARCHAR` with
+`CHECK (… IN (…))`, because every new value means repeating all the old ones, and it is easy to forget one.
+PostgreSQL can't use a new value in the transaction which added it, so a constraint or data that needs
+it goes in a separate, later migration.
+They are mapped with `@Enumerated(EnumType.STRING)` and `@JdbcTypeCode(SqlTypes.NAMED_ENUM)` and live
+in `larm.dao.entities` next to the existing `StorageProvider` enum.
 
 ### 2.3 Why a card per speaker
 
@@ -78,7 +81,7 @@ not verify that a hint was shown. This is a personal learning tool; the user onl
 |---|---|---|
 | `id` | UUID PK | |
 | `user_id` | UUID NOT NULL FK → users | owner |
-| `learnable_content_type` | VARCHAR(32) NOT NULL | `CHECK` constraint `chk_learning_enrolments_learnable_content_type`; selects the `LearningEnrolment` subclass |
+| `learnable_content_type` | learnable_content_type NOT NULL | enum type; selects the `LearningEnrolment` subclass |
 | `dialogue_id` | UUID NULL FK → dialogues | filled only for `DIALOGUE` (`CHECK` constraint `chk_learning_enrolments_dialogue`); each content type gets its own column |
 | `enrolled_at` | TIMESTAMPTZ NOT NULL | |
 | `excluded_at` | TIMESTAMPTZ NULL | soft-delete; NULL = active |
@@ -93,7 +96,7 @@ Soft delete keeps `learning_cards` (and SR progress) across exclude/re-enrol cyc
 |---|---|---|
 | `id` | UUID PK | |
 | `learning_enrolment_id` | UUID NOT NULL FK → learning_enrolments | |
-| `exercise_type` | VARCHAR(32) NOT NULL | `CHECK` constraint `chk_learning_cards_exercise_type` |
+| `exercise_type` | exercise_type NOT NULL | enum type |
 | `speaker_id` | UUID NULL FK → dialogue_speakers | the speaker the user plays; always set for now, NULL is reserved for future content without speakers |
 | `next_review_at` | TIMESTAMPTZ NOT NULL | |
 | `interval_days` | INTEGER NOT NULL | |
@@ -128,7 +131,7 @@ application-level lock (§5) were bypassed.
 | `id` | UUID PK | |
 | `session_id` | UUID NOT NULL FK → exercise_sessions | |
 | `dialogue_phrase_id` | UUID NOT NULL FK → dialogue_phrases | the answered line |
-| `answer_type` | VARCHAR(32) NOT NULL | `CHECK` constraint `chk_exercise_attempts_answer_type` |
+| `answer_type` | answer_type NOT NULL | enum type |
 | `answer_text` | TEXT NULL | the typed text for `TEXT` answers (`CHECK`: required when `answer_type = 'TEXT'`) |
 | `used_hint` | BOOLEAN NOT NULL | |
 | `raw_quality` | INTEGER NOT NULL | 0–5, evaluator output before hint penalty |
@@ -546,7 +549,7 @@ Integration tests follow the existing conventions (`DialogueControllerIT`):
 
 | Change | Where | Breaks clients? |
 |---|---|---|
-| `ExerciseType.SPEAKING`, `AnswerType.AUDIO` + migration replacing the two named CHECK constraints | `dao.entities`, Flyway | no (new values) |
+| `ExerciseType.SPEAKING`, `AnswerType.AUDIO` + migration adding the values to the two enum types | `dao.entities`, Flyway | no (new values) |
 | Upload endpoint for the recording (reusing `ObjectStorageService` / `medias`) returning an asset id | new `api` endpoint | no (new endpoint) |
 | `AudioAnswerRequest { type: "AUDIO", assetId }` subtype, `AudioAnswer` domain record | `api.exercises`, `exercise` | no (new subtype) |
 | `answer_media_id` column on `exercise_attempts` + CHECK `AUDIO ⇒ answer_media_id NOT NULL` | Flyway, `ExerciseAttempt` | no |
@@ -568,7 +571,7 @@ endpoint.
 
 ### 12.2 New content type (e.g. `VOCABULARY`)
 
-Add the enum value + CHECK migration, then implement `LearnableContentResolver` for it. No exercise
+Add the Java enum value and a migration with `ALTER TYPE learnable_content_type ADD VALUE …`, then implement `LearnableContentResolver` for it. No exercise
 code changes.
 
 ---
