@@ -14,16 +14,11 @@ import com.blbulyandavbulyan.larm.dao.entities.LearningCard;
 public interface LearnableContentResolver {
 
     /**
-     * Exercise types the user can choose from for this content type; enrolment creates one card per chosen type and speaker.
+     * Exercise types the user can choose from for this content type.
      */
     Set<ExerciseType> supportedExerciseTypes();
 
     boolean exists(UUID learnableContentId);
-
-    /**
-     * Speakers whose lines are practised separately, never empty for existing content.
-     */
-    List<UUID> resolveSpeakerIds(UUID learnableContentId);
 
     /**
      * Ordered sub-items the user has to answer when practising this card.

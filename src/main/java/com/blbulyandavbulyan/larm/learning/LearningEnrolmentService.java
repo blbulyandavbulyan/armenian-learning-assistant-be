@@ -62,7 +62,7 @@ public class LearningEnrolmentService {
                 learningEnrolmentStore.create(userId, learnableContentId, learnableContentType, now));
         enrolment.setExcludedAt(null);
         final List<LearningCard> cards = switch (enrolment.getLearnableContentType()) {
-            case DIALOGUE -> createMissingCardsForDialogue(enrolment, exerciseTypes, resolver, now);
+            case DIALOGUE -> createMissingCardsForDialogue(enrolment, exerciseTypes, now);
         };
         learningCardRepository.saveAll(cards);
         return new EnrolmentResult(toLearningEnrolmentResource(enrolment), existing.isEmpty());
@@ -107,7 +107,6 @@ public class LearningEnrolmentService {
     private List<LearningCard> createMissingCardsForDialogue(
             LearningEnrolment enrolment,
             Set<ExerciseType> exerciseTypes,
-            LearnableContentResolver resolver,
             Instant now) {
         record CardKey(ExerciseType exerciseType, UUID speakerId) {
         }
@@ -115,7 +114,7 @@ public class LearningEnrolmentService {
         Set<CardKey> existingKeys = learningCardRepository.findByLearningEnrolmentIdOrderByExerciseTypeAscIdAsc(enrolment.getId()).stream()
                 .map(card -> new CardKey(card.getExerciseType(), card.getSpeakerId()))
                 .collect(Collectors.toSet());
-        List<UUID> speakerIds = resolver.resolveSpeakerIds(enrolment.getLearnableContentId());
+        List<UUID> speakerIds = dialogueSpeakerRepository.findIdsByDialogueId(enrolment.getLearnableContentId());
 
         List<LearningCard> missingCards = new ArrayList<>();
         for (ExerciseType exerciseType : exerciseTypes) {
