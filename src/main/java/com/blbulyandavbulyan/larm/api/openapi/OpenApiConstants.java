@@ -7,7 +7,8 @@ package com.blbulyandavbulyan.larm.api.openapi;
 public interface OpenApiConstants {
 
     /**
-     * Holds descriptions for OpenAPI, which are used in {@link io.swagger.v3.oas.annotations.media.Schema}.
+     * Holds descriptions for OpenAPI, which are used in {@link io.swagger.v3.oas.annotations.media.Schema}
+     * and {@link io.swagger.v3.oas.annotations.Parameter}.
      */
     @SuppressWarnings("java:S1214")
     interface Descriptions {

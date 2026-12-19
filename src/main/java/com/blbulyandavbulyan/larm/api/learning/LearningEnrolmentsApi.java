@@ -3,9 +3,11 @@ package com.blbulyandavbulyan.larm.api.learning;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.api.advice.ApiProblemDetail;
+import com.blbulyandavbulyan.larm.api.openapi.OpenApiConstants.Descriptions;
 import com.blbulyandavbulyan.larm.dao.entities.LearnableContentType;
 import com.blbulyandavbulyan.larm.security.DatabaseUserJwtAuthenticationToken;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -68,7 +70,9 @@ interface LearningEnrolmentsApi {
                             schema = @Schema(implementation = ApiProblemDetail.class)))
     })
     LearningEnrolmentResponse findByContent(DatabaseUserJwtAuthenticationToken auth,
+                                       @Parameter(description = Descriptions.LEARNABLE_CONTENT_ID)
                                        @RequestParam("learnableContentId") UUID learnableContentId,
+                                       @Parameter(description = Descriptions.LEARNABLE_CONTENT_TYPE)
                                        @RequestParam("learnableContentType") LearnableContentType learnableContentType);
 
     @GetMapping(value = "/{learningEnrolmentId}/cards", produces = MediaType.APPLICATION_JSON_VALUE)

@@ -9,6 +9,7 @@ import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
 import com.blbulyandavbulyan.larm.dao.entities.LearnableContentType;
 import com.blbulyandavbulyan.larm.security.DatabaseUserJwtAuthenticationToken;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -38,7 +39,9 @@ interface ExercisesApi {
                             schema = @Schema(implementation = ApiProblemDetail.class)))
     })
     QueueResponse getQueue(DatabaseUserJwtAuthenticationToken auth,
+                           @Parameter(description = "Return only cards of this exercise type; all types when omitted")
                            @RequestParam(name = "exerciseType", required = false) @Nullable ExerciseType exerciseType,
+                           @Parameter(description = "Return only cards for this type of learnable content; all types when omitted")
                            @RequestParam(name = "learnableContentType", required = false) @Nullable LearnableContentType learnableContentType,
                            @ParameterObject @Valid PageRequest pageRequest);
 
@@ -113,9 +116,13 @@ interface ExercisesApi {
                             schema = @Schema(implementation = ApiProblemDetail.class)))
     })
     HistoryResponse getHistory(DatabaseUserJwtAuthenticationToken auth,
+                               @Parameter(description = "Return only sessions completed at or after this time; no lower limit when omitted")
                                @RequestParam(name = "from", required = false) @Nullable Instant from,
+                               @Parameter(description = "Return only sessions completed at or before this time; no upper limit when omitted")
                                @RequestParam(name = "to", required = false) @Nullable Instant to,
+                               @Parameter(description = "Return only sessions of this exercise type; all types when omitted")
                                @RequestParam(name = "exerciseType", required = false) @Nullable ExerciseType exerciseType,
+                               @Parameter(description = "Return only sessions for this type of learnable content; all types when omitted")
                                @RequestParam(name = "learnableContentType", required = false) @Nullable LearnableContentType learnableContentType,
                                @ParameterObject @Valid PageRequest pageRequest);
 }
