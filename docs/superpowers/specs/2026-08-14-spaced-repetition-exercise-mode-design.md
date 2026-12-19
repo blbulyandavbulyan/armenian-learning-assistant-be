@@ -161,13 +161,10 @@ public interface LearnableContentResolver {
 
     LearnableContentType supportedType();
 
-    /** Exercise types the user can choose from for this content type (one card per chosen type and speaker). */
+    /** Exercise types the user can choose from for this content type. */
     Set<ExerciseType> supportedExerciseTypes();
 
     boolean exists(UUID learnableContentId);
-
-    /** Speakers whose lines are practised separately, never empty for existing content. */
-    List<UUID> resolveSpeakerIds(UUID learnableContentId);
 
     /** Ordered sub-items the user must answer when practising this card. */
     List<UUID> resolveSubItemIds(LearningCard card);
@@ -183,12 +180,15 @@ public record ExpectedAnswer(String text, @Nullable String transcription) { }
 
 | method | dialogue implementation |
 |---|---|
-| `resolveSpeakerIds` | speaker ids of the dialogue, ordered by `created_at, id` |
 | `resolveSubItemIds` | `dialogue_phrases.id` of the card's speaker, ordered by `order_index` |
 | `resolveExpectedAnswer` | `dialogue_phrases → phrases.phrase` / `phrases.transcription`, filtered by dialogue id |
 
 `ExpectedAnswer` is internal, so a future evaluator that needs more (e.g. the reference TTS audio)
 adds a field here without any API change.
+
+Creating cards is not part of the resolver, because what a card points to differs per content type.
+`LearningEnrolmentService` switches on the content type; for `DIALOGUE` it creates one card per chosen
+exercise type and speaker of the dialogue.
 
 ---
 
@@ -476,7 +476,7 @@ the transaction. With `open-in-view: false`, mapping lazy entities in a controll
 | Package | Contents |
 |---|---|
 | `dao.entities` | `LearningEnrolment`, `LearningCard`, `ExerciseSession`, `ExerciseAttempt`, enums `LearnableContentType`, `ExerciseType`, `AnswerType` |
-| `dao.repository` | repositories for the four entities; `DialoguePhraseRepository`, `DialogueSpeakerRepository` (read queries for the resolver) |
+| `dao.repository` | repositories for the four entities; `DialoguePhraseRepository`, `DialogueSpeakerRepository` (read queries for the resolver and for creating cards) |
 | `learning` | `LearnableContentResolver`, `LearnableContentResolverProvider` (lookup by type), `ExpectedAnswer`, `LearningEnrolmentService`, resource records |
 | `exercise` | `ExerciseSessionService`, `ExerciseQueueService`, `ExerciseHistoryService`, `Answer`/`TextAnswer`, resource records |
 | `exercise.evaluation` | `AnswerEvaluator`, `AnswerEvaluatorProvider`, `Evaluation`, `TypingAnswerEvaluator`, `UnsupportedAnswerTypeException` |
