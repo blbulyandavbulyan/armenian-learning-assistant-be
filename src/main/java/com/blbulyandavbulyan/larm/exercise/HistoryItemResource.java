@@ -9,11 +9,10 @@ import com.blbulyandavbulyan.larm.dao.entities.LearnableContentType;
 import com.blbulyandavbulyan.larm.dao.entities.LearningCard;
 import com.blbulyandavbulyan.larm.dao.entities.LearningEnrolment;
 import lombok.Builder;
-import org.jspecify.annotations.Nullable;
 
 @Builder
 public record HistoryItemResource(UUID sessionId, UUID learningCardId, UUID learningEnrolmentId, UUID learnableContentId,
-                                  LearnableContentType learnableContentType, ExerciseType exerciseType, @Nullable UUID variantId,
+                                  LearnableContentType learnableContentType, ExerciseType exerciseType, UUID speakerId,
                                   Instant startedAt, Instant completedAt, int aggregateScore) {
 
     static HistoryItemResource from(ExerciseSession session) {
@@ -26,7 +25,7 @@ public record HistoryItemResource(UUID sessionId, UUID learningCardId, UUID lear
                 .learnableContentId(enrolment.getLearnableContentId())
                 .learnableContentType(enrolment.getLearnableContentType())
                 .exerciseType(card.getExerciseType())
-                .variantId(card.getVariantId())
+                .speakerId(card.getSpeakerId())
                 .startedAt(session.getStartedAt())
                 .completedAt(session.getCompletedAt())
                 .aggregateScore(session.getAggregateScore())

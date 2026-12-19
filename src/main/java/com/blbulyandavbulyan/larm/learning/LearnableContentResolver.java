@@ -6,7 +6,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
-import org.jspecify.annotations.Nullable;
+import com.blbulyandavbulyan.larm.dao.entities.LearningCard;
 
 /**
  * Gives the exercise engine access to one content type without it knowing that type's tables.
@@ -14,21 +14,21 @@ import org.jspecify.annotations.Nullable;
 public interface LearnableContentResolver {
 
     /**
-     * Exercise types the user can choose from for this content type; enrolment creates one card per chosen type and variant.
+     * Exercise types the user can choose from for this content type; enrolment creates one card per chosen type and speaker.
      */
     Set<ExerciseType> supportedExerciseTypes();
 
     boolean exists(UUID learnableContentId);
 
     /**
-     * Variants that are practised separately (speakers of a dialogue); empty means a single card without variant.
+     * Speakers whose lines are practised separately, never empty for existing content.
      */
-    List<UUID> resolveVariantIds(UUID learnableContentId);
+    List<UUID> resolveSpeakerIds(UUID learnableContentId);
 
     /**
-     * Ordered sub-items to answer for the variant, or all sub-items when the variant is null.
+     * Ordered sub-items the user has to answer when practising this card.
      */
-    List<UUID> resolveSubItemIds(UUID learnableContentId, @Nullable UUID variantId);
+    List<UUID> resolveSubItemIds(LearningCard card);
 
     /**
      * Expected answer of a sub-item, empty when the sub-item does not belong to the learnable content.

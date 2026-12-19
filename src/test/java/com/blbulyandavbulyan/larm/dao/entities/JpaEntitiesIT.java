@@ -578,15 +578,10 @@ class JpaEntitiesIT extends BaseIT {
         LearningCard card = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, CARD_A_ID));
         DialogueSpeaker speaker = card.getSpeaker();
 
-        assertThat(card.getVariantId()).isEqualTo(SPEAKER_A_ID);
+        assertThat(card.getSpeakerId()).isEqualTo(SPEAKER_A_ID);
         assertThatThrownBy(speaker::getCreatedAt)
                 .as("Speaker property must be LAZY loaded")
                 .isInstanceOf(LazyInitializationException.class);
-    }
-
-    @Test
-    void learningCard_withoutSpeakerHasNoVariant() {
-        assertThat(new LearningCard().getVariantId()).isNull();
     }
 
     @Test

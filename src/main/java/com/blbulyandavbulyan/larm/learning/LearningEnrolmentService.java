@@ -3,7 +3,6 @@ package com.blbulyandavbulyan.larm.learning;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -19,7 +18,6 @@ import com.blbulyandavbulyan.larm.dao.repository.DialogueSpeakerRepository;
 import com.blbulyandavbulyan.larm.dao.repository.LearningCardRepository;
 import com.blbulyandavbulyan.larm.dao.repository.LearningEnrolmentRepository;
 import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -63,7 +61,10 @@ public class LearningEnrolmentService {
         LearningEnrolment enrolment = existing.orElseGet(() ->
                 learningEnrolmentStore.create(userId, learnableContentId, learnableContentType, now));
         enrolment.setExcludedAt(null);
-        createMissingCards(enrolment, exerciseTypes, resolver, now);
+        final List<LearningCard> cards = switch (enrolment.getLearnableContentType()) {
+            case DIALOGUE -> createMissingCardsForDialogue(enrolment, exerciseTypes, resolver, now);
+        };
+        learningCardRepository.saveAll(cards);
         return new EnrolmentResult(toLearningEnrolmentResource(enrolment), existing.isEmpty());
     }
 
@@ -103,40 +104,38 @@ public class LearningEnrolmentService {
      * Cards are missing for a new enrolment, or when the user adds an exercise type to an existing one.
      * Cards which already exist are left untouched, because they hold the user's progress.
      */
-    private void createMissingCards(LearningEnrolment enrolment, Set<ExerciseType> exerciseTypes, LearnableContentResolver resolver,
-                                    Instant now) {
+    private List<LearningCard> createMissingCardsForDialogue(
+            LearningEnrolment enrolment,
+            Set<ExerciseType> exerciseTypes,
+            LearnableContentResolver resolver,
+            Instant now) {
+        record CardKey(ExerciseType exerciseType, UUID speakerId) {
+        }
+
         Set<CardKey> existingKeys = learningCardRepository.findByLearningEnrolmentIdOrderByExerciseTypeAscIdAsc(enrolment.getId()).stream()
-                .map(card -> new CardKey(card.getExerciseType(), card.getVariantId()))
+                .map(card -> new CardKey(card.getExerciseType(), card.getSpeakerId()))
                 .collect(Collectors.toSet());
-        List<UUID> variantIds = resolver.resolveVariantIds(enrolment.getLearnableContentId());
-        List<@Nullable UUID> variants = variantIds.isEmpty() ? Collections.singletonList(null) : variantIds;
+        List<UUID> speakerIds = resolver.resolveSpeakerIds(enrolment.getLearnableContentId());
 
         List<LearningCard> missingCards = new ArrayList<>();
         for (ExerciseType exerciseType : exerciseTypes) {
-            for (UUID variantId : variants) {
-                if (!existingKeys.contains(new CardKey(exerciseType, variantId))) {
-                    missingCards.add(newCard(enrolment, exerciseType, variantId, now));
+            for (UUID speakerId : speakerIds) {
+                if (!existingKeys.contains(new CardKey(exerciseType, speakerId))) {
+                    LearningCard learningCard = LearningCard.builder()
+                            .learningEnrolment(enrolment)
+                            .exerciseType(exerciseType)
+                            .nextReviewAt(now)
+                            .intervalDays(0)
+                            .easeFactor(INITIAL_EASE_FACTOR)
+                            .repetitionCount(0)
+                            .createdAt(now)
+                            .updatedAt(now)
+                            .speaker(dialogueSpeakerRepository.getReferenceById(speakerId))
+                            .build();
+                    missingCards.add(learningCard);
                 }
             }
         }
-        learningCardRepository.saveAll(missingCards);
-    }
-
-    private LearningCard newCard(LearningEnrolment enrolment, ExerciseType exerciseType, @Nullable UUID variantId, Instant now) {
-        final var cardBuilder = LearningCard.builder()
-                .learningEnrolment(enrolment)
-                .exerciseType(exerciseType)
-                .nextReviewAt(now)
-                .intervalDays(0)
-                .easeFactor(INITIAL_EASE_FACTOR)
-                .repetitionCount(0)
-                .createdAt(now)
-                .updatedAt(now);
-        return switch (enrolment.getLearnableContentType()) {
-            case DIALOGUE -> cardBuilder.speaker(variantId == null ? null : dialogueSpeakerRepository.getReferenceById(variantId)).build();
-        };
-    }
-
-    private record CardKey(ExerciseType exerciseType, @Nullable UUID variantId) {
+        return missingCards;
     }
 }
