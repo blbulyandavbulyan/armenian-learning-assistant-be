@@ -1,6 +1,5 @@
 package com.blbulyandavbulyan.larm.api.exercises;
 
-import java.time.Instant;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.api.advice.ApiProblemDetail;
@@ -27,7 +26,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @RequestMapping("/exercises")
-@Tag(name = "Exercises", description = "Spaced repetition queue, exercise sessions and history")
+@Tag(name = "Exercises", description = "Spaced repetition queue and exercise sessions")
 interface ExercisesApi {
 
     @GetMapping(value = "/queue", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -106,23 +105,4 @@ interface ExercisesApi {
                             schema = @Schema(implementation = ApiProblemDetail.class)))
     })
     CompleteSessionResponse completeSession(DatabaseUserJwtAuthenticationToken auth, @PathVariable("sessionId") UUID sessionId);
-
-    @GetMapping(value = "/history", produces = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "Completed sessions, newest first", responses = {
-            @ApiResponse(responseCode = "200", description = "History page",
-                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = HistoryResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Validation failed",
-                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                            schema = @Schema(implementation = ApiProblemDetail.class)))
-    })
-    HistoryResponse getHistory(DatabaseUserJwtAuthenticationToken auth,
-                               @Parameter(description = "Return only sessions completed at or after this time; no lower limit when omitted")
-                               @RequestParam(name = "from", required = false) @Nullable Instant from,
-                               @Parameter(description = "Return only sessions completed at or before this time; no upper limit when omitted")
-                               @RequestParam(name = "to", required = false) @Nullable Instant to,
-                               @Parameter(description = "Return only sessions of this exercise type; all types when omitted")
-                               @RequestParam(name = "exerciseType", required = false) @Nullable ExerciseType exerciseType,
-                               @Parameter(description = "Return only sessions for this type of learnable content; all types when omitted")
-                               @RequestParam(name = "learnableContentType", required = false) @Nullable LearnableContentType learnableContentType,
-                               @ParameterObject @Valid PageRequest pageRequest);
 }

@@ -1,6 +1,5 @@
 package com.blbulyandavbulyan.larm.api.exercises;
 
-import java.time.Instant;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.api.common.PageRequest;
@@ -10,10 +9,8 @@ import com.blbulyandavbulyan.larm.exercise.AttemptCommand;
 import com.blbulyandavbulyan.larm.exercise.AttemptResultResource;
 import com.blbulyandavbulyan.larm.exercise.CompletionResource;
 import com.blbulyandavbulyan.larm.exercise.DueCardResource;
-import com.blbulyandavbulyan.larm.exercise.ExerciseHistoryService;
 import com.blbulyandavbulyan.larm.exercise.ExerciseQueueService;
 import com.blbulyandavbulyan.larm.exercise.ExerciseSessionService;
-import com.blbulyandavbulyan.larm.exercise.HistoryItemResource;
 import com.blbulyandavbulyan.larm.exercise.SessionStartResult;
 import com.blbulyandavbulyan.larm.exercise.SessionStatusResource;
 import com.blbulyandavbulyan.larm.security.DatabaseUserJwtAuthenticationToken;
@@ -33,8 +30,6 @@ class ExercisesController implements ExercisesApi {
     private final ExerciseQueueService exerciseQueueService;
 
     private final ExerciseSessionService exerciseSessionService;
-
-    private final ExerciseHistoryService exerciseHistoryService;
 
     private final ExerciseResponseMapper responseMapper;
     private final ExerciseRequestMapper requestMapper;
@@ -72,14 +67,5 @@ class ExercisesController implements ExercisesApi {
     public CompleteSessionResponse completeSession(DatabaseUserJwtAuthenticationToken auth, UUID sessionId) {
         final CompletionResource completion = exerciseSessionService.completeSession(auth.getUserId(), sessionId);
         return responseMapper.toCompleteSessionResponse(completion);
-    }
-
-    @Override
-    public HistoryResponse getHistory(DatabaseUserJwtAuthenticationToken auth, @Nullable Instant from, @Nullable Instant to,
-                                      @Nullable ExerciseType exerciseType, @Nullable LearnableContentType learnableContentType,
-                                      PageRequest pageRequest) {
-        final Page<HistoryItemResource> history = exerciseHistoryService.getHistory(auth.getUserId(), from, to, exerciseType,
-                learnableContentType, pageRequest.toPageable());
-        return responseMapper.toHistoryResponse(history);
     }
 }

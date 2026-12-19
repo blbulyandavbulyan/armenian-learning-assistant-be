@@ -47,7 +47,6 @@ public final class SrsTestData {
         String FAILED_ATTEMPTS = "/sql-test-scripts/srs/insert-failed-attempts.sql";
         String PERFECT_ATTEMPTS = "/sql-test-scripts/srs/insert-perfect-attempts.sql";
         String COMPLETED_SESSION = "/sql-test-scripts/srs/insert-completed-session.sql";
-        String OTHER_USER_COMPLETED_SESSION = "/sql-test-scripts/srs/insert-other-user-completed-session.sql";
         String OTHER_USER_SESSION = "/sql-test-scripts/srs/insert-other-user-session.sql";
     }
 

@@ -398,31 +398,6 @@ Errors:
 }
 ```
 
-### 6.4 History (`GET /exercises/history`)
-
-Completed sessions, newest first. Optional params: `from`, `to` (ISO instants, inclusive on
-`completed_at`), `exerciseType`, `learnableContentType`, `page`, `size`.
-
-```json
-{
-  "items": [{
-    "sessionId": "uuid",
-    "learningCardId": "uuid",
-    "learningEnrolmentId": "uuid",
-    "learnableContentId": "uuid",
-    "learnableContentType": "DIALOGUE",
-    "exerciseType": "TYPING",
-    "speakerId": "uuid-speaker",
-    "startedAt": "2026-08-15T10:00:00Z",
-    "completedAt": "2026-08-15T10:12:00Z",
-    "aggregateScore": 75
-  }],
-  "page": 0,
-  "size": 20,
-  "totalElements": 47
-}
-```
-
 ---
 
 ## 7. Evaluation & SM-2
@@ -481,7 +456,7 @@ the transaction. With `open-in-view: false`, mapping lazy entities in a controll
 | `dao.entities` | `LearningEnrolment`, `LearningCard`, `ExerciseSession`, `ExerciseAttempt`, enums `LearnableContentType`, `ExerciseType`, `AnswerType` |
 | `dao.repository` | repositories for the four entities; `DialoguePhraseRepository`, `DialogueSpeakerRepository` (read queries for the resolver and for creating cards) |
 | `learning` | `LearnableContentResolver`, `LearnableContentResolverProvider` (lookup by type), `ExpectedAnswer`, `LearningEnrolmentService`, resource records |
-| `exercise` | `ExerciseSessionService`, `ExerciseQueueService`, `ExerciseHistoryService`, `Answer`/`TextAnswer`, resource records |
+| `exercise` | `ExerciseSessionService`, `ExerciseQueueService`, `Answer`/`TextAnswer`, resource records |
 | `exercise.evaluation` | `AnswerEvaluator`, `AnswerEvaluatorProvider`, `Evaluation`, `TypingAnswerEvaluator`, `UnsupportedAnswerTypeException` |
 | `exercise.srs` | `Sm2Algorithm`, `Sm2Input`, `Sm2Result` |
 | `dialogue` | `DialogueLearnableContentResolver` |
@@ -521,7 +496,6 @@ Integration tests follow the existing conventions (`DialogueControllerIT`):
 | `LearningEnrolmentsControllerIT` | enrol new (cards per speaker), re-enrol excluded (progress kept), enrol active, enrol unknown content, unsupported exercise type, validation, exclude, exclude foreign, lookup (found / excluded / not enrolled), cards (found / foreign) |
 | `ExerciseSessionControllerIT` | start (new / resume / excluded / foreign), attempt (correct incl. `և` normalization, wrong, hint, other speaker's line, completed session, foreign session, invalid answer), get session, complete (happy path with retries + hint, pending, already completed) |
 | `ExerciseQueueControllerIT` | due vs future card, no filters (null parameters), filters, excluded enrolment |
-| `ExerciseHistoryControllerIT` | completed sessions, filters |
 | `Sm2AlgorithmTest` | interval progression, reset, ease factor unchanged on failure, ease factor floor, averaging, score not a multiple of 20, empty input rejected |
 | `TypingAnswerEvaluatorTest` | exact, case, `և`/`եւ`, punctuation incl. `՞`, whitespace, typo, incomplete, mismatch, empty |
 | `JpaEntitiesIT` | `toString`/`equals`/`hashCode` of the four new entities |
@@ -578,7 +552,8 @@ code changes.
 
 ## 13. Out of Scope / Follow-ups
 
-- Display data in queue/history items (dialogue title, speaker name). Today the client fetches the
+- A list of completed sessions (history). It is a separate feature, nothing here depends on it.
+- Display data in queue items (dialogue title, speaker name). Today the client fetches the
   dialogue separately; adding a `title` field later is additive.
 - Daily limit for new cards (enrolling 30 dialogues makes 60 cards due today).
 - `phrases.transcription NOT NULL`. Transcription is optional in the save-dialogue request today,

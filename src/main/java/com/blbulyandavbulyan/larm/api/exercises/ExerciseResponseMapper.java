@@ -1,14 +1,10 @@
 package com.blbulyandavbulyan.larm.api.exercises;
 
-import java.util.List;
-import java.util.function.Function;
-
 import com.blbulyandavbulyan.larm.api.common.PageResponse;
 import com.blbulyandavbulyan.larm.exercise.AttemptResource;
 import com.blbulyandavbulyan.larm.exercise.AttemptResultResource;
 import com.blbulyandavbulyan.larm.exercise.CompletionResource;
 import com.blbulyandavbulyan.larm.exercise.DueCardResource;
-import com.blbulyandavbulyan.larm.exercise.HistoryItemResource;
 import com.blbulyandavbulyan.larm.exercise.SessionResource;
 import com.blbulyandavbulyan.larm.exercise.SessionStatusResource;
 import com.blbulyandavbulyan.larm.exercise.SubItemAttemptsResource;
@@ -91,7 +87,7 @@ class ExerciseResponseMapper {
     }
 
     QueueResponse toQueueResponse(Page<DueCardResource> page) {
-        return new QueueResponse(mapContent(page, this::toQueueItemResponse), PageResponse.from(page));
+        return new QueueResponse(page.getContent().stream().map(this::toQueueItemResponse).toList(), PageResponse.from(page));
     }
 
     private QueueResponse.QueueItemResponse toQueueItemResponse(DueCardResource card) {
@@ -106,28 +102,5 @@ class ExerciseResponseMapper {
                 .intervalDays(card.intervalDays())
                 .repetitionCount(card.repetitionCount())
                 .build();
-    }
-
-    HistoryResponse toHistoryResponse(Page<HistoryItemResource> page) {
-        return new HistoryResponse(mapContent(page, this::toHistoryItemResponse), PageResponse.from(page));
-    }
-
-    private HistoryResponse.HistoryItemResponse toHistoryItemResponse(HistoryItemResource item) {
-        return HistoryResponse.HistoryItemResponse.builder()
-                .sessionId(item.sessionId())
-                .learningCardId(item.learningCardId())
-                .learningEnrolmentId(item.learningEnrolmentId())
-                .learnableContentId(item.learnableContentId())
-                .learnableContentType(item.learnableContentType())
-                .exerciseType(item.exerciseType())
-                .speakerId(item.speakerId())
-                .startedAt(item.startedAt())
-                .completedAt(item.completedAt())
-                .aggregateScore(item.aggregateScore())
-                .build();
-    }
-
-    private static <T, R> List<R> mapContent(Page<T> page, Function<T, R> mapper) {
-        return page.getContent().stream().map(mapper).toList();
     }
 }

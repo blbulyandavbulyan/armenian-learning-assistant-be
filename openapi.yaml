@@ -8,10 +8,10 @@ servers:
 - description: Generated server url
   url: http://localhost
 tags:
-- description: "Spaced repetition queue, exercise sessions and history"
-  name: Exercises
 - description: Enrol content (dialogues) for spaced repetition study
   name: Learning enrolments
+- description: Spaced repetition queue and exercise sessions
+  name: Exercises
 - description: Endpoints for managing and retrieving media assets
   name: Assets
 - description: Endpoints for interacting with AI to generate dialoguePhrases and content
@@ -162,80 +162,6 @@ paths:
       summary: Get a dialogue by ID
       tags:
       - Dialogues
-  /exercises/history:
-    get:
-      operationId: getHistory
-      parameters:
-      - description: Return only sessions completed at or after this time; no lower
-          limit when omitted
-        in: query
-        name: from
-        required: false
-        schema:
-          type: string
-          format: date-time
-      - description: Return only sessions completed at or before this time; no upper
-          limit when omitted
-        in: query
-        name: to
-        required: false
-        schema:
-          type: string
-          format: date-time
-      - description: Return only sessions of this exercise type; all types when omitted
-        in: query
-        name: exerciseType
-        required: false
-        schema:
-          type: string
-          enum:
-          - TYPING
-      - description: Return only sessions for this type of learnable content; all
-          types when omitted
-        in: query
-        name: learnableContentType
-        required: false
-        schema:
-          type: string
-          enum:
-          - DIALOGUE
-      - description: "One-based page number, the first page is 1"
-        in: query
-        name: page
-        required: false
-        schema:
-          type: integer
-          format: int32
-          default: 1
-          description: "One-based page number, the first page is 1"
-          minimum: 1
-      - description: Page size
-        in: query
-        name: size
-        required: false
-        schema:
-          type: integer
-          format: int32
-          default: 20
-          description: Page size
-          maximum: 100
-          minimum: 1
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/History Response"
-          description: History page
-        "400":
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem Detail"
-          description: Validation failed
-      summary: "Completed sessions, newest first"
-      tags:
-      - Exercises
   /exercises/queue:
     get:
       operationId: getQueue
@@ -940,75 +866,6 @@ components:
       required:
       - id
       - name
-    History Item Response:
-      type: object
-      properties:
-        aggregateScore:
-          type: integer
-          format: int32
-          description: Session score 0-100
-        completedAt:
-          type: string
-          format: date-time
-          description: When the session was completed; null while in progress
-        exerciseType:
-          type: string
-          description: "Type of exercise, defines how answers are given and evaluated"
-          enum:
-          - TYPING
-        learnableContentId:
-          type: string
-          format: uuid
-          description: "Id of the learnable content, e.g. the dialogue id"
-        learnableContentType:
-          type: string
-          description: Type of the learnable content
-          enum:
-          - DIALOGUE
-        learningCardId:
-          type: string
-          format: uuid
-          description: Id of the spaced repetition card (one per exercise type and
-            speaker)
-        learningEnrolmentId:
-          type: string
-          format: uuid
-          description: Id of the user's enrolment of learnable content
-        sessionId:
-          type: string
-          format: uuid
-          description: Id of the exercise session
-        speakerId:
-          type: string
-          format: uuid
-          description: "Id of the speaker the user plays, present only for content\
-            \ with speakers (dialogues)"
-        startedAt:
-          type: string
-          format: date-time
-          description: When the session was started
-      required:
-      - aggregateScore
-      - completedAt
-      - exerciseType
-      - learnableContentId
-      - learnableContentType
-      - learningCardId
-      - learningEnrolmentId
-      - sessionId
-      - startedAt
-    History Response:
-      type: object
-      properties:
-        items:
-          type: array
-          items:
-            $ref: "#/components/schemas/History Item Response"
-        page:
-          $ref: "#/components/schemas/Page Response"
-      required:
-      - items
-      - page
     Learning Card Response:
       type: object
       properties:
