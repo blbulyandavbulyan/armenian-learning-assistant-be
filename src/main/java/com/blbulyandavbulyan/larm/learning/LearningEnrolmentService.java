@@ -64,7 +64,7 @@ public class LearningEnrolmentService {
                 learningEnrolmentStore.create(userId, learnableContentId, learnableContentType, now));
         enrolment.setExcludedAt(null);
         createMissingCards(enrolment, exerciseTypes, resolver, now);
-        return new EnrolmentResult(toResource(enrolment), existing.isEmpty());
+        return new EnrolmentResult(toLearningEnrolmentResource(enrolment), existing.isEmpty());
     }
 
     @Transactional
@@ -77,9 +77,8 @@ public class LearningEnrolmentService {
 
     @Transactional(readOnly = true)
     public LearningEnrolmentResource findActiveByContent(UUID userId, UUID learnableContentId, LearnableContentType learnableContentType) {
-        return learningEnrolmentStore.find(userId, learnableContentId, learnableContentType)
-                .filter(enrolment -> !enrolment.isExcluded())
-                .map(this::toResource)
+        return learningEnrolmentStore.findActive(userId, learnableContentId, learnableContentType)
+                .map(this::toLearningEnrolmentResource)
                 .orElseThrow(() -> new ActiveLearningEnrolmentNotFoundException(learnableContentId, learnableContentType));
     }
 
@@ -96,7 +95,7 @@ public class LearningEnrolmentService {
                 .orElseThrow(() -> new LearningEnrolmentNotFoundException(learningEnrolmentId));
     }
 
-    private LearningEnrolmentResource toResource(LearningEnrolment enrolment) {
+    private LearningEnrolmentResource toLearningEnrolmentResource(LearningEnrolment enrolment) {
         return LearningEnrolmentResource.from(enrolment, learningCardRepository.findExerciseTypesByLearningEnrolmentId(enrolment.getId()));
     }
 
