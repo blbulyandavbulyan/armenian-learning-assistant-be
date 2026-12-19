@@ -33,6 +33,15 @@ class LearningEnrolmentStore {
     }
 
     /**
+     * The user's enrolment for this content, unless it is excluded.
+     */
+    Optional<LearningEnrolment> findActive(UUID userId, UUID learnableContentId, LearnableContentType learnableContentType) {
+        return switch (learnableContentType) {
+            case DIALOGUE -> learningEnrolmentRepository.findActiveByUserIdAndDialogueId(userId, learnableContentId);
+        };
+    }
+
+    /**
      * Saves a new enrolment; the content must exist.
      */
     LearningEnrolment create(UUID userId, UUID learnableContentId, LearnableContentType learnableContentType, Instant enrolledAt) {

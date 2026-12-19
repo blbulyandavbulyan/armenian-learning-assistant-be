@@ -13,5 +13,12 @@ public interface LearningEnrolmentRepository extends JpaRepository<LearningEnrol
     @Query("SELECT e FROM DialogueLearningEnrolment e WHERE e.userId = :userId AND e.dialogue.id = :dialogueId")
     Optional<LearningEnrolment> findByUserIdAndDialogueId(@Param("userId") UUID userId, @Param("dialogueId") UUID dialogueId);
 
+    @Query(
+            """
+            SELECT e FROM DialogueLearningEnrolment e
+            WHERE e.userId = :userId AND e.dialogue.id = :dialogueId AND e.excludedAt IS NULL
+            """)
+    Optional<LearningEnrolment> findActiveByUserIdAndDialogueId(@Param("userId") UUID userId, @Param("dialogueId") UUID dialogueId);
+
     Optional<LearningEnrolment> findByIdAndUserId(UUID id, UUID userId);
 }
