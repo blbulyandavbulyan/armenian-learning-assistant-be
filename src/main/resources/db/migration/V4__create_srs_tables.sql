@@ -63,5 +63,4 @@ CREATE TABLE exercise_attempts
 );
 
 CREATE INDEX idx_learning_cards_enrolment_review ON learning_cards (learning_enrolment_id, next_review_at);
-CREATE INDEX idx_exercise_sessions_user_completed ON exercise_sessions (user_id, completed_at);
 CREATE INDEX idx_exercise_attempts_session ON exercise_attempts (session_id);
