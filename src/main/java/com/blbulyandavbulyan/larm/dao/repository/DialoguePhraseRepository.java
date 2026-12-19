@@ -26,9 +26,9 @@ public interface DialoguePhraseRepository extends Repository<DialoguePhrase, UUI
             """
             SELECT p.phrase AS text, p.transcription AS transcription
             FROM DialoguePhrase dp JOIN dp.phrase p
-            WHERE dp.id = :id AND dp.dialogue.id = :dialogueId
+            WHERE dp.id = :dialoguePhraseId AND dp.dialogue.id = :dialogueId
             """)
-    Optional<PhraseTextView> findPhraseText(@Param("dialogueId") UUID dialogueId, @Param("id") UUID id);
+    Optional<PhraseTextView> findPhraseText(@Param("dialogueId") UUID dialogueId, @Param("dialoguePhraseId") UUID dialoguePhraseId);
 
     /**
      * Reference for setting a relationship without loading the row, the id must exist.
