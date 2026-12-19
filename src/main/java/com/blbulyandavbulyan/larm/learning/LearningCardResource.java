@@ -6,10 +6,9 @@ import java.util.UUID;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
 import com.blbulyandavbulyan.larm.dao.entities.LearningCard;
 import lombok.Builder;
-import org.jspecify.annotations.Nullable;
 
 @Builder
-public record LearningCardResource(UUID id, UUID learningEnrolmentId, ExerciseType exerciseType, @Nullable UUID variantId,
+public record LearningCardResource(UUID id, UUID learningEnrolmentId, ExerciseType exerciseType, UUID speakerId,
                                    Instant nextReviewAt, int intervalDays, int repetitionCount, double easeFactor) {
 
     static LearningCardResource from(LearningCard card) {
@@ -17,7 +16,7 @@ public record LearningCardResource(UUID id, UUID learningEnrolmentId, ExerciseTy
                 .id(card.getId())
                 .learningEnrolmentId(card.getLearningEnrolment().getId())
                 .exerciseType(card.getExerciseType())
-                .variantId(card.getVariantId())
+                .speakerId(card.getSpeakerId())
                 .nextReviewAt(card.getNextReviewAt())
                 .intervalDays(card.getIntervalDays())
                 .repetitionCount(card.getRepetitionCount())

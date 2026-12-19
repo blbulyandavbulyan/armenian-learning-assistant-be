@@ -99,7 +99,7 @@ public class ExerciseSessionService {
         LearningCard card = session.getLearningCard();
         LearningEnrolment enrolment = card.getLearningEnrolment();
         LearnableContentResolver resolver = learnableContentResolverProvider.forType(enrolment.getLearnableContentType());
-        if (!resolver.resolveSubItemIds(enrolment.getLearnableContentId(), card.getVariantId()).contains(command.contentSubItemId())) {
+        if (!resolver.resolveSubItemIds(card).contains(command.contentSubItemId())) {
             throw new SubItemNotInSessionException(command.contentSubItemId(), sessionId);
         }
         ExpectedAnswer expected = resolver.resolveExpectedAnswer(enrolment.getLearnableContentId(), command.contentSubItemId())
@@ -189,9 +189,8 @@ public class ExerciseSessionService {
     }
 
     private List<UUID> resolveSubItemIds(LearningCard card) {
-        LearningEnrolment enrolment = card.getLearningEnrolment();
-        return learnableContentResolverProvider.forType(enrolment.getLearnableContentType())
-                .resolveSubItemIds(enrolment.getLearnableContentId(), card.getVariantId());
+        return learnableContentResolverProvider.forType(card.getLearningEnrolment().getLearnableContentType())
+                .resolveSubItemIds(card);
     }
 
     private SessionResource toResource(ExerciseSession session, LearningCard card) {
@@ -203,7 +202,7 @@ public class ExerciseSessionService {
                 .learnableContentId(enrolment.getLearnableContentId())
                 .learnableContentType(enrolment.getLearnableContentType())
                 .exerciseType(card.getExerciseType())
-                .variantId(card.getVariantId())
+                .speakerId(card.getSpeakerId())
                 .subItemIds(resolveSubItemIds(card))
                 .startedAt(session.getStartedAt())
                 .completedAt(session.getCompletedAt())

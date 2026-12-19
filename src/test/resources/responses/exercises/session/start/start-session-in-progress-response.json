@@ -5,7 +5,7 @@
   "learnableContentId": "99999999-9999-9999-9999-999999999999",
   "learnableContentType": "DIALOGUE",
   "exerciseType": "TYPING",
-  "variantId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "speakerId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
   "subItemIds": ["cccccccc-cccc-cccc-cccc-cccccccccccc", "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"],
   "startedAt": "2026-08-15T09:50:00Z",
   "completedAt": null

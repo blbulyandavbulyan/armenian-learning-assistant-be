@@ -8,11 +8,10 @@ import com.blbulyandavbulyan.larm.dao.entities.LearnableContentType;
 import com.blbulyandavbulyan.larm.dao.entities.LearningCard;
 import com.blbulyandavbulyan.larm.dao.entities.LearningEnrolment;
 import lombok.Builder;
-import org.jspecify.annotations.Nullable;
 
 @Builder
 public record DueCardResource(UUID learningCardId, UUID learningEnrolmentId, UUID learnableContentId, LearnableContentType learnableContentType,
-                              ExerciseType exerciseType, @Nullable UUID variantId, Instant nextReviewAt, int intervalDays,
+                              ExerciseType exerciseType, UUID speakerId, Instant nextReviewAt, int intervalDays,
                               int repetitionCount) {
 
     static DueCardResource from(LearningCard card) {
@@ -23,7 +22,7 @@ public record DueCardResource(UUID learningCardId, UUID learningEnrolmentId, UUI
                 .learnableContentId(enrolment.getLearnableContentId())
                 .learnableContentType(enrolment.getLearnableContentType())
                 .exerciseType(card.getExerciseType())
-                .variantId(card.getVariantId())
+                .speakerId(card.getSpeakerId())
                 .nextReviewAt(card.getNextReviewAt())
                 .intervalDays(card.getIntervalDays())
                 .repetitionCount(card.getRepetitionCount())

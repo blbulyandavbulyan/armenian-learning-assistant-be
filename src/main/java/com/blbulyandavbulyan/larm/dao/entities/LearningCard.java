@@ -22,7 +22,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.jspecify.annotations.Nullable;
 
 import static com.blbulyandavbulyan.larm.dao.entities.LazyLoadingStringConstants.LAZY_LOADING;
 
@@ -58,7 +57,8 @@ public class LearningCard {
     private ExerciseType exerciseType;
 
     /**
-     * The speaker whose lines the user practises, null if the content has no speakers.
+     * The speaker whose lines the user practises. The column allows null for future content without speakers, but every
+     * card has a speaker now.
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "speaker_id")
@@ -98,11 +98,8 @@ public class LearningCard {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    /**
-     * Id of the part of the content which is practised (the speaker), null if the content has no such parts.
-     */
-    public @Nullable UUID getVariantId() {
-        return speaker == null ? null : speaker.getId();
+    public UUID getSpeakerId() {
+        return speaker.getId();
     }
 
     @Override

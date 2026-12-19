@@ -25,9 +25,9 @@ public record LearningCardsResponse(List<LearningCardResponse> cards) {
             @Schema(description = Descriptions.EXERCISE_TYPE, requiredMode = Schema.RequiredMode.REQUIRED)
             ExerciseType exerciseType,
 
-            @Schema(description = Descriptions.VARIANT_ID)
+            @Schema(description = Descriptions.PRACTISED_SPEAKER_ID)
             @Nullable
-            UUID variantId,
+            UUID speakerId,
 
             @Schema(description = Descriptions.NEXT_REVIEW_AT, requiredMode = Schema.RequiredMode.REQUIRED)
             Instant nextReviewAt,

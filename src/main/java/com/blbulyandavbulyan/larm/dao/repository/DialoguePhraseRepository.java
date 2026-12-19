@@ -11,9 +11,6 @@ import org.springframework.data.repository.query.Param;
 
 public interface DialoguePhraseRepository extends Repository<DialoguePhrase, UUID> {
 
-    @Query("SELECT dp.id FROM DialoguePhrase dp WHERE dp.dialogue.id = :dialogueId ORDER BY dp.orderIndex ASC")
-    List<UUID> findIdsByDialogueId(@Param("dialogueId") UUID dialogueId);
-
     @Query(
             """
             SELECT dp.id FROM DialoguePhrase dp

@@ -32,9 +32,9 @@ public record SessionResponse(
         @Schema(description = Descriptions.EXERCISE_TYPE, requiredMode = Schema.RequiredMode.REQUIRED)
         ExerciseType exerciseType,
 
-        @Schema(description = Descriptions.VARIANT_ID)
+        @Schema(description = Descriptions.PRACTISED_SPEAKER_ID)
         @Nullable
-        UUID variantId,
+        UUID speakerId,
 
         @Schema(description = Descriptions.SUB_ITEM_IDS, requiredMode = Schema.RequiredMode.REQUIRED)
         List<UUID> subItemIds,

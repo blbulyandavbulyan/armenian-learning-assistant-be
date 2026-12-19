@@ -6,7 +6,7 @@
       "learnableContentId": "99999999-9999-9999-9999-999999999999",
       "learnableContentType": "DIALOGUE",
       "exerciseType": "TYPING",
-      "variantId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "speakerId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
       "nextReviewAt": "2026-08-14T00:00:00Z",
       "intervalDays": 6,
       "repetitionCount": 2

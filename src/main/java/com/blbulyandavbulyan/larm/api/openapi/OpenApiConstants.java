@@ -38,7 +38,7 @@ public interface OpenApiConstants {
         String LEARNABLE_CONTENT_ID = "Id of the learnable content, e.g. the dialogue id";
         String LEARNABLE_CONTENT_TYPE = "Type of the learnable content";
         String LEARNING_ENROLMENT_ID = "Id of the user's enrolment of learnable content";
-        String LEARNING_CARD_ID = "Id of the spaced repetition card (one per exercise type and variant)";
+        String LEARNING_CARD_ID = "Id of the spaced repetition card (one per exercise type and speaker)";
         String ENROLLED_AT = "When the user first enrolled the learnable content";
         String EXERCISE_TYPE = "Type of exercise, defines how answers are given and evaluated";
         String CHOSEN_EXERCISE_TYPES =
@@ -48,7 +48,7 @@ public interface OpenApiConstants {
                 in case the user chooses them again.\
                 """;
         String ENROLLED_EXERCISE_TYPES = "Exercise types the user practises for this learnable content";
-        String VARIANT_ID = "Part of the content practised separately; for dialogues the id of the speaker the user plays";
+        String PRACTISED_SPEAKER_ID = "Id of the speaker the user plays, present only for content with speakers (dialogues)";
         String NEXT_REVIEW_AT = "When the card is due for its next review";
         String INTERVAL_DAYS = "Current review interval in days";
         String REPETITION_COUNT = "Number of successful reviews in a row";

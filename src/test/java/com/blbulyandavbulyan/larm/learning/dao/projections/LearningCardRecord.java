@@ -11,7 +11,7 @@ import lombok.Builder;
 public record LearningCardRecord(
         UUID id,
         ExerciseType exerciseType,
-        UUID variantId,
+        UUID speakerId,
         Instant nextReviewAt,
         int intervalDays,
         double easeFactor,
@@ -20,7 +20,7 @@ public record LearningCardRecord(
         Instant updatedAt) {
 
     public LearningCardRecord(LearningCard card) {
-        this(card.getId(), card.getExerciseType(), card.getVariantId(), card.getNextReviewAt(), card.getIntervalDays(),
+        this(card.getId(), card.getExerciseType(), card.getSpeakerId(), card.getNextReviewAt(), card.getIntervalDays(),
                 card.getEaseFactor(), card.getRepetitionCount(), card.getCreatedAt(), card.getUpdatedAt());
     }
 }

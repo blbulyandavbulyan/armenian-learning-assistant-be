@@ -957,7 +957,7 @@ components:
           type: string
           format: uuid
           description: Id of the spaced repetition card (one per exercise type and
-            variant)
+            speaker)
         learningEnrolmentId:
           type: string
           format: uuid
@@ -966,15 +966,15 @@ components:
           type: string
           format: uuid
           description: Id of the exercise session
+        speakerId:
+          type: string
+          format: uuid
+          description: "Id of the speaker the user plays, present only for content\
+            \ with speakers (dialogues)"
         startedAt:
           type: string
           format: date-time
           description: When the session was started
-        variantId:
-          type: string
-          format: uuid
-          description: Part of the content practised separately; for dialogues the
-            id of the speaker the user plays
       required:
       - aggregateScore
       - completedAt
@@ -1018,7 +1018,7 @@ components:
           type: string
           format: uuid
           description: Id of the spaced repetition card (one per exercise type and
-            variant)
+            speaker)
         learningEnrolmentId:
           type: string
           format: uuid
@@ -1031,11 +1031,11 @@ components:
           type: integer
           format: int32
           description: Number of successful reviews in a row
-        variantId:
+        speakerId:
           type: string
           format: uuid
-          description: Part of the content practised separately; for dialogues the
-            id of the speaker the user plays
+          description: "Id of the speaker the user plays, present only for content\
+            \ with speakers (dialogues)"
       required:
       - easeFactor
       - exerciseType
@@ -1211,7 +1211,7 @@ components:
           type: string
           format: uuid
           description: Id of the spaced repetition card (one per exercise type and
-            variant)
+            speaker)
         learningEnrolmentId:
           type: string
           format: uuid
@@ -1224,11 +1224,11 @@ components:
           type: integer
           format: int32
           description: Number of successful reviews in a row
-        variantId:
+        speakerId:
           type: string
           format: uuid
-          description: Part of the content practised separately; for dialogues the
-            id of the speaker the user plays
+          description: "Id of the speaker the user plays, present only for content\
+            \ with speakers (dialogues)"
       required:
       - exerciseType
       - intervalDays
@@ -1430,7 +1430,7 @@ components:
           type: string
           format: uuid
           description: Id of the spaced repetition card (one per exercise type and
-            variant)
+            speaker)
         learningEnrolmentId:
           type: string
           format: uuid
@@ -1439,6 +1439,11 @@ components:
           type: string
           format: uuid
           description: Id of the exercise session
+        speakerId:
+          type: string
+          format: uuid
+          description: "Id of the speaker the user plays, present only for content\
+            \ with speakers (dialogues)"
         startedAt:
           type: string
           format: date-time
@@ -1449,11 +1454,6 @@ components:
           items:
             type: string
             format: uuid
-        variantId:
-          type: string
-          format: uuid
-          description: Part of the content practised separately; for dialogues the
-            id of the speaker the user plays
       required:
       - exerciseType
       - learnableContentId
@@ -1516,7 +1516,7 @@ components:
           type: string
           format: uuid
           description: Id of the spaced repetition card (one per exercise type and
-            variant)
+            speaker)
       required:
       - learningCardId
     Text Answer Request:

@@ -23,10 +23,10 @@ values / new optional fields**, never a changed field.
 | Term | Meaning |
 |---|---|
 | **Learnable content** | A piece of global content, e.g. a dialogue. Not owned by any user. |
-| **Variant** | A sub-scope of learnable content that is practised separately. For `DIALOGUE` the variant is the **speaker the user plays**. Content types without variants use `null`. |
+| **Speaker** | The role the user plays in a dialogue. Each speaker is practised separately. |
 | **Sub-item** | One thing the user must answer inside a session. For `DIALOGUE` it is one `dialogue_phrases` row (one line of the dialogue). |
 | **LearningEnrolment** | User-owned enrolment: "I am studying *this* learnable content". Can be soft-excluded. |
-| **LearningCard** | SM-2 scheduling state for one `(LearningEnrolment, exerciseType, variant)`. A two-speaker dialogue enrolled for `TYPING` gets two cards with independent schedules. |
+| **LearningCard** | SM-2 scheduling state for one `(LearningEnrolment, exerciseType, speaker)`. A two-speaker dialogue enrolled for `TYPING` gets two cards with independent schedules. |
 | **ExerciseSession** | One study attempt of a LearningCard, from start to completion. |
 | **ExerciseAttempt** | One evaluated answer for a sub-item inside a session. Retries are allowed; every attempt is kept. |
 
@@ -48,8 +48,8 @@ existing `StorageProvider` enum.
 Typing speaker A's lines and typing speaker B's lines are different exercises. If they shared one
 schedule, the user would always pick the easier role and the schedule would describe neither.
 So each speaker gets their own card, and a session only asks for the lines of that card's speaker.
-The card references the speaker (`speaker_id`), but the exercise code only works with its id, the
-"variant", so it doesn't depend on what the variant is.
+The API exposes it as an optional `speakerId`: every card has one now, but future content types may
+have no speakers.
 
 ### 2.4 Why a separate exercise type for speech (future)
 
@@ -94,7 +94,7 @@ Soft delete keeps `learning_cards` (and SR progress) across exclude/re-enrol cyc
 | `id` | UUID PK | |
 | `learning_enrolment_id` | UUID NOT NULL FK → learning_enrolments | |
 | `exercise_type` | VARCHAR(32) NOT NULL | `CHECK` constraint `chk_learning_cards_exercise_type` |
-| `speaker_id` | UUID NULL FK → dialogue_speakers | the variant of a `DIALOGUE` card; NULL for content without variants |
+| `speaker_id` | UUID NULL FK → dialogue_speakers | the speaker the user plays; always set for now, NULL is reserved for future content without speakers |
 | `next_review_at` | TIMESTAMPTZ NOT NULL | |
 | `interval_days` | INTEGER NOT NULL | |
 | `ease_factor` | DOUBLE PRECISION NOT NULL | `CHECK (ease_factor >= 1.3)` |
@@ -103,7 +103,7 @@ Soft delete keeps `learning_cards` (and SR progress) across exclude/re-enrol cyc
 | `updated_at` | TIMESTAMPTZ NOT NULL | last SM-2 update |
 
 `UNIQUE NULLS NOT DISTINCT (learning_enrolment_id, exercise_type, speaker_id)`: without
-`NULLS NOT DISTINCT`, two cards with a NULL variant would not conflict. Needs PostgreSQL 15+
+`NULLS NOT DISTINCT`, two cards with a NULL speaker would not conflict. Needs PostgreSQL 15+
 (docker-compose uses 16, Testcontainers uses 17).
 
 ### `exercise_sessions`
@@ -161,16 +161,16 @@ public interface LearnableContentResolver {
 
     LearnableContentType supportedType();
 
-    /** Exercise types the user can choose from for this content type (one card per chosen type and variant). */
+    /** Exercise types the user can choose from for this content type (one card per chosen type and speaker). */
     Set<ExerciseType> supportedExerciseTypes();
 
     boolean exists(UUID learnableContentId);
 
-    /** Variants practised separately; an empty list means "no variants" (one card, variant = null). */
-    List<UUID> resolveVariantIds(UUID learnableContentId);
+    /** Speakers whose lines are practised separately, never empty for existing content. */
+    List<UUID> resolveSpeakerIds(UUID learnableContentId);
 
-    /** Ordered sub-items the user must answer for the given variant (all sub-items when variant is null). */
-    List<UUID> resolveSubItemIds(UUID learnableContentId, @Nullable UUID variantId);
+    /** Ordered sub-items the user must answer when practising this card. */
+    List<UUID> resolveSubItemIds(LearningCard card);
 
     /** Expected answer for a sub-item; empty if the sub-item does not belong to the learnable content. */
     Optional<ExpectedAnswer> resolveExpectedAnswer(UUID learnableContentId, UUID contentSubItemId);
@@ -183,8 +183,8 @@ public record ExpectedAnswer(String text, @Nullable String transcription) { }
 
 | method | dialogue implementation |
 |---|---|
-| `resolveVariantIds` | speaker ids of the dialogue, ordered by `created_at, id` |
-| `resolveSubItemIds` | `dialogue_phrases.id` of that speaker, ordered by `order_index` |
+| `resolveSpeakerIds` | speaker ids of the dialogue, ordered by `created_at, id` |
+| `resolveSubItemIds` | `dialogue_phrases.id` of the card's speaker, ordered by `order_index` |
 | `resolveExpectedAnswer` | `dialogue_phrases → phrases.phrase` / `phrases.transcription`, filtered by dialogue id |
 
 `ExpectedAnswer` is internal, so a future evaluator that needs more (e.g. the reference TTS audio)
@@ -232,7 +232,7 @@ Resources of another user are reported as **404**, exactly like missing ones. Ev
   they did not choose.
 - Learnable content does not exist → `400` (`/problems/learnable-content-not-found`).
 - A type is not in `supportedExerciseTypes()` → `400` (`/problems/unsupported-exercise-types`).
-- New → `201`, creates the enrolment and one card per `chosen exercise type × variant`, each with
+- New → `201`, creates the enrolment and one card per `chosen exercise type × speaker`, each with
   `next_review_at = now`, so it is due immediately.
 - Already enrolled (active or excluded) → `200`. Clears `excluded_at` and **creates any missing
   cards** of the chosen types (e.g. when the user adds a newly released type). Existing cards
@@ -263,7 +263,7 @@ and speaker). Used on the dialogue screen: "As Anna: next review in 3 days".
     "learningCardId": "uuid",
     "learningEnrolmentId": "uuid",
     "exerciseType": "TYPING",
-    "variantId": "uuid-speaker",
+    "speakerId": "uuid-speaker",
     "nextReviewAt": "2026-08-23T00:00:00Z",
     "intervalDays": 8,
     "repetitionCount": 5,
@@ -286,7 +286,7 @@ Query params (all optional): `exerciseType`, `learnableContentType`, `page` (def
     "learnableContentId": "uuid",
     "learnableContentType": "DIALOGUE",
     "exerciseType": "TYPING",
-    "variantId": "uuid-speaker",
+    "speakerId": "uuid-speaker",
     "nextReviewAt": "2026-08-15T00:00:00Z",
     "intervalDays": 3,
     "repetitionCount": 4
@@ -316,7 +316,7 @@ or foreign card, `409` when the card's learning enrolment is excluded.
   "learnableContentId": "uuid",
   "learnableContentType": "DIALOGUE",
   "exerciseType": "TYPING",
-  "variantId": "uuid-speaker",
+  "speakerId": "uuid-speaker",
   "subItemIds": ["uuid-line-1", "uuid-line-3"],
   "startedAt": "2026-08-15T10:00:00Z",
   "completedAt": null
@@ -409,7 +409,7 @@ Completed sessions, newest first. Optional params: `from`, `to` (ISO instants, i
     "learnableContentId": "uuid",
     "learnableContentType": "DIALOGUE",
     "exerciseType": "TYPING",
-    "variantId": "uuid-speaker",
+    "speakerId": "uuid-speaker",
     "startedAt": "2026-08-15T10:00:00Z",
     "completedAt": "2026-08-15T10:12:00Z",
     "aggregateScore": 75

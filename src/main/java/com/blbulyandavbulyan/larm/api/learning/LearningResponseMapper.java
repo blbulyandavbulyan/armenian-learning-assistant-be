@@ -25,7 +25,7 @@ class LearningResponseMapper {
                         .learningCardId(card.id())
                         .learningEnrolmentId(card.learningEnrolmentId())
                         .exerciseType(card.exerciseType())
-                        .variantId(card.variantId())
+                        .speakerId(card.speakerId())
                         .nextReviewAt(card.nextReviewAt())
                         .intervalDays(card.intervalDays())
                         .repetitionCount(card.repetitionCount())
