@@ -39,8 +39,8 @@ public interface LearningCardRepository extends JpaRepository<LearningCard, UUID
             WHERE e.userId = :userId
               AND e.excludedAt IS NULL
               AND c.nextReviewAt <= :now
-              AND (:exerciseType IS NULL OR c.exerciseType = :exerciseType)
-              AND (:learnableContentType IS NULL OR e.learnableContentType = :learnableContentType)
+              AND (CAST(:exerciseType AS String) IS NULL OR c.exerciseType = :exerciseType)
+              AND (CAST(:learnableContentType AS String) IS NULL OR e.learnableContentType = :learnableContentType)
             ORDER BY c.nextReviewAt ASC, c.id ASC
             """)
     Page<LearningCard> findDueCards(@Param("userId") UUID userId,

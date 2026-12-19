@@ -42,6 +42,20 @@ class DatabaseConstraintsIT extends BaseIT {
                 .hasMessageContaining("%s_%s_check".formatted(table, column));
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "learning_enrolments, learnable_content_type",
+            "learning_cards, exercise_type",
+            "exercise_attempts, answer_type"
+    })
+    void rejectsUnknownEnumValue(String table, String column) {
+        String query = "UPDATE %s SET %s = 'UNKNOWN'".formatted(table, column);
+
+        assertThatThrownBy(() -> jdbcTemplate.update(query))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("invalid input value for enum %s: \"UNKNOWN\"".formatted(column));
+    }
+
     /**
      * These columns must have no default value, otherwise a forgotten one would be silently stored as if it was real data.
      */

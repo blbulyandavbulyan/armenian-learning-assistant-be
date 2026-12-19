@@ -49,7 +49,7 @@ entity exercise_attempts {
   id : uuid NOT NULL <<PK>>
   session_id : uuid NOT NULL <<FK>>
   dialogue_phrase_id : uuid NOT NULL <<FK>>
-  answer_type : character varying(32) NOT NULL
+  answer_type : answer_type NOT NULL
   answer_text : text
   used_hint : boolean NOT NULL
   raw_quality : integer NOT NULL
@@ -68,7 +68,7 @@ entity exercise_sessions {
 entity learning_cards {
   id : uuid NOT NULL <<PK>>
   learning_enrolment_id : uuid NOT NULL <<FK>>
-  exercise_type : character varying(32) NOT NULL
+  exercise_type : exercise_type NOT NULL
   speaker_id : uuid <<FK>>
   next_review_at : timestamp with time zone NOT NULL
   interval_days : integer NOT NULL
@@ -80,7 +80,7 @@ entity learning_cards {
 entity learning_enrolments {
   id : uuid NOT NULL <<PK>>
   user_id : uuid NOT NULL <<FK>>
-  learnable_content_type : character varying(32) NOT NULL
+  learnable_content_type : learnable_content_type NOT NULL
   dialogue_id : uuid <<FK>>
   enrolled_at : timestamp with time zone NOT NULL
   excluded_at : timestamp with time zone

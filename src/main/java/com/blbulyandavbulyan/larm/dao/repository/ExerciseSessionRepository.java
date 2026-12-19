@@ -42,8 +42,8 @@ public interface ExerciseSessionRepository extends JpaRepository<ExerciseSession
               AND s.completedAt IS NOT NULL
               AND (CAST(:from AS java.time.Instant) IS NULL OR s.completedAt >= :from)
               AND (CAST(:to AS java.time.Instant) IS NULL OR s.completedAt <= :to)
-              AND (:exerciseType IS NULL OR c.exerciseType = :exerciseType)
-              AND (:learnableContentType IS NULL OR e.learnableContentType = :learnableContentType)
+              AND (CAST(:exerciseType AS String) IS NULL OR c.exerciseType = :exerciseType)
+              AND (CAST(:learnableContentType AS String) IS NULL OR e.learnableContentType = :learnableContentType)
             ORDER BY s.completedAt DESC, s.id ASC
             """,
             countQuery =
@@ -53,8 +53,8 @@ public interface ExerciseSessionRepository extends JpaRepository<ExerciseSession
                       AND s.completedAt IS NOT NULL
                       AND (CAST(:from AS java.time.Instant) IS NULL OR s.completedAt >= :from)
                       AND (CAST(:to AS java.time.Instant) IS NULL OR s.completedAt <= :to)
-                      AND (:exerciseType IS NULL OR c.exerciseType = :exerciseType)
-                      AND (:learnableContentType IS NULL OR e.learnableContentType = :learnableContentType)
+                      AND (CAST(:exerciseType AS String) IS NULL OR c.exerciseType = :exerciseType)
+                      AND (CAST(:learnableContentType AS String) IS NULL OR e.learnableContentType = :learnableContentType)
                     """)
     Page<ExerciseSession> findCompleted(@Param("userId") UUID userId,
                                         @Param("from") @Nullable Instant from,

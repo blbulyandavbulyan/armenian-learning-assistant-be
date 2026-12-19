@@ -1,13 +1,16 @@
+CREATE TYPE learnable_content_type AS ENUM ('DIALOGUE');
+CREATE TYPE exercise_type AS ENUM ('TYPING');
+CREATE TYPE answer_type AS ENUM ('TEXT');
+
 CREATE TABLE learning_enrolments
 (
     id                     UUID PRIMARY KEY,
     user_id                UUID                     NOT NULL REFERENCES users (id),
-    learnable_content_type VARCHAR(32)              NOT NULL,
+    learnable_content_type learnable_content_type   NOT NULL,
     -- every content type has its own column, only the one matching the type is filled
     dialogue_id            UUID REFERENCES dialogues (id),
     enrolled_at            TIMESTAMP WITH TIME ZONE NOT NULL,
     excluded_at            TIMESTAMP WITH TIME ZONE,
-    CONSTRAINT chk_learning_enrolments_learnable_content_type CHECK (learnable_content_type IN ('DIALOGUE')),
     CONSTRAINT chk_learning_enrolments_dialogue CHECK ((learnable_content_type = 'DIALOGUE') = (dialogue_id IS NOT NULL)),
     CONSTRAINT uq_learning_enrolments_user_dialogue UNIQUE (user_id, dialogue_id)
 );
@@ -16,7 +19,7 @@ CREATE TABLE learning_cards
 (
     id                    UUID PRIMARY KEY,
     learning_enrolment_id UUID                     NOT NULL REFERENCES learning_enrolments (id),
-    exercise_type         VARCHAR(32)              NOT NULL,
+    exercise_type         exercise_type            NOT NULL,
     -- the role the user plays; NULL for content without roles
     speaker_id            UUID REFERENCES dialogue_speakers (id),
     next_review_at        TIMESTAMP WITH TIME ZONE NOT NULL,
@@ -25,7 +28,6 @@ CREATE TABLE learning_cards
     repetition_count      INTEGER                  NOT NULL CHECK (repetition_count >= 0),
     created_at            TIMESTAMP WITH TIME ZONE NOT NULL,
     updated_at            TIMESTAMP WITH TIME ZONE NOT NULL,
-    CONSTRAINT chk_learning_cards_exercise_type CHECK (exercise_type IN ('TYPING')),
     CONSTRAINT uq_learning_cards_enrolment_exercise_speaker UNIQUE NULLS NOT DISTINCT (learning_enrolment_id, exercise_type, speaker_id)
 );
 
@@ -50,14 +52,13 @@ CREATE TABLE exercise_attempts
     id                  UUID PRIMARY KEY,
     session_id          UUID                     NOT NULL REFERENCES exercise_sessions (id),
     dialogue_phrase_id  UUID                     NOT NULL REFERENCES dialogue_phrases (id),
-    answer_type         VARCHAR(32)              NOT NULL,
+    answer_type         answer_type              NOT NULL,
     answer_text         TEXT,
     used_hint           BOOLEAN                  NOT NULL,
     raw_quality         INTEGER                  NOT NULL CHECK (raw_quality BETWEEN 0 AND 5),
     quality             INTEGER                  NOT NULL CHECK (quality BETWEEN 0 AND 5),
     correct             BOOLEAN                  NOT NULL,
     evaluated_at        TIMESTAMP WITH TIME ZONE NOT NULL,
-    CONSTRAINT chk_exercise_attempts_answer_type CHECK (answer_type IN ('TEXT')),
     CONSTRAINT chk_exercise_attempts_text_answer CHECK (answer_type <> 'TEXT' OR answer_text IS NOT NULL)
 );
 

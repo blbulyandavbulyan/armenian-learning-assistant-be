@@ -18,6 +18,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /**
  * "I am studying this dialogue": created when a user adds a piece of content to their studies.
@@ -50,6 +52,7 @@ public abstract class LearningEnrolment {
      */
     @Setter(AccessLevel.NONE)
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "learnable_content_type", nullable = false, insertable = false, updatable = false)
     private LearnableContentType learnableContentType;
 
