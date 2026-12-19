@@ -1,12 +1,20 @@
 package com.blbulyandavbulyan.larm.dao.entities;
 
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.BaseIT;
 import jakarta.persistence.EntityManager;
+import jakarta.validation.ConstraintViolationException;
 import org.assertj.core.api.SoftAssertions;
+import org.hibernate.Hibernate;
 import org.hibernate.LazyInitializationException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.PropertyAccessorFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlMergeMode;
@@ -14,20 +22,32 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import static com.blbulyandavbulyan.larm.srs.SrsTestData.CARD_A_ID;
+import static com.blbulyandavbulyan.larm.srs.SrsTestData.DIALOGUE_ID;
+import static com.blbulyandavbulyan.larm.srs.SrsTestData.FIRST_ATTEMPT_ID;
+import static com.blbulyandavbulyan.larm.srs.SrsTestData.IN_PROGRESS_SESSION_ID;
+import static com.blbulyandavbulyan.larm.srs.SrsTestData.LEARNING_ENROLMENT_ID;
+import static com.blbulyandavbulyan.larm.srs.SrsTestData.LINE_1_ID;
+import static com.blbulyandavbulyan.larm.srs.SrsTestData.SPEAKER_A_ID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * This test class is intentionally written to prevent stupid and dumb bugs in JPA entities,
  * {@link org.hibernate.LazyInitializationException}, {@link StackOverflowError} and so on.
- * The {@link Transactional} with propogation = NOT_SUPPORTED here is intentionally,
+ * The {@link Transactional} with propagation = NOT_SUPPORTED here is intentionally,
  *  so that if we add it for some unknown reason on the parent class,
  *  this test won't become useless, which passes no matter what.
  **/
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @Sql(scripts = {
         "/sql-test-scripts/drop-all-data-after-test.sql",
-        "/sql-test-scripts/insert-dialogue.sql"
+        "/sql-test-scripts/insert-dialogue.sql",
+        "/sql-test-scripts/srs/insert-test-user.sql",
+        "/sql-test-scripts/srs/insert-active-learning-enrolment.sql",
+        "/sql-test-scripts/srs/insert-in-progress-session.sql",
+        "/sql-test-scripts/srs/insert-first-line-attempts.sql"
 }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
 class JpaEntitiesIT extends BaseIT {
@@ -77,6 +97,7 @@ class JpaEntitiesIT extends BaseIT {
         }).doesNotThrowAnyException();
     }
 
+    @SuppressWarnings("ResultOfMethodCallIgnored")
     @Test
     void dialogueLazyLoading() {
         Dialogue dialogue = transactionTemplate.execute(_ ->
@@ -145,11 +166,10 @@ class JpaEntitiesIT extends BaseIT {
         Phrase phrase = transactionTemplate.execute(_ ->
                 entityManager.find(Phrase.class, UUID.fromString("11111111-1111-1111-1111-111111111111")));
 
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThatThrownBy(() -> phrase.getMediaSet().size())
-                    .as("MediaSet collection must be LAZY loaded")
-                    .isInstanceOf(LazyInitializationException.class);
-        });
+        Set<Media> mediaSet = phrase.getMediaSet();
+        assertThatThrownBy(mediaSet::size)
+                .as("MediaSet collection must be LAZY loaded")
+                .isInstanceOf(LazyInitializationException.class);
     }
 
     @Test
@@ -196,11 +216,11 @@ class JpaEntitiesIT extends BaseIT {
         Media media = transactionTemplate.execute(_ ->
                 entityManager.find(Media.class, UUID.fromString("88888888-1111-1111-1111-111111111111")));
 
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThatThrownBy(() -> media.getPhrase().getPhrase())
-                    .as("Phrase property must be LAZY loaded")
-                    .isInstanceOf(LazyInitializationException.class);
-        });
+        Phrase phrase = media.getPhrase();
+        // noinspection ResultOfMethodCallIgnored
+        assertThatThrownBy(phrase::getPhrase)
+                .as("Phrase property must be LAZY loaded")
+                .isInstanceOf(LazyInitializationException.class);
     }
 
     @Test
@@ -242,6 +262,7 @@ class JpaEntitiesIT extends BaseIT {
         }).doesNotThrowAnyException();
     }
 
+    @SuppressWarnings("ResultOfMethodCallIgnored")
     @Test
     void dialogueSpeakerLazyLoading() {
         DialogueSpeaker speaker = transactionTemplate.execute(_ ->
@@ -299,6 +320,7 @@ class JpaEntitiesIT extends BaseIT {
         }).doesNotThrowAnyException();
     }
 
+    @SuppressWarnings("ResultOfMethodCallIgnored")
     @Test
     void dialoguePhraseLazyLoading() {
         DialoguePhrase dialoguePhrase = transactionTemplate.execute(_ ->
@@ -363,11 +385,11 @@ class JpaEntitiesIT extends BaseIT {
         DialogueTitleTranslation translation = transactionTemplate.execute(_ ->
                 entityManager.find(DialogueTitleTranslation.class, UUID.fromString("77777777-1111-1111-1111-111111111111")));
 
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThatThrownBy(() -> translation.getDialogue().getCreatedAt())
-                    .as("Dialogue property must be LAZY loaded")
-                    .isInstanceOf(LazyInitializationException.class);
-        });
+        Dialogue dialogue = translation.getDialogue();
+        // noinspection ResultOfMethodCallIgnored
+        assertThatThrownBy(dialogue::getCreatedAt)
+                .as("Dialogue property must be LAZY loaded")
+                .isInstanceOf(LazyInitializationException.class);
     }
 
     @Test
@@ -413,11 +435,11 @@ class JpaEntitiesIT extends BaseIT {
         DialogueSpeakerTranslation translation = transactionTemplate.execute(_ ->
                 entityManager.find(DialogueSpeakerTranslation.class, UUID.fromString("77777777-2222-2222-2222-222222222222")));
 
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThatThrownBy(() -> translation.getDialogueSpeaker().getCreatedAt())
-                    .as("DialogueSpeaker property must be LAZY loaded")
-                    .isInstanceOf(LazyInitializationException.class);
-        });
+        DialogueSpeaker dialogueSpeaker = translation.getDialogueSpeaker();
+        // noinspection ResultOfMethodCallIgnored
+        assertThatThrownBy(dialogueSpeaker::getCreatedAt)
+                .as("DialogueSpeaker property must be LAZY loaded")
+                .isInstanceOf(LazyInitializationException.class);
     }
 
     @Test
@@ -462,12 +484,239 @@ class JpaEntitiesIT extends BaseIT {
     void dialoguePhraseTranslationLazyLoading() {
         DialoguePhraseTranslation translation = transactionTemplate.execute(_ ->
                 entityManager.find(DialoguePhraseTranslation.class, UUID.fromString("77777777-4444-4444-4444-444444444444")));
+        DialoguePhrase dialoguePhrase = translation.getDialoguePhrase();
+        // noinspection ResultOfMethodCallIgnored
+        assertThatThrownBy(dialoguePhrase::getOrderIndex)
+                .as("DialoguePhrase property must be LAZY loaded")
+                .isInstanceOf(LazyInitializationException.class);
+    }
 
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThatThrownBy(() -> translation.getDialoguePhrase().getOrderIndex())
-                    .as("DialoguePhrase property must be LAZY loaded")
+    @Test
+    void learningEnrolmentToString() {
+        LearningEnrolment enrolment = transactionTemplate.execute(_ -> entityManager.find(LearningEnrolment.class, LEARNING_ENROLMENT_ID));
+
+        assertThatCode(() -> assertThat(enrolment.toString()).contains("LearningEnrolment{id=" + LEARNING_ENROLMENT_ID))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void learningEnrolmentEquals() {
+        LearningEnrolment first = transactionTemplate.execute(_ -> entityManager.find(LearningEnrolment.class, LEARNING_ENROLMENT_ID));
+        LearningEnrolment second = transactionTemplate.execute(_ -> entityManager.find(LearningEnrolment.class, LEARNING_ENROLMENT_ID));
+
+        assertThatCode(() -> {
+            assertThat(first).isEqualTo(second);
+            assertThat(first).isNotEqualTo(new DialogueLearningEnrolment());
+            assertThat(new DialogueLearningEnrolment()).isNotEqualTo(new DialogueLearningEnrolment());
+        }).doesNotThrowAnyException();
+    }
+
+    @Test
+    void learningEnrolmentHashCode() {
+        LearningEnrolment enrolment = transactionTemplate.execute(_ -> entityManager.find(LearningEnrolment.class, LEARNING_ENROLMENT_ID));
+
+        assertThat(enrolment).hasSameHashCodeAs("LearningEnrolment");
+    }
+
+    @Test
+    void learningEnrolment_isLoadedAsSubclassOfItsContentType() {
+        LearningEnrolment enrolment = transactionTemplate.execute(_ -> entityManager.find(LearningEnrolment.class, LEARNING_ENROLMENT_ID));
+
+        assertThat(enrolment).isInstanceOfSatisfying(DialogueLearningEnrolment.class, dialogueEnrolment -> {
+            Dialogue dialogue = dialogueEnrolment.getDialogue();
+            assertThat(dialogueEnrolment.getLearnableContentId()).isEqualTo(DIALOGUE_ID);
+            assertThatThrownBy(dialogue::getCreatedAt)
+                    .as("Dialogue property must be LAZY loaded")
                     .isInstanceOf(LazyInitializationException.class);
         });
     }
 
+    /**
+     * A lazy enrolment is a proxy of the base class, so it must still find the content id through the subclass.
+     */
+    @Test
+    void learningEnrolment_lazyProxyResolvesContentId() {
+        transactionTemplate.executeWithoutResult(_ -> {
+            LearningEnrolment enrolment = entityManager.find(LearningCard.class, CARD_A_ID).getLearningEnrolment();
+
+            assertThat(Hibernate.isInitialized(enrolment)).isFalse();
+            assertThat(enrolment.getLearnableContentId()).isEqualTo(DIALOGUE_ID);
+        });
+    }
+
+    @Test
+    void learningCardToString() {
+        LearningCard card = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, CARD_A_ID));
+
+        assertThatCode(() -> assertThat(card.toString())
+                .contains("LearningCard{id=" + CARD_A_ID)
+                .contains("(LAZY LOADING)"))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void learningCardEquals() {
+        LearningCard first = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, CARD_A_ID));
+        LearningCard second = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, CARD_A_ID));
+
+        assertThatCode(() -> {
+            assertThat(first).isEqualTo(second);
+            assertThat(first).isNotEqualTo(new LearningCard());
+            assertThat(new LearningCard()).isNotEqualTo(new LearningCard());
+        }).doesNotThrowAnyException();
+    }
+
+    @Test
+    void learningCardHashCode() {
+        LearningCard card = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, CARD_A_ID));
+
+        assertThat(card).hasSameHashCodeAs("LearningCard");
+    }
+
+    @Test
+    void learningCardLazyLoading() {
+        LearningCard card = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, CARD_A_ID));
+        DialogueSpeaker speaker = card.getSpeaker();
+
+        assertThat(card.getSpeakerId()).isEqualTo(SPEAKER_A_ID);
+        assertThatThrownBy(speaker::getCreatedAt)
+                .as("Speaker property must be LAZY loaded")
+                .isInstanceOf(LazyInitializationException.class);
+    }
+
+    @Test
+    void exerciseSessionToString() {
+        ExerciseSession session = transactionTemplate.execute(_ -> entityManager.find(ExerciseSession.class, IN_PROGRESS_SESSION_ID));
+
+        assertThatCode(() -> assertThat(session.toString())
+                .contains("ExerciseSession{id=" + IN_PROGRESS_SESSION_ID)
+                .contains("(LAZY LOADING)"))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void exerciseSessionEquals() {
+        ExerciseSession first = transactionTemplate.execute(_ -> entityManager.find(ExerciseSession.class, IN_PROGRESS_SESSION_ID));
+        ExerciseSession second = transactionTemplate.execute(_ -> entityManager.find(ExerciseSession.class, IN_PROGRESS_SESSION_ID));
+
+        assertThatCode(() -> {
+            assertThat(first).isEqualTo(second);
+            assertThat(first).isNotEqualTo(new ExerciseSession());
+            assertThat(new ExerciseSession()).isNotEqualTo(new ExerciseSession());
+        }).doesNotThrowAnyException();
+    }
+
+    @Test
+    void exerciseSessionHashCode() {
+        ExerciseSession session = transactionTemplate.execute(_ -> entityManager.find(ExerciseSession.class, IN_PROGRESS_SESSION_ID));
+
+        assertThat(session).hasSameHashCodeAs("ExerciseSession");
+    }
+
+    @Test
+    void exerciseSessionLazyLoading() {
+        ExerciseSession session = transactionTemplate.execute(_ -> entityManager.find(ExerciseSession.class, IN_PROGRESS_SESSION_ID));
+
+        List<ExerciseAttempt> attempts = session.getAttempts();
+        assertThatThrownBy(attempts::size)
+                .as("Attempts collection must be LAZY loaded")
+                .isInstanceOf(LazyInitializationException.class);
+    }
+
+    @Test
+    void exerciseAttemptToString() {
+        ExerciseAttempt attempt = transactionTemplate.execute(_ -> entityManager.find(ExerciseAttempt.class, FIRST_ATTEMPT_ID));
+
+        assertThatCode(() -> assertThat(attempt.toString())
+                .contains("ExerciseAttempt{id=" + FIRST_ATTEMPT_ID)
+                .contains("(LAZY LOADING)"))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void exerciseAttemptEquals() {
+        ExerciseAttempt first = transactionTemplate.execute(_ -> entityManager.find(ExerciseAttempt.class, FIRST_ATTEMPT_ID));
+        ExerciseAttempt second = transactionTemplate.execute(_ -> entityManager.find(ExerciseAttempt.class, FIRST_ATTEMPT_ID));
+
+        assertThatCode(() -> {
+            assertThat(first).isEqualTo(second);
+            assertThat(first).isNotEqualTo(new ExerciseAttempt());
+            assertThat(new ExerciseAttempt()).isNotEqualTo(new ExerciseAttempt());
+        }).doesNotThrowAnyException();
+    }
+
+    @Test
+    void exerciseAttemptHashCode() {
+        ExerciseAttempt attempt = transactionTemplate.execute(_ -> entityManager.find(ExerciseAttempt.class, FIRST_ATTEMPT_ID));
+
+        assertThat(attempt).hasSameHashCodeAs("ExerciseAttempt");
+    }
+
+    @Test
+    void exerciseAttemptLazyLoading() {
+        ExerciseAttempt attempt = transactionTemplate.execute(_ -> entityManager.find(ExerciseAttempt.class, FIRST_ATTEMPT_ID));
+        DialoguePhrase dialoguePhrase = attempt.getDialoguePhrase();
+
+        assertThat(attempt.getContentSubItemId()).isEqualTo(LINE_1_ID);
+        assertThatThrownBy(dialoguePhrase::getOrderIndex)
+                .as("DialoguePhrase property must be LAZY loaded")
+                .isInstanceOf(LazyInitializationException.class);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "rawQuality, -1",
+            "rawQuality, 6",
+            "quality, -1",
+            "quality, 6"
+    })
+    void exerciseAttempt_rejectsValueOutOfRange(String property, String value) {
+        assertEntityRejects(ExerciseAttempt.class, FIRST_ATTEMPT_ID, property, value);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"rawQuality", "quality", "usedHint", "correct"})
+    void exerciseAttempt_rejectsMissingValue(String property) {
+        assertEntityRejects(ExerciseAttempt.class, FIRST_ATTEMPT_ID, property, null);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"-1", "101"})
+    void exerciseSession_rejectsScoreOutOfRange(String value) {
+        assertEntityRejects(ExerciseSession.class, IN_PROGRESS_SESSION_ID, "aggregateScore", value);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "intervalDays, -1",
+            "repetitionCount, -1",
+            "easeFactor, 1.29"
+    })
+    void learningCard_rejectsValueOutOfRange(String property, String value) {
+        assertEntityRejects(LearningCard.class, CARD_A_ID, property, value);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"intervalDays", "repetitionCount", "easeFactor"})
+    void learningCard_rejectsMissingScheduleValue(String property) {
+        assertEntityRejects(LearningCard.class, CARD_A_ID, property, null);
+    }
+
+    @Test
+    void learningCard_acceptsMinimumEaseFactor() {
+        transactionTemplate.executeWithoutResult(_ -> entityManager.find(LearningCard.class, CARD_A_ID).setEaseFactor(1.3));
+
+        LearningCard card = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, CARD_A_ID));
+        assertThat(card.getEaseFactor()).isEqualTo(1.3);
+    }
+
+    private void assertEntityRejects(Class<?> entityClass, UUID id, String property, String value) {
+        assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(_ -> {
+            PropertyAccessorFactory.forBeanPropertyAccess(entityManager.find(entityClass, id)).setPropertyValue(property, value);
+            entityManager.flush();
+        })).isInstanceOfSatisfying(ConstraintViolationException.class, exception ->
+                assertThat(exception.getConstraintViolations())
+                        .singleElement()
+                        .satisfies(violation -> assertThat(violation.getPropertyPath()).hasToString(property)));
+    }
 }

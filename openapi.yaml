@@ -8,6 +8,10 @@ servers:
 - description: Generated server url
   url: http://localhost
 tags:
+- description: "Spaced repetition queue, exercise sessions and history"
+  name: Exercises
+- description: Enrol content (dialogues) for spaced repetition study
+  name: Learning enrolments
 - description: Endpoints for managing and retrieving media assets
   name: Assets
 - description: Endpoints for interacting with AI to generate dialoguePhrases and content
@@ -158,8 +162,399 @@ paths:
       summary: Get a dialogue by ID
       tags:
       - Dialogues
+  /exercises/history:
+    get:
+      operationId: getHistory
+      parameters:
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: exerciseType
+        required: false
+        schema:
+          type: string
+          enum:
+          - TYPING
+      - in: query
+        name: learnableContentType
+        required: false
+        schema:
+          type: string
+          enum:
+          - DIALOGUE
+      - description: "One-based page number, the first page is 1"
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+          description: "One-based page number, the first page is 1"
+          minimum: 1
+      - description: Page size
+        in: query
+        name: size
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          description: Page size
+          maximum: 100
+          minimum: 1
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/History Response"
+          description: History page
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem Detail"
+          description: Validation failed
+      summary: "Completed sessions, newest first"
+      tags:
+      - Exercises
+  /exercises/queue:
+    get:
+      operationId: getQueue
+      parameters:
+      - in: query
+        name: exerciseType
+        required: false
+        schema:
+          type: string
+          enum:
+          - TYPING
+      - in: query
+        name: learnableContentType
+        required: false
+        schema:
+          type: string
+          enum:
+          - DIALOGUE
+      - description: "One-based page number, the first page is 1"
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+          description: "One-based page number, the first page is 1"
+          minimum: 1
+      - description: Page size
+        in: query
+        name: size
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          description: Page size
+          maximum: 100
+          minimum: 1
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Queue Response"
+          description: Queue page
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem Detail"
+          description: Validation failed
+      summary: "Cards due for review, oldest due first"
+      tags:
+      - Exercises
+  /exercises/sessions:
+    post:
+      operationId: startSession
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Start Session Request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session Response"
+          description: Open session resumed
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session Response"
+          description: Session created
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem Detail"
+          description: "Validation failed, or card not found (problem type /problems/learning-card-not-found)"
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem Detail"
+          description: Learning enrolment is excluded (/problems/learning-enrolment-excluded)
+      summary: "Start a session for a card, or resume its open session"
+      tags:
+      - Exercises
+  /exercises/sessions/{sessionId}:
+    get:
+      operationId: getSession
+      parameters:
+      - in: path
+        name: sessionId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session Status Response"
+          description: Found
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem Detail"
+          description: Session not found (/problems/exercise-session-not-found)
+      summary: "Session state with all attempts, for resuming after a restart"
+      tags:
+      - Exercises
+  /exercises/sessions/{sessionId}/attempts:
+    post:
+      operationId: submitAttempt
+      parameters:
+      - in: path
+        name: sessionId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Attempt Request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Attempt Response"
+          description: Evaluated
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem Detail"
+          description: "Validation failed, or sub-item not part of the session (/problems/sub-item-not-in-session)"
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem Detail"
+          description: Session not found (/problems/exercise-session-not-found)
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem Detail"
+          description: Session completed (/problems/exercise-session-completed)
+      summary: Evaluate one answer; retries of the same sub-item are allowed
+      tags:
+      - Exercises
+  /exercises/sessions/{sessionId}/complete:
+    post:
+      operationId: completeSession
+      parameters:
+      - in: path
+        name: sessionId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Complete Session Response"
+          description: Completed
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem Detail"
+          description: Session not found (/problems/exercise-session-not-found)
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem Detail"
+          description: "Sub-items without attempts (/problems/pending-sub-items),\
+            \ nothing to answer (/problems/nothing-to-answer), or already completed\
+            \ (/problems/exercise-session-completed)"
+      summary: Complete the session and schedule the next review
+      tags:
+      - Exercises
+  /learning-enrolments:
+    get:
+      operationId: findByContent
+      parameters:
+      - in: query
+        name: learnableContentId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: learnableContentType
+        required: true
+        schema:
+          type: string
+          enum:
+          - DIALOGUE
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Learning Enrolment Response"
+          description: Found
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem Detail"
+          description: Not enrolled or excluded (/problems/active-learning-enrolment-not-found)
+      summary: Find the active learning enrolment of learnable content
+      tags:
+      - Learning enrolments
+    post:
+      description: "Enrols the learnable content and creates one card per chosen exercise\
+        \ type and speaker, due immediately. Enrolling again updates the existing\
+        \ enrolment, and re-activates it if it was excluded."
+      operationId: enrol
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Create Learning Enrolment Request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Learning Enrolment Response"
+          description: "Already enrolled, re-activated"
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Learning Enrolment Response"
+          description: Enrolled
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem Detail"
+          description: "Validation failed, learnable content not found (/problems/learnable-content-not-found),\
+            \ or exercise types not supported by it (/problems/unsupported-exercise-types)"
+      summary: Enrol learnable content
+      tags:
+      - Learning enrolments
+  /learning-enrolments/{learningEnrolmentId}:
+    delete:
+      operationId: exclude
+      parameters:
+      - in: path
+        name: learningEnrolmentId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: Excluded
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem Detail"
+          description: Learning enrolment not found (/problems/learning-enrolment-not-found)
+      summary: Exclude a learning enrolment from studying; progress is kept
+      tags:
+      - Learning enrolments
+  /learning-enrolments/{learningEnrolmentId}/cards:
+    get:
+      operationId: getCards
+      parameters:
+      - in: path
+        name: learningEnrolmentId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Learning Cards Response"
+          description: Found
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem Detail"
+          description: Learning enrolment not found (/problems/learning-enrolment-not-found)
+      summary: Get the spaced repetition cards of a learning enrolment
+      tags:
+      - Learning enrolments
 components:
   schemas:
+    Answer Request:
+      description: The answer; the type field selects the kind of answer
+      discriminator:
+        mapping:
+          TEXT: "#/components/schemas/Text Answer Request"
+        propertyName: type
+      oneOf:
+      - $ref: "#/components/schemas/Text Answer Request"
+      properties:
+        type:
+          type: string
+      required:
+      - type
     Asset Response:
       type: object
       properties:
@@ -174,6 +569,132 @@ components:
       required:
       - contentType
       - url
+    Attempt History Response:
+      type: object
+      properties:
+        answerText:
+          type: string
+          description: The typed text
+        answerType:
+          type: string
+          description: Kind of answer
+          enum:
+          - TEXT
+        attemptId:
+          type: string
+          format: uuid
+          description: Id of the attempt
+        correct:
+          type: boolean
+          description: Whether the answer matched the expected answer exactly (independent
+            of hints)
+        evaluatedAt:
+          type: string
+          format: date-time
+          description: When the attempt was evaluated
+        quality:
+          type: integer
+          format: int32
+          description: SM-2 quality 0-5 after the hint penalty
+        usedHint:
+          type: boolean
+          description: Whether the user looked at a hint; lowers the quality by one
+      required:
+      - answerType
+      - attemptId
+      - correct
+      - evaluatedAt
+      - quality
+      - usedHint
+    Attempt Request:
+      type: object
+      properties:
+        answer:
+          $ref: "#/components/schemas/Answer Request"
+          description: The answer; the type field selects the kind of answer
+        contentSubItemId:
+          type: string
+          format: uuid
+          description: Id of the sub-item being answered; for dialogues the dialogue
+            phrase id
+        usedHint:
+          type: boolean
+          description: Whether the user looked at a hint; lowers the quality by one
+      required:
+      - answer
+      - contentSubItemId
+    Attempt Response:
+      type: object
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+          description: Id of the attempt
+        contentSubItemId:
+          type: string
+          format: uuid
+          description: Id of the sub-item being answered; for dialogues the dialogue
+            phrase id
+        correct:
+          type: boolean
+          description: Whether the answer matched the expected answer exactly (independent
+            of hints)
+        expectedText:
+          type: string
+          description: "Correct answer, only present when the answer was not correct"
+        quality:
+          type: integer
+          format: int32
+          description: SM-2 quality 0-5 after the hint penalty
+        usedHint:
+          type: boolean
+          description: Whether the user looked at a hint; lowers the quality by one
+      required:
+      - attemptId
+      - contentSubItemId
+      - correct
+      - quality
+      - usedHint
+    Attempted Sub Item Response:
+      type: object
+      properties:
+        attempts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Attempt History Response"
+        contentSubItemId:
+          type: string
+          format: uuid
+          description: Id of the sub-item being answered; for dialogues the dialogue
+            phrase id
+      required:
+      - attempts
+      - contentSubItemId
+    Card Update Response:
+      type: object
+      properties:
+        easeFactor:
+          type: number
+          format: double
+          description: SM-2 ease factor (minimum 1.3); higher means intervals grow
+            faster
+        nextIntervalDays:
+          type: integer
+          format: int32
+          description: Review interval in days after this session
+        nextReviewAt:
+          type: string
+          format: date-time
+          description: When the card is due for its next review
+        previousIntervalDays:
+          type: integer
+          format: int32
+          description: Review interval in days before this session
+      required:
+      - easeFactor
+      - nextIntervalDays
+      - nextReviewAt
+      - previousIntervalDays
     Chat Request:
       type: object
       properties:
@@ -203,6 +724,56 @@ components:
       required:
       - isoLanguageCode
       - translationText
+    Complete Session Response:
+      type: object
+      properties:
+        aggregateScore:
+          type: integer
+          format: int32
+          description: Session score 0-100
+        cardUpdate:
+          $ref: "#/components/schemas/Card Update Response"
+        completedAt:
+          type: string
+          format: date-time
+          description: When the session was completed; null while in progress
+        sessionId:
+          type: string
+          format: uuid
+          description: Id of the exercise session
+      required:
+      - aggregateScore
+      - cardUpdate
+      - completedAt
+      - sessionId
+    Create Learning Enrolment Request:
+      type: object
+      properties:
+        exerciseTypes:
+          type: array
+          description: "Complete list of exercise types the user wants to practise;\
+            \ must be supported by the learnable content type. When enrolling again,\
+            \ types left out are no longer practised, but their progress is saved\
+            \ in case the user chooses them again."
+          items:
+            type: string
+            enum:
+            - TYPING
+          minItems: 1
+          uniqueItems: true
+        learnableContentId:
+          type: string
+          format: uuid
+          description: "Id of the learnable content, e.g. the dialogue id"
+        learnableContentType:
+          type: string
+          description: Type of the learnable content
+          enum:
+          - DIALOGUE
+      required:
+      - exerciseTypes
+      - learnableContentId
+      - learnableContentType
     Dialogue Chat Response:
       type: object
       properties:
@@ -302,6 +873,11 @@ components:
     Get Dialogue Phrase Response:
       type: object
       properties:
+        id:
+          type: string
+          format: uuid
+          description: "Id of this line of the dialogue (dialogue phrase), used as\
+            \ sub-item id in exercises"
         phrase:
           $ref: "#/components/schemas/Phrase Response"
         speakerId:
@@ -311,6 +887,7 @@ components:
           examples:
           - 519f4266-17c2-46fc-a761-f0ef0021e4f1
       required:
+      - id
       - phrase
       - speakerId
     Get Dialogue Response:
@@ -351,6 +928,182 @@ components:
       required:
       - id
       - name
+    History Item Response:
+      type: object
+      properties:
+        aggregateScore:
+          type: integer
+          format: int32
+          description: Session score 0-100
+        completedAt:
+          type: string
+          format: date-time
+          description: When the session was completed; null while in progress
+        exerciseType:
+          type: string
+          description: "Type of exercise, defines how answers are given and evaluated"
+          enum:
+          - TYPING
+        learnableContentId:
+          type: string
+          format: uuid
+          description: "Id of the learnable content, e.g. the dialogue id"
+        learnableContentType:
+          type: string
+          description: Type of the learnable content
+          enum:
+          - DIALOGUE
+        learningCardId:
+          type: string
+          format: uuid
+          description: Id of the spaced repetition card (one per exercise type and
+            speaker)
+        learningEnrolmentId:
+          type: string
+          format: uuid
+          description: Id of the user's enrolment of learnable content
+        sessionId:
+          type: string
+          format: uuid
+          description: Id of the exercise session
+        speakerId:
+          type: string
+          format: uuid
+          description: "Id of the speaker the user plays, present only for content\
+            \ with speakers (dialogues)"
+        startedAt:
+          type: string
+          format: date-time
+          description: When the session was started
+      required:
+      - aggregateScore
+      - completedAt
+      - exerciseType
+      - learnableContentId
+      - learnableContentType
+      - learningCardId
+      - learningEnrolmentId
+      - sessionId
+      - startedAt
+    History Response:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/History Item Response"
+        page:
+          $ref: "#/components/schemas/Page Response"
+      required:
+      - items
+      - page
+    Learning Card Response:
+      type: object
+      properties:
+        easeFactor:
+          type: number
+          format: double
+          description: SM-2 ease factor (minimum 1.3); higher means intervals grow
+            faster
+        exerciseType:
+          type: string
+          description: "Type of exercise, defines how answers are given and evaluated"
+          enum:
+          - TYPING
+        intervalDays:
+          type: integer
+          format: int32
+          description: Current review interval in days
+        learningCardId:
+          type: string
+          format: uuid
+          description: Id of the spaced repetition card (one per exercise type and
+            speaker)
+        learningEnrolmentId:
+          type: string
+          format: uuid
+          description: Id of the user's enrolment of learnable content
+        nextReviewAt:
+          type: string
+          format: date-time
+          description: When the card is due for its next review
+        repetitionCount:
+          type: integer
+          format: int32
+          description: Number of successful reviews in a row
+        speakerId:
+          type: string
+          format: uuid
+          description: "Id of the speaker the user plays, present only for content\
+            \ with speakers (dialogues)"
+      required:
+      - easeFactor
+      - exerciseType
+      - intervalDays
+      - learningCardId
+      - learningEnrolmentId
+      - nextReviewAt
+      - repetitionCount
+    Learning Cards Response:
+      type: object
+      properties:
+        cards:
+          type: array
+          items:
+            $ref: "#/components/schemas/Learning Card Response"
+    Learning Enrolment Response:
+      type: object
+      properties:
+        enrolledAt:
+          type: string
+          format: date-time
+          description: When the user first enrolled the learnable content
+        exerciseTypes:
+          type: array
+          description: Exercise types the user practises for this learnable content
+          items:
+            type: string
+            enum:
+            - TYPING
+        id:
+          type: string
+          format: uuid
+          description: Id of the user's enrolment of learnable content
+        learnableContentId:
+          type: string
+          format: uuid
+          description: "Id of the learnable content, e.g. the dialogue id"
+        learnableContentType:
+          type: string
+          description: Type of the learnable content
+          enum:
+          - DIALOGUE
+      required:
+      - enrolledAt
+      - exerciseTypes
+      - id
+      - learnableContentId
+      - learnableContentType
+    Page Response:
+      type: object
+      properties:
+        number:
+          type: integer
+          format: int32
+          description: "One-based page number, the first page is 1"
+          minimum: 1
+        size:
+          type: integer
+          format: int32
+          description: Page size
+        totalElements:
+          type: integer
+          format: int64
+          description: Total number of matching elements
+      required:
+      - number
+      - size
+      - totalElements
     Phrase Response:
       type: object
       properties:
@@ -433,6 +1186,70 @@ components:
               type: string
           description: Map of field names to all their validation error messages;
             present only if the request failed validation
+    Queue Item Response:
+      type: object
+      properties:
+        exerciseType:
+          type: string
+          description: "Type of exercise, defines how answers are given and evaluated"
+          enum:
+          - TYPING
+        intervalDays:
+          type: integer
+          format: int32
+          description: Current review interval in days
+        learnableContentId:
+          type: string
+          format: uuid
+          description: "Id of the learnable content, e.g. the dialogue id"
+        learnableContentType:
+          type: string
+          description: Type of the learnable content
+          enum:
+          - DIALOGUE
+        learningCardId:
+          type: string
+          format: uuid
+          description: Id of the spaced repetition card (one per exercise type and
+            speaker)
+        learningEnrolmentId:
+          type: string
+          format: uuid
+          description: Id of the user's enrolment of learnable content
+        nextReviewAt:
+          type: string
+          format: date-time
+          description: When the card is due for its next review
+        repetitionCount:
+          type: integer
+          format: int32
+          description: Number of successful reviews in a row
+        speakerId:
+          type: string
+          format: uuid
+          description: "Id of the speaker the user plays, present only for content\
+            \ with speakers (dialogues)"
+      required:
+      - exerciseType
+      - intervalDays
+      - learnableContentId
+      - learnableContentType
+      - learningCardId
+      - learningEnrolmentId
+      - nextReviewAt
+      - repetitionCount
+    Queue Response:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Queue Item Response"
+        page:
+          $ref: "#/components/schemas/Page Response"
+      required:
+      - items
+      - page
     Save Dialogue Phrase Inner Request:
       type: object
       properties:
@@ -588,6 +1405,83 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Dialogue Summary Response"
+    Session Response:
+      type: object
+      properties:
+        completedAt:
+          type: string
+          format: date-time
+          description: When the session was completed; null while in progress
+        exerciseType:
+          type: string
+          description: "Type of exercise, defines how answers are given and evaluated"
+          enum:
+          - TYPING
+        learnableContentId:
+          type: string
+          format: uuid
+          description: "Id of the learnable content, e.g. the dialogue id"
+        learnableContentType:
+          type: string
+          description: Type of the learnable content
+          enum:
+          - DIALOGUE
+        learningCardId:
+          type: string
+          format: uuid
+          description: Id of the spaced repetition card (one per exercise type and
+            speaker)
+        learningEnrolmentId:
+          type: string
+          format: uuid
+          description: Id of the user's enrolment of learnable content
+        sessionId:
+          type: string
+          format: uuid
+          description: Id of the exercise session
+        speakerId:
+          type: string
+          format: uuid
+          description: "Id of the speaker the user plays, present only for content\
+            \ with speakers (dialogues)"
+        startedAt:
+          type: string
+          format: date-time
+          description: When the session was started
+        subItemIds:
+          type: array
+          description: "Sub-items the user has to answer in this session, in order"
+          items:
+            type: string
+            format: uuid
+      required:
+      - exerciseType
+      - learnableContentId
+      - learnableContentType
+      - learningCardId
+      - learningEnrolmentId
+      - sessionId
+      - startedAt
+      - subItemIds
+    Session Status Response:
+      type: object
+      properties:
+        attemptedSubItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/Attempted Sub Item Response"
+        pendingSubItemIds:
+          type: array
+          description: Sub-items of the session without any attempt yet
+          items:
+            type: string
+            format: uuid
+        session:
+          $ref: "#/components/schemas/Session Response"
+      required:
+      - attemptedSubItems
+      - pendingSubItemIds
+      - session
     Speaker Response:
       type: object
       properties:
@@ -615,3 +1509,25 @@ components:
       - title
       - transcription
       - translations
+    Start Session Request:
+      type: object
+      properties:
+        learningCardId:
+          type: string
+          format: uuid
+          description: Id of the spaced repetition card (one per exercise type and
+            speaker)
+      required:
+      - learningCardId
+    Text Answer Request:
+      allOf:
+      - $ref: "#/components/schemas/Answer Request"
+      - type: object
+        properties:
+          text:
+            type: string
+            description: The typed text
+            maxLength: 1000
+            minLength: 1
+      required:
+      - text
