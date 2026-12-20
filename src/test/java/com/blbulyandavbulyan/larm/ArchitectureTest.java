@@ -14,18 +14,26 @@ import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.ImportDeclaration;
 import com.github.javaparser.ast.expr.FieldAccessExpr;
 import com.github.javaparser.ast.visitor.VoidVisitorAdapter;
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static org.junit.jupiter.api.Assertions.fail;
 
 class ArchitectureTest {
 
     private static final String BASE_PACKAGE = "com.blbulyandavbulyan.larm";
+
+    private static final String OWN_PACKAGES = BASE_PACKAGE + "..";
 
     private static final String API_PACKAGE = BASE_PACKAGE + ".api..";
 
@@ -51,6 +59,11 @@ class ArchitectureTest {
     public static final String SPRINGFRAMEWORK_CONTEXT_ANNOTATION = "org.springframework.context.annotation..";
     public static final String ORG_SPRINGDOC_CORE = "org.springdoc.core..";
 
+    /**
+     * For example DomainException, EntityNotFoundException, AssetNotFoundException.
+     */
+    private static final int MAX_EXCEPTION_LEVELS = 3;
+
     private static JavaClasses importedClasses;
 
     @BeforeAll
@@ -58,6 +71,16 @@ class ArchitectureTest {
         StaticJavaParser.getParserConfiguration()
                 .setLanguageLevel(ParserConfiguration.LanguageLevel.BLEEDING_EDGE);
         importedClasses = new ClassFileImporter().importPackages(BASE_PACKAGE);
+    }
+
+    @Test
+    void exceptionsShouldNotHaveTooDeepInheritance() {
+        classes()
+                .that().areAssignableTo(Throwable.class)
+                .and().resideInAPackage(OWN_PACKAGES)
+                .should(haveAtMostOwnLevels(MAX_EXCEPTION_LEVELS))
+                .because("a deep exception hierarchy is hard to follow; levels outside of our code, e.g. RuntimeException, don't count")
+                .check(importedClasses);
     }
 
     @Test
@@ -196,5 +219,22 @@ class ArchitectureTest {
                 super.visit(n, arg);
             }
         }.visit(cu, null);
+    }
+
+    /**
+     * Counts the class itself and its superclasses, but only the ones from this project.
+     */
+    private static ArchCondition<JavaClass> haveAtMostOwnLevels(int maxLevels) {
+        return new ArchCondition<>("have at most %d levels of our own classes".formatted(maxLevels)) {
+            @Override
+            public void check(JavaClass javaClass, ConditionEvents events) {
+                List<String> ownLevels = Stream.concat(Stream.of(javaClass), javaClass.getAllRawSuperclasses().stream())
+                        .filter(resideInAPackage(OWN_PACKAGES))
+                        .map(JavaClass::getSimpleName)
+                        .toList();
+                String message = "%s has %d levels: %s".formatted(javaClass.getName(), ownLevels.size(), String.join(" -> ", ownLevels));
+                events.add(new SimpleConditionEvent(javaClass, ownLevels.size() <= maxLevels, message));
+            }
+        };
     }
 }
