@@ -36,6 +36,20 @@ anchors: review-commit
 - observation: no fixture had another user's completed session, so dropping the userId filter in the history query kept tests green; hint on a zero-quality answer (Math.max floor) was also unpinned.
 - fix: added another user's completed session to the history fixtures and an empty-answer-with-hint test. The history part was later removed together with /exercise/history (0527add5).
 
+### Unlimited attempts per session grow the database
+- file: src/main/java/com/blbulyandavbulyan/larm/exercise/ExerciseSessionService.java:122
+- source: security reviewer
+- severity: low
+- observation: a script can submit unlimited attempts to an open session with no rate or count cap.
+- fix: first declined, then fixed after the discussion in #54 (899bd6a3). A phrase takes at most 5 attempts per session (app.exercise.max-attempts-per-sub-item) and none after a correct answer; further attempts get a 409. There is still no request rate limit.
+
+### Initial ease factor 2.5 defined in two places
+- file: src/main/java/com/blbulyandavbulyan/larm/learning/LearningEnrolmentService.java:28
+- source: ticket-fit reviewer
+- severity: info
+- observation: Sm2Algorithm and LearningEnrolmentService each keep their own 2.5.
+- fix: first declined, then fixed (8f2e62d7). LearningEnrolmentService reuses Sm2Algorithm.INITIAL_EASE_FACTOR.
+
 ## Ignored
 
 ### Speaker with no lines gets a card that can never complete
@@ -52,19 +66,12 @@ anchors: review-commit
 - observation: two parallel POST /learning-enrolments both insert; the unique constraint violation is unhandled and returns 500 instead of 200.
 - why: accepted limitation in the plan's Self-Review; re-enrolment is safe and a double tap is unlikely.
 
-### Unlimited attempts per session grow the database
+### A retry after a wrong answer can earn quality 5
 - file: src/main/java/com/blbulyandavbulyan/larm/exercise/ExerciseSessionService.java:122
 - source: security reviewer
 - severity: low
-- observation: a script can submit unlimited attempts to an open session with no rate or count cap.
-- why: spec allows unlimited retries; rate limiting is a cross-cutting concern outside this feature.
-
-### Wrong answer reveals expectedText, so a retry earns quality 5
-- file: src/main/java/com/blbulyandavbulyan/larm/exercise/ExerciseSessionService.java:122
-- source: security reviewer
-- severity: low
-- observation: after a wrong attempt the response carries the correct text, which can be resent for full marks.
-- why: retries and showing the answer are explicit spec behaviour (spec 6.3); attempts are averaged per sub-item.
+- observation: after a wrong attempt the response carried the correct text (expectedText), which could be resent for full marks.
+- why: expectedText is no longer in the response (899bd6a3), but the UI already has the dialogue text, so a retry can still earn 5. Accepted: all attempts of a phrase are averaged, so the wrong ones still lower the score.
 
 ### Attempts and completion still work after the item is excluded
 - file: src/main/java/com/blbulyandavbulyan/larm/exercise/ExerciseSessionService.java:167
@@ -100,13 +107,6 @@ anchors: review-commit
 - severity: info
 - observation: GET cards orders by variantId rather than speaker order, and easeFactor can serialize as 2.3600000000000003.
 - why: cosmetic; the client can order by the dialogue's speakers and round for display.
-
-### Initial ease factor 2.5 defined in two places
-- file: src/main/java/com/blbulyandavbulyan/larm/learning/LearningEnrolmentService.java:28
-- source: ticket-fit reviewer
-- severity: info
-- observation: Sm2Algorithm and LearningEnrolmentService each keep their own 2.5.
-- why: deliberate so learning does not depend on exercise (plan Task 8).
 
 ## Assumptions
 
