@@ -30,27 +30,26 @@ anchors: review-commit
 - fix: validate text with @Size(max = 1000); an over-long answer is now a 400.
 
 ### History user isolation and hint-floor behaviour were untested
-- file: src/test/java/com/blbulyandavbulyan/larm/api/exercises/ExerciseHistoryControllerIT.java:18
 - file: src/test/java/com/blbulyandavbulyan/larm/api/exercises/ExerciseSessionControllerIT.java:195
 - source: tests reviewer
 - severity: medium
 - observation: no fixture had another user's completed session, so dropping the userId filter in the history query kept tests green; hint on a zero-quality answer (Math.max floor) was also unpinned.
-- fix: added another user's completed session to the history fixtures and an empty-answer-with-hint test.
+- fix: added another user's completed session to the history fixtures and an empty-answer-with-hint test. The history part was later removed together with /exercise/history (0527add5).
 
 ## Ignored
 
 ### Speaker with no lines gets a card that can never complete
-- file: src/main/java/com/blbulyandavbulyan/larm/learning/LearningItemService.java:96
+- file: src/main/java/com/blbulyandavbulyan/larm/learning/LearningEnrolmentService.java:117
 - source: correctness, ticket-fit reviewers
 - severity: medium
 - observation: a dialogue saved with an unused speaker gets a due card whose session has no sub-items, so complete always returns 409 and it stays queued.
 - why: spec is silent; needs a dialogue-save validation decision. Deferred follow-up; excluding the dialogue is the escape.
 
 ### Concurrent first enrolment of the same dialogue returns 500
-- file: src/main/java/com/blbulyandavbulyan/larm/learning/LearningItemService.java:58
+- file: src/main/java/com/blbulyandavbulyan/larm/learning/LearningEnrolmentService.java:62
 - source: correctness, ticket-fit reviewers
 - severity: medium
-- observation: two parallel POST /learning-items both insert; the unique constraint violation is unhandled and returns 500 instead of 200.
+- observation: two parallel POST /learning-enrolments both insert; the unique constraint violation is unhandled and returns 500 instead of 200.
 - why: accepted limitation in the plan's Self-Review; re-enrolment is safe and a double tap is unlikely.
 
 ### Unlimited attempts per session grow the database
@@ -75,7 +74,7 @@ anchors: review-commit
 - why: spec only forbids starting; completing an already-started session is harmless.
 
 ### Re-enrolment never meets a missing card in tests
-- file: src/main/java/com/blbulyandavbulyan/larm/learning/LearningItemService.java:58
+- file: src/main/java/com/blbulyandavbulyan/larm/learning/LearningEnrolmentService.java:65
 - source: tests reviewer
 - severity: low
 - observation: every re-enrol fixture already has both cards, so skipping createMissingCards would pass.
@@ -103,10 +102,10 @@ anchors: review-commit
 - why: cosmetic; the client can order by the dialogue's speakers and round for display.
 
 ### Initial ease factor 2.5 defined in two places
-- file: src/main/java/com/blbulyandavbulyan/larm/learning/LearningItemService.java:29
+- file: src/main/java/com/blbulyandavbulyan/larm/learning/LearningEnrolmentService.java:28
 - source: ticket-fit reviewer
 - severity: info
-- observation: Sm2Algorithm and LearningItemService each keep their own 2.5.
+- observation: Sm2Algorithm and LearningEnrolmentService each keep their own 2.5.
 - why: deliberate so learning does not depend on exercise (plan Task 8).
 
 ## Assumptions
@@ -118,13 +117,13 @@ anchors: review-commit
 - confidence: 0.55
 
 ### Typed answer length limit of 1000 characters
-- file: src/main/java/com/blbulyandavbulyan/larm/api/exercises/TextAnswerRequest.java:15
-- why: dialogue lines are short, so 1000 characters is generous; unknown future long phrases could exceed it.
+- file: src/main/java/com/blbulyandavbulyan/larm/api/exercises/TextAnswerRequest.java:12
+- source: human
+- why: confirmed by the developer. Dialogue generation and saving already limit a phrase to 1000 characters (#61), so no valid expected answer is longer; the answer now reuses DraftPhrase.MAX_PHRASE_LENGTH (f2378da7).
 - alternative: no limit, rely on request body size
-- confidence: 0.7
 
 ### Plan and spec followed as written, including endpoint shapes
-- file: src/main/java/com/blbulyandavbulyan/larm/learning/LearningItemService.java:58
+- file: src/main/java/com/blbulyandavbulyan/larm/learning/LearningEnrolmentService.java:68
 - why: all API shapes, status codes and SM-2 rules were taken verbatim from the plan; I did not question the 200 versus 201 enrol semantics.
 - alternative: always return 201 on enrol
 - confidence: 0.85
