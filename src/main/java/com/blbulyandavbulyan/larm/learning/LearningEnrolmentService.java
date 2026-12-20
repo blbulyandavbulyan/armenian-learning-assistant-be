@@ -17,6 +17,7 @@ import com.blbulyandavbulyan.larm.dao.entities.LearningEnrolment;
 import com.blbulyandavbulyan.larm.dao.repository.DialogueSpeakerRepository;
 import com.blbulyandavbulyan.larm.dao.repository.LearningCardRepository;
 import com.blbulyandavbulyan.larm.dao.repository.LearningEnrolmentRepository;
+import com.blbulyandavbulyan.larm.exercise.srs.Sm2Algorithm;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,8 +25,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class LearningEnrolmentService {
-
-    private static final double INITIAL_EASE_FACTOR = 2.5;
 
     private final LearningEnrolmentRepository learningEnrolmentRepository;
 
@@ -125,7 +124,7 @@ public class LearningEnrolmentService {
                             .exerciseType(exerciseType)
                             .nextReviewAt(now)
                             .intervalDays(0)
-                            .easeFactor(INITIAL_EASE_FACTOR)
+                            .easeFactor(Sm2Algorithm.INITIAL_EASE_FACTOR)
                             .repetitionCount(0)
                             .createdAt(now)
                             .updatedAt(now)
