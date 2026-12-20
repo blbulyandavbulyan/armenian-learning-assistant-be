@@ -38,6 +38,10 @@
 		<sonar.host.url>https://sonarcloud.io</sonar.host.url>
 		<sonar.projectKey>blbulyandavbulyan_armenian-learning-assistant-be</sonar.projectKey>
 		<sonar.coverage.jacoco.xmlReportPaths>${project.reporting.outputDirectory}/jacoco/jacoco.xml,${project.reporting.outputDirectory}/jacoco-it/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+		<!-- Java's own exception classes already use up most of the allowed depth. ArchitectureTest limits the depth of our exceptions instead -->
+		<sonar.issue.ignore.multicriteria>exceptionDepth</sonar.issue.ignore.multicriteria>
+		<sonar.issue.ignore.multicriteria.exceptionDepth.ruleKey>java:S110</sonar.issue.ignore.multicriteria.exceptionDepth.ruleKey>
+		<sonar.issue.ignore.multicriteria.exceptionDepth.resourceKey>**/*Exception.java</sonar.issue.ignore.multicriteria.exceptionDepth.resourceKey>
         <pitest.version>1.25.9</pitest.version>
     </properties>
 	<dependencies>
