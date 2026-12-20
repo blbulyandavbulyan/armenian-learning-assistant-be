@@ -24,6 +24,7 @@ class ExerciseResponseMapper {
                 .exerciseType(session.exerciseType())
                 .speakerId(session.speakerId())
                 .subItemIds(session.subItemIds())
+                .maxAttempts(session.maxAttempts())
                 .startedAt(session.startedAt())
                 .completedAt(session.completedAt())
                 .build();
@@ -68,7 +69,8 @@ class ExerciseResponseMapper {
                 .usedHint(result.usedHint())
                 .quality(result.quality())
                 .correct(result.correct())
-                .expectedText(result.expectedText())
+                .attemptNumber(result.attemptNumber())
+                .maxAttempts(result.maxAttempts())
                 .build();
     }
 

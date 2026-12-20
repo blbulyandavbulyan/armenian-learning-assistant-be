@@ -3,12 +3,17 @@ package com.blbulyandavbulyan.larm.exercise;
 import java.util.UUID;
 
 import lombok.Builder;
-import org.jspecify.annotations.Nullable;
 
 /**
- * Immediate feedback for one attempt; {@code expectedText} is only set when the answer was not correct.
+ * Immediate feedback for one attempt; {@code attemptNumber} counts the attempts for this sub-item in the session, starting from 1.
  */
 @Builder
-public record AttemptResultResource(UUID attemptId, UUID contentSubItemId, boolean usedHint, int quality, boolean correct,
-                                    @Nullable String expectedText) {
+public record AttemptResultResource(
+        UUID attemptId,
+        UUID contentSubItemId,
+        boolean usedHint,
+        int quality,
+        boolean correct,
+        int attemptNumber,
+        int maxAttempts) {
 }

@@ -64,6 +64,8 @@ class ExerciseSessionControllerIT extends BaseIT {
         String COMPLETE = "/exercises/sessions/{sessionId}/complete";
     }
 
+    private static final int MAX_ATTEMPTS = 5;
+
     @Autowired
     private TestExerciseSessionRepository testExerciseSessionRepository;
 
@@ -201,6 +203,85 @@ class ExerciseSessionControllerIT extends BaseIT {
                         .withEvaluatedAt(NOW)
                         .build()))
                 .build());
+    }
+
+    /**
+     * The other line has an attempt too, which must not be counted.
+     */
+    @Test
+    @Sql({Fixtures.IN_PROGRESS_SESSION, Fixtures.FAILED_ATTEMPTS})
+    void submitAttempt_whenRetryingAfterWrongAnswer() throws Exception {
+        String response = submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "Բարեւ ձեզ")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
+                .andExpect(content().json(readResourceToString("/responses/exercises/session/attempt/submit-attempt-retry-response.json"),
+                        JsonComparators.STRICT_ORDER))
+                .andReturn().getResponse().getContentAsString();
+
+        UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
+        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.builder()
+                .withAttempts(Set.of(
+                        ExerciseAttemptMother.FirstLineFailedAttempt.build(),
+                        ExerciseAttemptMother.LastLineFailedAttempt.build(),
+                        ExerciseAttemptRecord.builder()
+                                .withId(attemptId)
+                                .withContentSubItemId(LINE_1_ID)
+                                .withAnswerType(AnswerType.TEXT)
+                                .withAnswerText("Բարեւ ձեզ")
+                                .withUsedHint(false)
+                                .withRawQuality(5)
+                                .withQuality(5)
+                                .withCorrect(true)
+                                .withEvaluatedAt(NOW)
+                                .build()))
+                .build());
+    }
+
+    @Test
+    @Sql(Fixtures.IN_PROGRESS_SESSION)
+    void submitAttempt_whenAttemptLimitReached() throws Exception {
+        for (int attemptNumber = 1; attemptNumber <= MAX_ATTEMPTS; attemptNumber++) {
+            submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "Բարև")
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.attemptNumber").value(attemptNumber))
+                    .andExpect(jsonPath("$.maxAttempts").value(MAX_ATTEMPTS));
+        }
+
+        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "Բարեւ ձեզ")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.type").value("/problems/attempt-limit-reached"))
+                .andExpect(jsonPath("$.detail").value("All %d attempts for sub-item %s in session %s are used"
+                        .formatted(MAX_ATTEMPTS, LINE_1_ID, IN_PROGRESS_SESSION_ID)));
+
+        assertThat(testExerciseAttemptRepository.count()).isEqualTo(MAX_ATTEMPTS);
+    }
+
+    @Test
+    @Sql({Fixtures.IN_PROGRESS_SESSION, Fixtures.LAST_LINE_ATTEMPT})
+    void submitAttempt_whenAlreadyAnsweredCorrectly() throws Exception {
+        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_3_ID, false, "Ահա, խնդրեմ")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.type").value("/problems/sub-item-already-answered"))
+                .andExpect(jsonPath("$.detail").value("Sub-item %s is already answered correctly in session %s"
+                        .formatted(LINE_3_ID, IN_PROGRESS_SESSION_ID)));
+
+        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.builder()
+                .withAttempts(Set.of(ExerciseAttemptMother.LastLineAttemptWithHint.build()))
+                .build());
+    }
+
+    @Test
+    @Sql({Fixtures.IN_PROGRESS_SESSION, Fixtures.PERFECT_ATTEMPTS})
+    void submitAttempt_inNextSessionStartsCountingAgain() throws Exception {
+        mockMvc.perform(post(RequestMapping.COMPLETE, IN_PROGRESS_SESSION_ID))
+                .andExpect(status().isOk());
+        String nextSession = startSessionFor(CARD_A_ID)
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+
+        submitTextAttempt(UUID.fromString(JsonPath.read(nextSession, "$.sessionId")), LINE_1_ID, false, "Բարեւ ձեզ")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attemptNumber").value(1));
     }
 
     @Test

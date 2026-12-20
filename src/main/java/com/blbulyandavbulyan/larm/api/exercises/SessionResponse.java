@@ -39,6 +39,9 @@ public record SessionResponse(
         @Schema(description = Descriptions.SUB_ITEM_IDS, requiredMode = Schema.RequiredMode.REQUIRED)
         List<UUID> subItemIds,
 
+        @Schema(description = Descriptions.MAX_ATTEMPTS, requiredMode = Schema.RequiredMode.REQUIRED)
+        int maxAttempts,
+
         @Schema(description = Descriptions.STARTED_AT, requiredMode = Schema.RequiredMode.REQUIRED)
         Instant startedAt,
 

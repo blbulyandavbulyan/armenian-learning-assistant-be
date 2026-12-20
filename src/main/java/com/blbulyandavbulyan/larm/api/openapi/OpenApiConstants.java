@@ -67,7 +67,8 @@ public interface OpenApiConstants {
         String ATTEMPT_ID = "Id of the attempt";
         String QUALITY = "SM-2 quality 0-5 after the hint penalty";
         String CORRECT = "Whether the answer matched the expected answer exactly (independent of hints)";
-        String EXPECTED_TEXT = "Correct answer, only present when the answer was not correct";
+        String ATTEMPT_NUMBER = "Number of this attempt for the sub-item within the session, starting from 1";
+        String MAX_ATTEMPTS = "How many attempts are allowed per sub-item within the session";
         String EVALUATED_AT = "When the attempt was evaluated";
         String AGGREGATE_SCORE = "Session score 0-100";
         String PREVIOUS_INTERVAL_DAYS = "Review interval in days before this session";

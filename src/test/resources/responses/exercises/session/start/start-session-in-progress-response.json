@@ -7,6 +7,7 @@
   "exerciseType": "TYPING",
   "speakerId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
   "subItemIds": ["cccccccc-cccc-cccc-cccc-cccccccccccc", "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"],
+  "maxAttempts": 5,
   "startedAt": "2026-08-15T09:50:00Z",
   "completedAt": null
 }

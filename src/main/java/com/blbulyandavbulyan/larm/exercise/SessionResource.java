@@ -12,5 +12,5 @@ import org.jspecify.annotations.Nullable;
 @Builder
 public record SessionResource(UUID sessionId, UUID learningCardId, UUID learningEnrolmentId, UUID learnableContentId,
                               LearnableContentType learnableContentType, ExerciseType exerciseType, UUID speakerId,
-                              List<UUID> subItemIds, Instant startedAt, @Nullable Instant completedAt) {
+                              List<UUID> subItemIds, int maxAttempts, Instant startedAt, @Nullable Instant completedAt) {
 }

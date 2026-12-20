@@ -28,7 +28,7 @@ values / new optional fields**, never a changed field.
 | **LearningEnrolment** | User-owned enrolment: "I am studying *this* learnable content". Can be soft-excluded. |
 | **LearningCard** | SM-2 scheduling state for one `(LearningEnrolment, exerciseType, speaker)`. A two-speaker dialogue enrolled for `TYPING` gets two cards with independent schedules. |
 | **ExerciseSession** | One study attempt of a LearningCard, from start to completion. |
-| **ExerciseAttempt** | One evaluated answer for a sub-item inside a session. Retries are allowed; every attempt is kept. |
+| **ExerciseAttempt** | One evaluated answer for a sub-item inside a session. Retries are allowed up to a limit; every attempt is kept. |
 
 ### 2.2 Enums
 
@@ -201,7 +201,7 @@ exercise type and speaker of the dialogue.
      │  POST /exercises/sessions                     (idempotent: returns the open session if any)
      ▼
 [IN PROGRESS] ── GET  /exercises/sessions/{id}            (recovery, any time)
-     │         ── POST /exercises/sessions/{id}/attempts   (one answer per call; retries allowed)
+     │         ── POST /exercises/sessions/{id}/attempts   (one answer per call; limited retries)
      │  POST /exercises/sessions/{id}/complete      (all sub-items must have ≥ 1 attempt)
      ▼
 [COMPLETED]    completed_at + aggregate_score set; SM-2 applied to the card
@@ -320,6 +320,7 @@ or foreign card, `409` when the card's learning enrolment is excluded.
   "exerciseType": "TYPING",
   "speakerId": "uuid-speaker",
   "subItemIds": ["uuid-line-1", "uuid-line-3"],
+  "maxAttempts": 5,
   "startedAt": "2026-08-15T10:00:00Z",
   "completedAt": null
 }
@@ -350,17 +351,23 @@ the card's exercise type (`TYPING` accepts `TEXT`), otherwise `400`.
   "usedHint": false,
   "quality": 5,
   "correct": true,
-  "expectedText": null
+  "attemptNumber": 1,
+  "maxAttempts": 5
 }
 ```
 
 - `quality` is after the hint penalty.
 - `correct` means the answer matched exactly, independent of the hint.
-- `expectedText` is only set when `correct = false`.
+- `attemptNumber` counts the attempts for this sub-item in this session, starting from 1.
+- `maxAttempts` is `app.exercise.max-attempts-per-sub-item` (default 5). The limit lives on the backend
+  because attempts affect the score, and because a session can be resumed on another device.
+- A sub-item is closed once it is answered correctly or its attempts are used up. Using them up does not
+  block completion.
+- The expected text is not returned: the client already has it from `GET /dialogues/{id}`.
 
 Errors:
 - `404`: unknown or foreign session.
-- `409`: the session is completed, or the sub-item is not part of this session (e.g. the other
+- `409`: the session is completed, the sub-item is already answered correctly, its attempts are used up, or the sub-item is not part of this session (e.g. the other
   speaker's line).
 - `400`: validation failed (missing `answer`, missing `text`, unknown `type`, unsuitable type).
 
@@ -493,7 +500,7 @@ Integration tests follow the existing conventions (`DialogueControllerIT`):
 | Test | Covers |
 |---|---|
 | `LearningEnrolmentsControllerIT` | enrol new (cards per speaker), re-enrol excluded (progress kept), enrol active, enrol unknown content, unsupported exercise type, validation, exclude, exclude foreign, lookup (found / excluded / not enrolled), cards (found / foreign) |
-| `ExerciseSessionControllerIT` | start (new / resume / excluded / foreign), attempt (correct incl. `և` normalization, wrong, hint, other speaker's line, completed session, foreign session, invalid answer), get session, complete (happy path with retries + hint, pending, already completed) |
+| `ExerciseSessionControllerIT` | start (new / resume / excluded / foreign), attempt (correct incl. `և` normalization, wrong, hint, retry, attempt limit, already answered, next session, other speaker's line, completed session, foreign session, invalid answer), get session, complete (happy path with retries + hint, pending, already completed) |
 | `ExerciseQueueControllerIT` | due vs future card, no filters (null parameters), filters, excluded enrolment |
 | `Sm2AlgorithmTest` | interval progression, reset, ease factor unchanged on failure, ease factor floor, averaging, score not a multiple of 20, empty input rejected |
 | `TypingAnswerEvaluatorTest` | exact, case, `և`/`եւ`, punctuation incl. `՞`, whitespace, typo, incomplete, mismatch, empty |
@@ -509,6 +516,8 @@ Integration tests follow the existing conventions (`DialogueControllerIT`):
 | Starting a session on an excluded enrolment | 409 | `ConflictException` |
 | Sub-item not part of the session | 409 | `ConflictException` |
 | Attempt on, or completion of, a completed session | 409 | `ConflictException` |
+| Sub-item already answered correctly | 409 | `SubItemAlreadyAnsweredException` |
+| All attempts for the sub-item used | 409 | `AttemptLimitReachedException` |
 | Completing with pending sub-items | 409 | `ConflictException` |
 | Exercise type not supported by the content type | 400 | `UnsupportedExerciseTypesException` |
 | Answer type unsuitable for the exercise type | 400 | `UnsupportedAnswerTypeException` |

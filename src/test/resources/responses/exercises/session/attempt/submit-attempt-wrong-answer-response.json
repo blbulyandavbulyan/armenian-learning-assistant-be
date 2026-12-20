@@ -3,5 +3,6 @@
   "usedHint": false,
   "quality": 1,
   "correct": false,
-  "expectedText": "Ահա, խնդրեմ:"
+  "attemptNumber": 1,
+  "maxAttempts": 5
 }

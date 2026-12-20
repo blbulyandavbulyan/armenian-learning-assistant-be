@@ -26,7 +26,10 @@ As an example, take a dialogue between Anna and Aram.
    they get that one back.
 4. **Answer line by line** (`POST /exercises/sessions/{sessionId}/attempts`).
    Each answer is compared with the real line and graded from 0 to 5. Using a hint costs 1 point.
-   The user can retry a line, but every try counts.
+   The user can retry a line until the answer is correct or the attempts are used up (5 by default,
+   `app.exercise.max-attempts-per-sub-item`). Every try counts: the line's grade is their average.
+   The response says which attempt it was (`attemptNumber`) and how many are allowed (`maxAttempts`). After that the line
+   is closed, and answering it again returns `409`.
 5. **Complete the session** (`POST /exercises/sessions/{sessionId}/complete`).
    Possible only when every line has an answer. Calculates the score and moves Anna's card to its next review date.
    Aram's card doesn't change.

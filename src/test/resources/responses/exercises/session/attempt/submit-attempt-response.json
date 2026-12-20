@@ -3,5 +3,6 @@
   "usedHint": false,
   "quality": 5,
   "correct": true,
-  "expectedText": null
+  "attemptNumber": 1,
+  "maxAttempts": 5
 }

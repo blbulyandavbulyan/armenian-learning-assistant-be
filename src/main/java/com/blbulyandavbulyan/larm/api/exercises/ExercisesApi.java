@@ -71,7 +71,7 @@ interface ExercisesApi {
     SessionStatusResponse getSession(DatabaseUserJwtAuthenticationToken auth, @PathVariable("sessionId") UUID sessionId);
 
     @PostMapping(value = "/sessions/{sessionId}/attempts", produces = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "Evaluate one answer; retries of the same sub-item are allowed", responses = {
+    @Operation(summary = "Evaluate one answer; a sub-item can be retried until it is answered correctly or its attempts are used up", responses = {
             @ApiResponse(responseCode = "200", description = "Evaluated",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AttemptResponse.class))),
             @ApiResponse(responseCode = "400",
@@ -81,7 +81,12 @@ interface ExercisesApi {
             @ApiResponse(responseCode = "404", description = "Session not found (/problems/exercise-session-not-found)",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                             schema = @Schema(implementation = ApiProblemDetail.class))),
-            @ApiResponse(responseCode = "409", description = "Session completed (/problems/exercise-session-completed)",
+            @ApiResponse(responseCode = "409", description =
+                    """
+                    Session completed (/problems/exercise-session-completed), \
+                    sub-item already answered correctly (/problems/sub-item-already-answered), \
+                    or all its attempts are used (/problems/attempt-limit-reached)\
+                    """,
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                             schema = @Schema(implementation = ApiProblemDetail.class)))
     })

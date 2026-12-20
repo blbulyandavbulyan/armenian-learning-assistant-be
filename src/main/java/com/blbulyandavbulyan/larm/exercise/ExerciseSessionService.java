@@ -55,6 +55,8 @@ public class ExerciseSessionService {
 
     private final Sm2Algorithm sm2Algorithm;
 
+    private final ExerciseProperties exerciseProperties;
+
     private final Clock clock;
 
     /**
@@ -93,6 +95,10 @@ public class ExerciseSessionService {
         return new SessionStatusResource(resource, attempted, pending);
     }
 
+    /**
+     * Grades one answer. A sub-item takes answers until it is answered correctly or its attempts are used up; the session row
+     * lock makes sure that parallel requests can't exceed the limit.
+     */
     @Transactional
     public AttemptResultResource submitAttempt(UUID userId, UUID sessionId, AttemptCommand command) {
         ExerciseSession session = lockOpenSession(userId, sessionId);
@@ -104,6 +110,10 @@ public class ExerciseSessionService {
         }
         ExpectedAnswer expected = resolver.resolveExpectedAnswer(enrolment.getLearnableContentId(), command.contentSubItemId())
                 .orElseThrow(() -> new SubItemNotInSessionException(command.contentSubItemId(), sessionId));
+        List<ExerciseAttempt> previousAttempts = switch (enrolment.getLearnableContentType()) {
+            case DIALOGUE -> exerciseAttemptRepository.findBySessionIdAndDialoguePhraseId(sessionId, command.contentSubItemId());
+        };
+        checkCanBeAnswered(sessionId, command.contentSubItemId(), previousAttempts);
 
         Evaluation evaluation = answerEvaluatorProvider.forType(card.getExerciseType()).evaluate(expected, command.answer());
         int quality = command.usedHint() ? Math.max(0, evaluation.rawQuality() - HINT_PENALTY) : evaluation.rawQuality();
@@ -125,8 +135,19 @@ public class ExerciseSessionService {
                 .usedHint(command.usedHint())
                 .quality(quality)
                 .correct(evaluation.correct())
-                .expectedText(evaluation.correct() ? null : expected.text())
+                .attemptNumber(previousAttempts.size() + 1)
+                .maxAttempts(exerciseProperties.maxAttemptsPerSubItem())
                 .build();
+    }
+
+    private void checkCanBeAnswered(UUID sessionId, UUID subItemId, List<ExerciseAttempt> previousAttempts) {
+        if (previousAttempts.stream().anyMatch(ExerciseAttempt::getCorrect)) {
+            throw new SubItemAlreadyAnsweredException(subItemId, sessionId);
+        }
+        int maxAttempts = exerciseProperties.maxAttemptsPerSubItem();
+        if (previousAttempts.size() >= maxAttempts) {
+            throw new AttemptLimitReachedException(subItemId, sessionId, maxAttempts);
+        }
     }
 
     /**
@@ -204,6 +225,7 @@ public class ExerciseSessionService {
                 .exerciseType(card.getExerciseType())
                 .speakerId(card.getSpeakerId())
                 .subItemIds(resolveSubItemIds(card))
+                .maxAttempts(exerciseProperties.maxAttemptsPerSubItem())
                 .startedAt(session.getStartedAt())
                 .completedAt(session.getCompletedAt())
                 .build();

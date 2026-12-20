@@ -323,8 +323,11 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem Detail"
-          description: Session completed (/problems/exercise-session-completed)
-      summary: Evaluate one answer; retries of the same sub-item are allowed
+          description: "Session completed (/problems/exercise-session-completed),\
+            \ sub-item already answered correctly (/problems/sub-item-already-answered),\
+            \ or all its attempts are used (/problems/attempt-limit-reached)"
+      summary: Evaluate one answer; a sub-item can be retried until it is answered
+        correctly or its attempts are used up
       tags:
       - Exercises
   /exercises/sessions/{sessionId}/complete:
@@ -568,6 +571,11 @@ components:
           type: string
           format: uuid
           description: Id of the attempt
+        attemptNumber:
+          type: integer
+          format: int32
+          description: "Number of this attempt for the sub-item within the session,\
+            \ starting from 1"
         contentSubItemId:
           type: string
           format: uuid
@@ -577,9 +585,10 @@ components:
           type: boolean
           description: Whether the answer matched the expected answer exactly (independent
             of hints)
-        expectedText:
-          type: string
-          description: "Correct answer, only present when the answer was not correct"
+        maxAttempts:
+          type: integer
+          format: int32
+          description: How many attempts are allowed per sub-item within the session
         quality:
           type: integer
           format: int32
@@ -589,8 +598,10 @@ components:
           description: Whether the user looked at a hint; lowers the quality by one
       required:
       - attemptId
+      - attemptNumber
       - contentSubItemId
       - correct
+      - maxAttempts
       - quality
       - usedHint
     Attempted Sub Item Response:
@@ -1304,6 +1315,10 @@ components:
           type: string
           format: uuid
           description: Id of the user's enrolment of learnable content
+        maxAttempts:
+          type: integer
+          format: int32
+          description: How many attempts are allowed per sub-item within the session
         sessionId:
           type: string
           format: uuid
@@ -1329,6 +1344,7 @@ components:
       - learnableContentType
       - learningCardId
       - learningEnrolmentId
+      - maxAttempts
       - sessionId
       - startedAt
       - subItemIds

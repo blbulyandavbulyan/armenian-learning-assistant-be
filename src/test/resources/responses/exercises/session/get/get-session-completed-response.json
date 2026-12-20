@@ -8,6 +8,7 @@
     "exerciseType": "TYPING",
     "speakerId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
     "subItemIds": ["dddddddd-dddd-dddd-dddd-dddddddddddd"],
+    "maxAttempts": 5,
     "startedAt": "2026-08-14T09:00:00Z",
     "completedAt": "2026-08-14T09:10:00Z"
   },
