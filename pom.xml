@@ -42,7 +42,7 @@
 		<sonar.issue.ignore.multicriteria>exceptionDepth</sonar.issue.ignore.multicriteria>
 		<sonar.issue.ignore.multicriteria.exceptionDepth.ruleKey>java:S110</sonar.issue.ignore.multicriteria.exceptionDepth.ruleKey>
 		<sonar.issue.ignore.multicriteria.exceptionDepth.resourceKey>**/*Exception.java</sonar.issue.ignore.multicriteria.exceptionDepth.resourceKey>
-        <pitest.version>1.25.9</pitest.version>
+        <pitest.version>1.31.0</pitest.version>
     </properties>
 	<dependencies>
         <!--  Production dependencies      -->
@@ -91,7 +91,7 @@
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <version>3.0.2</version>
+            <version>3.3.0</version>
         </dependency>
 
 		<dependency>
@@ -168,7 +168,7 @@
         <dependency>
             <groupId>org.wiremock.integrations</groupId>
             <artifactId>wiremock-spring-boot</artifactId>
-            <version>4.0.9</version>
+            <version>4.4.5</version>
             <scope>test</scope>
         </dependency>
 		<dependency>
@@ -204,7 +204,7 @@
 		<dependency>
 			<groupId>com.github.javaparser</groupId>
 			<artifactId>javaparser-core</artifactId>
-			<version>3.26.4</version>
+			<version>3.29.0</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
@@ -340,7 +340,7 @@
 					<dependency>
 						<groupId>com.puppycrawl.tools</groupId>
 						<artifactId>checkstyle</artifactId>
-						<version>13.5.0</version>
+						<version>14.5.0</version>
 					</dependency>
 				</dependencies>
 			</plugin>
@@ -359,12 +359,12 @@
                     <dependency>
                         <groupId>net.sourceforge.pmd</groupId>
                         <artifactId>pmd-core</artifactId>
-                        <version>7.26.0</version>
+                        <version>7.30.0</version>
                     </dependency>
                     <dependency>
                         <groupId>net.sourceforge.pmd</groupId>
                         <artifactId>pmd-java</artifactId>
-                        <version>7.26.0</version>
+                        <version>7.30.0</version>
                     </dependency>
                 </dependencies>
                 <executions>
@@ -380,7 +380,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.5.6</version>
+                <version>3.7.0</version>
                 <configuration>
                     <argLine>@{argLine} -Dfile.encoding=UTF-8 -Dconsole.encoding=UTF-8 -Duser.language=en -Duser.country=US</argLine>
                 </configuration>
@@ -388,7 +388,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
-                <version>3.5.6</version>
+                <version>3.7.0</version>
                 <executions>
                     <execution>
                         <goals>
@@ -405,7 +405,7 @@
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.8.15</version>
+                <version>0.8.16</version>
                 <executions>
                     <execution>
                         <id>prepare-agent</id>
@@ -487,7 +487,7 @@
                     <dependency>
                         <groupId>com.arcmutate</groupId>
                         <artifactId>base</artifactId>
-                        <version>1.7.1</version>
+                        <version>1.8.0</version>
                     </dependency>
                     <dependency>
                         <groupId>com.arcmutate</groupId>
