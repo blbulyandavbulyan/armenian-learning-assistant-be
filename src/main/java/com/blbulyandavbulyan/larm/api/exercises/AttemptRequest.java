@@ -17,7 +17,7 @@ public record AttemptRequest(
         @Schema(description = Descriptions.USED_HINT, requiredMode = Schema.RequiredMode.REQUIRED)
         boolean usedHint,
 
-        @Schema(description = Descriptions.ANSWER, requiredMode = Schema.RequiredMode.REQUIRED)
+        @Schema(description = Descriptions.ANSWER, oneOf = TextAnswerRequest.class, requiredMode = Schema.RequiredMode.REQUIRED)
         @NotNull
         @Valid
         AnswerRequest answer) {

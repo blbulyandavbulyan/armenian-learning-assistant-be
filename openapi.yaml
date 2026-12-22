@@ -489,8 +489,6 @@ components:
         mapping:
           TEXT: "#/components/schemas/Text Answer Request"
         propertyName: type
-      oneOf:
-      - $ref: "#/components/schemas/Text Answer Request"
       properties:
         type:
           type: string
@@ -558,8 +556,9 @@ components:
       type: object
       properties:
         answer:
-          $ref: "#/components/schemas/Answer Request"
           description: The answer; the type field selects the kind of answer
+          oneOf:
+          - $ref: "#/components/schemas/Text Answer Request"
         contentSubItemId:
           type: string
           format: uuid
