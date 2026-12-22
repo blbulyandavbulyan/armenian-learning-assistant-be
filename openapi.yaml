@@ -525,6 +525,8 @@ components:
           type: string
           format: uuid
           description: Id of the attempt
+          examples:
+          - c6d1a8e4-2f7b-4a3c-9e5d-8b1f4c7a2d63
         correct:
           type: boolean
           description: Whether the answer matched the expected answer exactly (independent
@@ -533,10 +535,15 @@ components:
           type: string
           format: date-time
           description: When the attempt was evaluated
+          examples:
+          - 2026-01-15T10:01:30Z
         quality:
           type: integer
           format: int32
           description: SM-2 quality 0-5 after the hint penalty
+          example: 4
+          maximum: 5
+          minimum: 0
         usedHint:
           type: boolean
           description: Whether the user looked at a hint; lowers the quality by one
@@ -558,12 +565,15 @@ components:
           format: uuid
           description: Id of the sub-item being answered; for dialogues the dialogue
             phrase id
+          examples:
+          - e3b7c9a2-5f14-4d8e-9a61-2c7f0b8d4e15
         usedHint:
           type: boolean
           description: Whether the user looked at a hint; lowers the quality by one
       required:
       - answer
       - contentSubItemId
+      - usedHint
     Attempt Response:
       type: object
       properties:
@@ -571,16 +581,22 @@ components:
           type: string
           format: uuid
           description: Id of the attempt
+          examples:
+          - c6d1a8e4-2f7b-4a3c-9e5d-8b1f4c7a2d63
         attemptNumber:
           type: integer
           format: int32
           description: "Number of this attempt for the sub-item within the session,\
             \ starting from 1"
+          example: 1
+          minimum: 1
         contentSubItemId:
           type: string
           format: uuid
           description: Id of the sub-item being answered; for dialogues the dialogue
             phrase id
+          examples:
+          - e3b7c9a2-5f14-4d8e-9a61-2c7f0b8d4e15
         correct:
           type: boolean
           description: Whether the answer matched the expected answer exactly (independent
@@ -589,10 +605,15 @@ components:
           type: integer
           format: int32
           description: How many attempts are allowed per sub-item within the session
+          example: 5
+          minimum: 1
         quality:
           type: integer
           format: int32
           description: SM-2 quality 0-5 after the hint penalty
+          example: 4
+          maximum: 5
+          minimum: 0
         usedHint:
           type: boolean
           description: Whether the user looked at a hint; lowers the quality by one
@@ -616,6 +637,8 @@ components:
           format: uuid
           description: Id of the sub-item being answered; for dialogues the dialogue
             phrase id
+          examples:
+          - e3b7c9a2-5f14-4d8e-9a61-2c7f0b8d4e15
       required:
       - attempts
       - contentSubItemId
@@ -627,18 +650,28 @@ components:
           format: double
           description: SM-2 ease factor (minimum 1.3); higher means intervals grow
             faster
+          example: "2.5"
+          minimum: 1.3
         nextIntervalDays:
           type: integer
           format: int32
           description: Review interval in days after this session
+          example: 6
+          maximum: 3650
+          minimum: 1
         nextReviewAt:
           type: string
           format: date-time
           description: When the card is due for its next review
+          examples:
+          - 2026-01-21T10:05:00Z
         previousIntervalDays:
           type: integer
           format: int32
           description: Review interval in days before this session
+          example: 1
+          maximum: 3650
+          minimum: 0
       required:
       - easeFactor
       - nextIntervalDays
@@ -680,16 +713,23 @@ components:
           type: integer
           format: int32
           description: Session score 0-100
+          example: 80
+          maximum: 100
+          minimum: 0
         cardUpdate:
           $ref: "#/components/schemas/Card Update Response"
         completedAt:
           type: string
           format: date-time
           description: When the session was completed; null while in progress
+          examples:
+          - 2026-01-15T10:05:00Z
         sessionId:
           type: string
           format: uuid
           description: Id of the exercise session
+          examples:
+          - 2a9f6c3e-8d1b-4f5a-9c7e-4b8d1e6a3f92
       required:
       - aggregateScore
       - cardUpdate
@@ -714,6 +754,8 @@ components:
           type: string
           format: uuid
           description: "Id of the learnable content, e.g. the dialogue id"
+          examples:
+          - 831a5d64-74c5-4a1e-989e-ab1c310c17f2
         learnableContentType:
           type: string
           description: Type of the learnable content
@@ -827,6 +869,8 @@ components:
           format: uuid
           description: "Id of this line of the dialogue (dialogue phrase), used as\
             \ sub-item id in exercises"
+          examples:
+          - e3b7c9a2-5f14-4d8e-9a61-2c7f0b8d4e15
         phrase:
           $ref: "#/components/schemas/Phrase Response"
         speakerId:
@@ -885,6 +929,8 @@ components:
           format: double
           description: SM-2 ease factor (minimum 1.3); higher means intervals grow
             faster
+          example: "2.5"
+          minimum: 1.3
         exerciseType:
           type: string
           description: "Type of exercise, defines how answers are given and evaluated"
@@ -894,28 +940,42 @@ components:
           type: integer
           format: int32
           description: Current review interval in days
+          example: 6
+          maximum: 3650
+          minimum: 0
         learningCardId:
           type: string
           format: uuid
           description: Id of the spaced repetition card (one per exercise type and
             speaker)
+          examples:
+          - b4e8d2f6-9a1c-4e7b-8d3f-6c2a5e9b1f47
         learningEnrolmentId:
           type: string
           format: uuid
           description: Id of the user's enrolment of learnable content
+          examples:
+          - 7f2c1e8a-3b5d-4c9f-8e6a-1d4b7a9c2e30
         nextReviewAt:
           type: string
           format: date-time
           description: When the card is due for its next review
+          examples:
+          - 2026-01-21T10:05:00Z
         repetitionCount:
           type: integer
           format: int32
-          description: Number of successful reviews in a row
+          description: Number of successful reviews in a row; 0 for a card never reviewed
+            successfully or whose last review failed
+          example: 2
+          minimum: 0
         speakerId:
           type: string
           format: uuid
           description: "Id of the speaker the user plays, present only for content\
             \ with speakers (dialogues)"
+          examples:
+          - 519f4266-17c2-46fc-a761-f0ef0021e4f1
       required:
       - easeFactor
       - exerciseType
@@ -938,6 +998,8 @@ components:
           type: string
           format: date-time
           description: When the user first enrolled the learnable content
+          examples:
+          - 2026-01-10T09:00:00Z
         exerciseTypes:
           type: array
           description: Exercise types the user practises for this learnable content
@@ -949,10 +1011,14 @@ components:
           type: string
           format: uuid
           description: Id of the user's enrolment of learnable content
+          examples:
+          - 7f2c1e8a-3b5d-4c9f-8e6a-1d4b7a9c2e30
         learnableContentId:
           type: string
           format: uuid
           description: "Id of the learnable content, e.g. the dialogue id"
+          examples:
+          - 831a5d64-74c5-4a1e-989e-ab1c310c17f2
         learnableContentType:
           type: string
           description: Type of the learnable content
@@ -1078,10 +1144,15 @@ components:
           type: integer
           format: int32
           description: Current review interval in days
+          example: 6
+          maximum: 3650
+          minimum: 0
         learnableContentId:
           type: string
           format: uuid
           description: "Id of the learnable content, e.g. the dialogue id"
+          examples:
+          - 831a5d64-74c5-4a1e-989e-ab1c310c17f2
         learnableContentType:
           type: string
           description: Type of the learnable content
@@ -1092,23 +1163,34 @@ components:
           format: uuid
           description: Id of the spaced repetition card (one per exercise type and
             speaker)
+          examples:
+          - b4e8d2f6-9a1c-4e7b-8d3f-6c2a5e9b1f47
         learningEnrolmentId:
           type: string
           format: uuid
           description: Id of the user's enrolment of learnable content
+          examples:
+          - 7f2c1e8a-3b5d-4c9f-8e6a-1d4b7a9c2e30
         nextReviewAt:
           type: string
           format: date-time
           description: When the card is due for its next review
+          examples:
+          - 2026-01-21T10:05:00Z
         repetitionCount:
           type: integer
           format: int32
-          description: Number of successful reviews in a row
+          description: Number of successful reviews in a row; 0 for a card never reviewed
+            successfully or whose last review failed
+          example: 2
+          minimum: 0
         speakerId:
           type: string
           format: uuid
           description: "Id of the speaker the user plays, present only for content\
             \ with speakers (dialogues)"
+          examples:
+          - 519f4266-17c2-46fc-a761-f0ef0021e4f1
       required:
       - exerciseType
       - intervalDays
@@ -1292,6 +1374,8 @@ components:
           type: string
           format: date-time
           description: When the session was completed; null while in progress
+          examples:
+          - 2026-01-15T10:05:00Z
         exerciseType:
           type: string
           description: "Type of exercise, defines how answers are given and evaluated"
@@ -1301,6 +1385,8 @@ components:
           type: string
           format: uuid
           description: "Id of the learnable content, e.g. the dialogue id"
+          examples:
+          - 831a5d64-74c5-4a1e-989e-ab1c310c17f2
         learnableContentType:
           type: string
           description: Type of the learnable content
@@ -1311,27 +1397,39 @@ components:
           format: uuid
           description: Id of the spaced repetition card (one per exercise type and
             speaker)
+          examples:
+          - b4e8d2f6-9a1c-4e7b-8d3f-6c2a5e9b1f47
         learningEnrolmentId:
           type: string
           format: uuid
           description: Id of the user's enrolment of learnable content
+          examples:
+          - 7f2c1e8a-3b5d-4c9f-8e6a-1d4b7a9c2e30
         maxAttempts:
           type: integer
           format: int32
           description: How many attempts are allowed per sub-item within the session
+          example: 5
+          minimum: 1
         sessionId:
           type: string
           format: uuid
           description: Id of the exercise session
+          examples:
+          - 2a9f6c3e-8d1b-4f5a-9c7e-4b8d1e6a3f92
         speakerId:
           type: string
           format: uuid
           description: "Id of the speaker the user plays, present only for content\
             \ with speakers (dialogues)"
+          examples:
+          - 519f4266-17c2-46fc-a761-f0ef0021e4f1
         startedAt:
           type: string
           format: date-time
           description: When the session was started
+          examples:
+          - 2026-01-15T10:00:00Z
         subItemIds:
           type: array
           description: "Sub-items the user has to answer in this session, in order"
@@ -1402,6 +1500,8 @@ components:
           format: uuid
           description: Id of the spaced repetition card (one per exercise type and
             speaker)
+          examples:
+          - b4e8d2f6-9a1c-4e7b-8d3f-6c2a5e9b1f47
       required:
       - learningCardId
     Text Answer Request:

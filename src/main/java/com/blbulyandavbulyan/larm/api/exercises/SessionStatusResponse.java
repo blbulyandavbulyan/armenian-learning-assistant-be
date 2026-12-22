@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.api.openapi.OpenApiConstants.Descriptions;
+import com.blbulyandavbulyan.larm.api.openapi.OpenApiConstants.Examples;
+import com.blbulyandavbulyan.larm.api.openapi.OpenApiConstants.Ranges;
 import com.blbulyandavbulyan.larm.dao.entities.AnswerType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
@@ -25,7 +27,7 @@ public record SessionStatusResponse(
     @Builder
     @Schema(name = "Attempted Sub Item Response")
     public record AttemptedSubItemResponse(
-            @Schema(description = Descriptions.SUB_ITEM_ID, requiredMode = Schema.RequiredMode.REQUIRED)
+            @Schema(description = Descriptions.SUB_ITEM_ID, examples = Examples.DIALOGUE_PHRASE_ID, requiredMode = Schema.RequiredMode.REQUIRED)
             UUID contentSubItemId,
 
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
@@ -35,7 +37,7 @@ public record SessionStatusResponse(
     @Schema(name = "Attempt History Response")
     @Builder
     public record AttemptHistoryResponse(
-            @Schema(description = Descriptions.ATTEMPT_ID, requiredMode = Schema.RequiredMode.REQUIRED)
+            @Schema(description = Descriptions.ATTEMPT_ID, examples = Examples.ATTEMPT_ID, requiredMode = Schema.RequiredMode.REQUIRED)
             UUID attemptId,
 
             @Schema(description = Descriptions.ANSWER_TYPE, requiredMode = Schema.RequiredMode.REQUIRED)
@@ -48,13 +50,18 @@ public record SessionStatusResponse(
             @Schema(description = Descriptions.USED_HINT, requiredMode = Schema.RequiredMode.REQUIRED)
             boolean usedHint,
 
-            @Schema(description = Descriptions.QUALITY, requiredMode = Schema.RequiredMode.REQUIRED)
+            @Schema(
+                    description = Descriptions.QUALITY,
+                    example = Examples.QUALITY,
+                    minimum = Ranges.MIN_QUALITY,
+                    maximum = Ranges.MAX_QUALITY,
+                    requiredMode = Schema.RequiredMode.REQUIRED)
             int quality,
 
             @Schema(description = Descriptions.CORRECT, requiredMode = Schema.RequiredMode.REQUIRED)
             boolean correct,
 
-            @Schema(description = Descriptions.EVALUATED_AT, requiredMode = Schema.RequiredMode.REQUIRED)
+            @Schema(description = Descriptions.EVALUATED_AT, examples = Examples.EVALUATED_AT, requiredMode = Schema.RequiredMode.REQUIRED)
             Instant evaluatedAt) {
     }
 }
