@@ -181,10 +181,7 @@ public class ExerciseSessionService {
                 .sessionId(session.getId())
                 .completedAt(now)
                 .aggregateScore(result.aggregateScore())
-                .previousIntervalDays(card.getIntervalDays())
-                .nextIntervalDays(result.intervalDays())
                 .nextReviewAt(nextReviewAt)
-                .easeFactor(result.easeFactor())
                 .build();
         applyResult(session, card, result, now);
         return completion;

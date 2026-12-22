@@ -79,12 +79,7 @@ class ExerciseResponseMapper {
                 .sessionId(completion.sessionId())
                 .completedAt(completion.completedAt())
                 .aggregateScore(completion.aggregateScore())
-                .cardUpdate(CompleteSessionResponse.CardUpdateResponse.builder()
-                        .previousIntervalDays(completion.previousIntervalDays())
-                        .nextIntervalDays(completion.nextIntervalDays())
-                        .nextReviewAt(completion.nextReviewAt())
-                        .easeFactor(completion.easeFactor())
-                        .build())
+                .nextReviewAt(completion.nextReviewAt())
                 .build();
     }
 
@@ -101,8 +96,6 @@ class ExerciseResponseMapper {
                 .exerciseType(card.exerciseType())
                 .speakerId(card.speakerId())
                 .nextReviewAt(card.nextReviewAt())
-                .intervalDays(card.intervalDays())
-                .repetitionCount(card.repetitionCount())
                 .build();
     }
 }

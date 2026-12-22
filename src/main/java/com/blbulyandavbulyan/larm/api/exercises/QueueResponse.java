@@ -7,7 +7,6 @@ import java.util.UUID;
 import com.blbulyandavbulyan.larm.api.common.PageResponse;
 import com.blbulyandavbulyan.larm.api.openapi.OpenApiConstants.Descriptions;
 import com.blbulyandavbulyan.larm.api.openapi.OpenApiConstants.Examples;
-import com.blbulyandavbulyan.larm.api.openapi.OpenApiConstants.Ranges;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
 import com.blbulyandavbulyan.larm.dao.entities.LearnableContentType;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -48,21 +47,6 @@ public record QueueResponse(
             UUID speakerId,
 
             @Schema(description = Descriptions.NEXT_REVIEW_AT, examples = Examples.NEXT_REVIEW_AT, requiredMode = Schema.RequiredMode.REQUIRED)
-            Instant nextReviewAt,
-
-            @Schema(
-                    description = Descriptions.INTERVAL_DAYS,
-                    example = Examples.INTERVAL_DAYS,
-                    minimum = Ranges.MIN_INTERVAL_DAYS,
-                    maximum = Ranges.MAX_INTERVAL_DAYS,
-                    requiredMode = Schema.RequiredMode.REQUIRED)
-            int intervalDays,
-
-            @Schema(
-                    description = Descriptions.REPETITION_COUNT,
-                    example = Examples.REPETITION_COUNT,
-                    minimum = Ranges.MIN_REPETITION_COUNT,
-                    requiredMode = Schema.RequiredMode.REQUIRED)
-            int repetitionCount) {
+            Instant nextReviewAt) {
     }
 }

@@ -538,13 +538,15 @@ components:
         quality:
           type: integer
           format: int32
-          description: SM-2 quality 0-5 after the hint penalty
+          description: Quality of the answer from 0 (worst) to 5 (best); lower when
+            a hint was used
           example: 4
           maximum: 5
           minimum: 0
         usedHint:
           type: boolean
-          description: Whether the user looked at a hint; lowers the quality by one
+          description: Whether the user looked at a hint; a hint lowers the quality
+            of the answer
       required:
       - answerType
       - attemptId
@@ -568,7 +570,8 @@ components:
           - e3b7c9a2-5f14-4d8e-9a61-2c7f0b8d4e15
         usedHint:
           type: boolean
-          description: Whether the user looked at a hint; lowers the quality by one
+          description: Whether the user looked at a hint; a hint lowers the quality
+            of the answer
       required:
       - answer
       - contentSubItemId
@@ -609,13 +612,15 @@ components:
         quality:
           type: integer
           format: int32
-          description: SM-2 quality 0-5 after the hint penalty
+          description: Quality of the answer from 0 (worst) to 5 (best); lower when
+            a hint was used
           example: 4
           maximum: 5
           minimum: 0
         usedHint:
           type: boolean
-          description: Whether the user looked at a hint; lowers the quality by one
+          description: Whether the user looked at a hint; a hint lowers the quality
+            of the answer
       required:
       - attemptId
       - attemptNumber
@@ -641,41 +646,6 @@ components:
       required:
       - attempts
       - contentSubItemId
-    Card Update Response:
-      type: object
-      properties:
-        easeFactor:
-          type: number
-          format: double
-          description: SM-2 ease factor (minimum 1.3); higher means intervals grow
-            faster
-          example: "2.5"
-          minimum: 1.3
-        nextIntervalDays:
-          type: integer
-          format: int32
-          description: Review interval in days after this session
-          example: 6
-          maximum: 3650
-          minimum: 1
-        nextReviewAt:
-          type: string
-          format: date-time
-          description: When the card is due for its next review
-          examples:
-          - 2026-01-21T10:05:00Z
-        previousIntervalDays:
-          type: integer
-          format: int32
-          description: Review interval in days before this session
-          example: 1
-          maximum: 3650
-          minimum: 0
-      required:
-      - easeFactor
-      - nextIntervalDays
-      - nextReviewAt
-      - previousIntervalDays
     Chat Request:
       type: object
       properties:
@@ -715,14 +685,18 @@ components:
           example: 80
           maximum: 100
           minimum: 0
-        cardUpdate:
-          $ref: "#/components/schemas/Card Update Response"
         completedAt:
           type: string
           format: date-time
           description: When the session was completed; null while in progress
           examples:
           - 2026-01-15T10:05:00Z
+        nextReviewAt:
+          type: string
+          format: date-time
+          description: When the card is due for its next review
+          examples:
+          - 2026-01-21T10:05:00Z
         sessionId:
           type: string
           format: uuid
@@ -731,8 +705,8 @@ components:
           - 2a9f6c3e-8d1b-4f5a-9c7e-4b8d1e6a3f92
       required:
       - aggregateScore
-      - cardUpdate
       - completedAt
+      - nextReviewAt
       - sessionId
     Create Learning Enrolment Request:
       type: object
@@ -923,25 +897,11 @@ components:
     Learning Card Response:
       type: object
       properties:
-        easeFactor:
-          type: number
-          format: double
-          description: SM-2 ease factor (minimum 1.3); higher means intervals grow
-            faster
-          example: "2.5"
-          minimum: 1.3
         exerciseType:
           type: string
           description: "Type of exercise, defines how answers are given and evaluated"
           enum:
           - TYPING
-        intervalDays:
-          type: integer
-          format: int32
-          description: Current review interval in days
-          example: 6
-          maximum: 3650
-          minimum: 0
         learningCardId:
           type: string
           format: uuid
@@ -961,13 +921,6 @@ components:
           description: When the card is due for its next review
           examples:
           - 2026-01-21T10:05:00Z
-        repetitionCount:
-          type: integer
-          format: int32
-          description: Number of successful reviews in a row; 0 for a card never reviewed
-            successfully or whose last review failed
-          example: 2
-          minimum: 0
         speakerId:
           type: string
           format: uuid
@@ -976,13 +929,10 @@ components:
           examples:
           - 519f4266-17c2-46fc-a761-f0ef0021e4f1
       required:
-      - easeFactor
       - exerciseType
-      - intervalDays
       - learningCardId
       - learningEnrolmentId
       - nextReviewAt
-      - repetitionCount
     Learning Cards Response:
       type: object
       properties:
@@ -1139,13 +1089,6 @@ components:
           description: "Type of exercise, defines how answers are given and evaluated"
           enum:
           - TYPING
-        intervalDays:
-          type: integer
-          format: int32
-          description: Current review interval in days
-          example: 6
-          maximum: 3650
-          minimum: 0
         learnableContentId:
           type: string
           format: uuid
@@ -1176,13 +1119,6 @@ components:
           description: When the card is due for its next review
           examples:
           - 2026-01-21T10:05:00Z
-        repetitionCount:
-          type: integer
-          format: int32
-          description: Number of successful reviews in a row; 0 for a card never reviewed
-            successfully or whose last review failed
-          example: 2
-          minimum: 0
         speakerId:
           type: string
           format: uuid
@@ -1192,13 +1128,11 @@ components:
           - 519f4266-17c2-46fc-a761-f0ef0021e4f1
       required:
       - exerciseType
-      - intervalDays
       - learnableContentId
       - learnableContentType
       - learningCardId
       - learningEnrolmentId
       - nextReviewAt
-      - repetitionCount
     Queue Response:
       type: object
       properties:

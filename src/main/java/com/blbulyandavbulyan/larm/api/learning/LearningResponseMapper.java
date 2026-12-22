@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 @Component
 class LearningResponseMapper {
 
-    LearningEnrolmentResponse toResponse(LearningEnrolmentResource enrolment) {
+    LearningEnrolmentResponse toLearningEnrolmentResponse(LearningEnrolmentResource enrolment) {
         return LearningEnrolmentResponse.builder()
                 .id(enrolment.id())
                 .learnableContentId(enrolment.learnableContentId())
@@ -19,18 +19,19 @@ class LearningResponseMapper {
                 .build();
     }
 
-    LearningCardsResponse toResponse(List<LearningCardResource> cards) {
+    LearningCardsResponse toLearningCardsResponse(List<LearningCardResource> cards) {
         return new LearningCardsResponse(cards.stream()
-                .map(card -> LearningCardsResponse.LearningCardResponse.builder()
-                        .learningCardId(card.id())
-                        .learningEnrolmentId(card.learningEnrolmentId())
-                        .exerciseType(card.exerciseType())
-                        .speakerId(card.speakerId())
-                        .nextReviewAt(card.nextReviewAt())
-                        .intervalDays(card.intervalDays())
-                        .repetitionCount(card.repetitionCount())
-                        .easeFactor(card.easeFactor())
-                        .build())
+                .map(LearningResponseMapper::toLearningCardResponse)
                 .toList());
+    }
+
+    private static LearningCardsResponse.LearningCardResponse toLearningCardResponse(LearningCardResource card) {
+        return LearningCardsResponse.LearningCardResponse.builder()
+                .learningCardId(card.id())
+                .learningEnrolmentId(card.learningEnrolmentId())
+                .exerciseType(card.exerciseType())
+                .speakerId(card.speakerId())
+                .nextReviewAt(card.nextReviewAt())
+                .build();
     }
 }

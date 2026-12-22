@@ -266,10 +266,7 @@ and speaker). Used on the dialogue screen: "As Anna: next review in 3 days".
     "learningEnrolmentId": "uuid",
     "exerciseType": "TYPING",
     "speakerId": "uuid-speaker",
-    "nextReviewAt": "2026-08-23T00:00:00Z",
-    "intervalDays": 8,
-    "repetitionCount": 5,
-    "easeFactor": 2.36
+    "nextReviewAt": "2026-08-23T00:00:00Z"
   }]
 }
 ```
@@ -289,9 +286,7 @@ Query params (all optional): `exerciseType`, `learnableContentType`, `page` (def
     "learnableContentType": "DIALOGUE",
     "exerciseType": "TYPING",
     "speakerId": "uuid-speaker",
-    "nextReviewAt": "2026-08-15T00:00:00Z",
-    "intervalDays": 3,
-    "repetitionCount": 4
+    "nextReviewAt": "2026-08-15T00:00:00Z"
   }],
   "page": 0,
   "size": 20,
@@ -395,14 +390,13 @@ Errors:
   "sessionId": "uuid",
   "completedAt": "2026-08-15T10:12:00Z",
   "aggregateScore": 75,
-  "cardUpdate": {
-    "previousIntervalDays": 6,
-    "nextIntervalDays": 15,
-    "nextReviewAt": "2026-08-30T10:12:00Z",
-    "easeFactor": 2.5
-  }
+  "nextReviewAt": "2026-08-30T10:12:00Z"
 }
 ```
+
+The API exposes only algorithm-independent scheduling data (`nextReviewAt`, scores). SM-2 internals
+(ease factor, interval, repetition count) stay in the database, so the algorithm can be replaced
+without changing the API.
 
 ---
 

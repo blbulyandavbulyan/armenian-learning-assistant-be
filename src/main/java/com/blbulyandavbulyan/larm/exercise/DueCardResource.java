@@ -11,8 +11,7 @@ import lombok.Builder;
 
 @Builder
 public record DueCardResource(UUID learningCardId, UUID learningEnrolmentId, UUID learnableContentId, LearnableContentType learnableContentType,
-                              ExerciseType exerciseType, UUID speakerId, Instant nextReviewAt, int intervalDays,
-                              int repetitionCount) {
+                              ExerciseType exerciseType, UUID speakerId, Instant nextReviewAt) {
 
     static DueCardResource from(LearningCard card) {
         LearningEnrolment enrolment = card.getLearningEnrolment();
@@ -24,8 +23,6 @@ public record DueCardResource(UUID learningCardId, UUID learningEnrolmentId, UUI
                 .exerciseType(card.getExerciseType())
                 .speakerId(card.getSpeakerId())
                 .nextReviewAt(card.getNextReviewAt())
-                .intervalDays(card.getIntervalDays())
-                .repetitionCount(card.getRepetitionCount())
                 .build();
     }
 }

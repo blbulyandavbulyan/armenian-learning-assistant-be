@@ -8,8 +8,12 @@ import com.blbulyandavbulyan.larm.dao.entities.LearningCard;
 import lombok.Builder;
 
 @Builder
-public record LearningCardResource(UUID id, UUID learningEnrolmentId, ExerciseType exerciseType, UUID speakerId,
-                                   Instant nextReviewAt, int intervalDays, int repetitionCount, double easeFactor) {
+public record LearningCardResource(
+        UUID id,
+        UUID learningEnrolmentId,
+        ExerciseType exerciseType,
+        UUID speakerId,
+        Instant nextReviewAt) {
 
     static LearningCardResource from(LearningCard card) {
         return builder()
@@ -18,9 +22,6 @@ public record LearningCardResource(UUID id, UUID learningEnrolmentId, ExerciseTy
                 .exerciseType(card.getExerciseType())
                 .speakerId(card.getSpeakerId())
                 .nextReviewAt(card.getNextReviewAt())
-                .intervalDays(card.getIntervalDays())
-                .repetitionCount(card.getRepetitionCount())
-                .easeFactor(card.getEaseFactor())
                 .build();
     }
 }

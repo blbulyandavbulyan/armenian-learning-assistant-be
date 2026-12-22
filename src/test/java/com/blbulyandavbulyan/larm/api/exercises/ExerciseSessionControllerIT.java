@@ -469,8 +469,7 @@ class ExerciseSessionControllerIT extends BaseIT {
     void completeSession_withPerfectAnswersRaisesEaseFactor() throws Exception {
         mockMvc.perform(post(RequestMapping.COMPLETE, IN_PROGRESS_SESSION_ID))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.aggregateScore").value(100))
-                .andExpect(jsonPath("$.cardUpdate.easeFactor").value(2.6));
+                .andExpect(jsonPath("$.aggregateScore").value(100));
 
         assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.builder()
                 .withCompletedAt(NOW)

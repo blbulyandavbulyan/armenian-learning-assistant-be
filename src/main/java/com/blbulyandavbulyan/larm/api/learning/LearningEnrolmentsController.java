@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.dao.entities.LearnableContentType;
 import com.blbulyandavbulyan.larm.learning.EnrolmentResult;
+import com.blbulyandavbulyan.larm.learning.LearningEnrolmentResource;
 import com.blbulyandavbulyan.larm.learning.LearningEnrolmentService;
 import com.blbulyandavbulyan.larm.security.DatabaseUserJwtAuthenticationToken;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +26,8 @@ class LearningEnrolmentsController implements LearningEnrolmentsApi {
     public ResponseEntity<LearningEnrolmentResponse> enrol(DatabaseUserJwtAuthenticationToken auth, CreateLearningEnrolmentRequest request) {
         EnrolmentResult result = learningEnrolmentService.enrol(auth.getUserId(), request.learnableContentId(),
                 request.learnableContentType(), request.exerciseTypes());
-        return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK).body(mapper.toResponse(result.enrolment()));
+        return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
+                .body(mapper.toLearningEnrolmentResponse(result.enrolment()));
     }
 
     @Override
@@ -37,11 +39,13 @@ class LearningEnrolmentsController implements LearningEnrolmentsApi {
     @Override
     public LearningEnrolmentResponse findByContent(DatabaseUserJwtAuthenticationToken auth, UUID learnableContentId,
                                               LearnableContentType learnableContentType) {
-        return mapper.toResponse(learningEnrolmentService.findActiveByContent(auth.getUserId(), learnableContentId, learnableContentType));
+        LearningEnrolmentResource enrolmentResource = learningEnrolmentService.findActiveByContent(
+                auth.getUserId(), learnableContentId, learnableContentType);
+        return mapper.toLearningEnrolmentResponse(enrolmentResource);
     }
 
     @Override
     public LearningCardsResponse getCards(DatabaseUserJwtAuthenticationToken auth, UUID learningEnrolmentId) {
-        return mapper.toResponse(learningEnrolmentService.getCards(auth.getUserId(), learningEnrolmentId));
+        return mapper.toLearningCardsResponse(learningEnrolmentService.getCards(auth.getUserId(), learningEnrolmentId));
     }
 }

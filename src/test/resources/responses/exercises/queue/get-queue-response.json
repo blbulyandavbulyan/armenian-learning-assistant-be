@@ -7,9 +7,7 @@
       "learnableContentType": "DIALOGUE",
       "exerciseType": "TYPING",
       "speakerId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-      "nextReviewAt": "2026-08-14T00:00:00Z",
-      "intervalDays": 6,
-      "repetitionCount": 2
+      "nextReviewAt": "2026-08-14T00:00:00Z"
     }
   ],
   "page": {
