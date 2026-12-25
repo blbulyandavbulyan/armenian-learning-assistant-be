@@ -48,7 +48,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WithMockDatabaseUser
 @ExtendWith(OutputCaptureExtension.class)
 class ExercisesControllerSubmitAttemptIT extends BaseIT {
-    private static final String ATTEMPTS_ENDPOINTS = "/exercises/sessions/{sessionId}/attempts";
+    private static final String ATTEMPTS_ENDPOINT = "/exercises/sessions/{sessionId}/attempts";
 
     private static final int MAX_ATTEMPTS = 5;
 
@@ -202,6 +202,35 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
                 .build());
     }
 
+    /**
+     * Attempts are counted per session, so the line can be answered again when the dialogue is repeated.
+     */
+    @Test
+    @Sql({SrsTestData.Fixtures.PREVIOUS_SESSION, SrsTestData.Fixtures.IN_PROGRESS_SESSION})
+    void submitAttempt_whenAnsweredCorrectlyInPreviousSession() throws Exception {
+        String response = submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "Բարեւ ձեզ")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
+                .andExpect(content().json(readResourceToString("/responses/exercises/session/attempt/submit-attempt-response.json"),
+                        JsonComparators.STRICT_ORDER))
+                .andReturn().getResponse().getContentAsString();
+
+        UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
+        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.builder()
+                .withAttempts(Set.of(ExerciseAttemptRecord.builder()
+                        .withId(attemptId)
+                        .withContentSubItemId(LINE_1_ID)
+                        .withAnswerType(AnswerType.TEXT)
+                        .withAnswerText("Բարեւ ձեզ")
+                        .withUsedHint(false)
+                        .withRawQuality(5)
+                        .withQuality(5)
+                        .withCorrect(true)
+                        .withEvaluatedAt(NOW)
+                        .build()))
+                .build());
+    }
+
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_forOtherSpeakersLine() throws Exception {
@@ -325,7 +354,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     }
 
     private ResultActions postAttempt(UUID sessionId, String body) throws Exception {
-        return mockMvc.perform(post(ATTEMPTS_ENDPOINTS, sessionId)
+        return mockMvc.perform(post(ATTEMPTS_ENDPOINT, sessionId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body));
     }

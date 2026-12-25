@@ -494,7 +494,10 @@ Integration tests follow the existing conventions (`DialogueControllerIT`):
 | Test | Covers |
 |---|---|
 | `LearningEnrolmentsControllerIT` | enrol new (cards per speaker), re-enrol excluded (progress kept), enrol active, enrol unknown content, unsupported exercise type, validation, exclude, exclude foreign, lookup (found / excluded / not enrolled), cards (found / foreign) |
-| `ExerciseSessionControllerIT` | start (new / resume / excluded / foreign), attempt (correct incl. `և` normalization, wrong, hint, retry, attempt limit, already answered, next session, other speaker's line, completed session, foreign session, invalid answer), get session, complete (happy path with retries + hint, pending, already completed) |
+| `ExercisesControllerStartSessionIT` | new, resume, excluded enrolment, foreign card |
+| `ExercisesControllerGetSessionIT` | in progress, hint used, completed, foreign session |
+| `ExercisesControllerSubmitAttemptIT` | correct incl. `և` normalization, wrong, hint, retry, attempt limit, already answered, answered in a previous session, other speaker's line, completed session, foreign session, invalid answer |
+| `ExercisesControllerCompleteSessionIT` | happy path with retries + hint, perfect answers, failed answers, nothing to answer, pending, already completed |
 | `ExercisesControllerGetQueueIT` | due vs future card, no filters (null parameters), filters, excluded enrolment |
 | `Sm2AlgorithmTest` | interval progression, reset, ease factor unchanged on failure, ease factor floor, averaging, score not a multiple of 20, empty input rejected |
 | `TypingAnswerEvaluatorTest` | exact, case, `և`/`եւ`, punctuation incl. `՞`, whitespace, typo, incomplete, mismatch, empty |

@@ -42,6 +42,7 @@ public final class SrsTestData {
         String EXCLUDE_ACTIVE_LEARNING_ENROLMENT = "/sql-test-scripts/srs/exclude-active-learning-enrolment.sql";
         String OTHER_USER_LEARNING_ENROLMENT = "/sql-test-scripts/srs/insert-other-user-learning-enrolment.sql";
         String IN_PROGRESS_SESSION = "/sql-test-scripts/srs/insert-in-progress-session.sql";
+        String PREVIOUS_SESSION = "/sql-test-scripts/srs/insert-previous-session.sql";
         String FIRST_LINE_ATTEMPTS = "/sql-test-scripts/srs/insert-first-line-attempts.sql";
         String LAST_LINE_ATTEMPT = "/sql-test-scripts/srs/insert-last-line-attempt.sql";
         String FAILED_ATTEMPTS = "/sql-test-scripts/srs/insert-failed-attempts.sql";

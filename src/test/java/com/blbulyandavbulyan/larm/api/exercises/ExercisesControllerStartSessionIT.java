@@ -32,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
 @Sql({SrsTestData.Fixtures.DIALOGUE, SrsTestData.Fixtures.TEST_USER, SrsTestData.Fixtures.ACTIVE_LEARNING_ENROLMENT})
 @WithMockDatabaseUser
-public class ExercisesControllerStartSessionIT extends BaseIT {
+class ExercisesControllerStartSessionIT extends BaseIT {
     private static final String SESSIONS_ENDPOINT = "/exercises/sessions";
 
     @Autowired
