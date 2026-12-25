@@ -3,6 +3,7 @@ package com.blbulyandavbulyan.larm.dao.entities;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.BaseIT;
+import com.blbulyandavbulyan.larm.SqlScripts;
 import jakarta.persistence.EntityManager;
 import org.assertj.core.api.SoftAssertions;
 import org.hibernate.LazyInitializationException;
@@ -26,8 +27,8 @@ import static org.assertj.core.api.Assertions.assertThatCode;
  **/
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @Sql(scripts = {
-        "/sql-test-scripts/drop-all-data-after-test.sql",
-        "/sql-test-scripts/insert-dialogue.sql"
+        SqlScripts.DROP_ALL_DATA,
+        SqlScripts.DIALOGUE
 }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
 class JpaEntitiesIT extends BaseIT {
