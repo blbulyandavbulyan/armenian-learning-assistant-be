@@ -17,7 +17,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.springframework.test.json.JsonCompareMode;
-import org.springframework.test.web.servlet.ResultActions;
 
 import static com.blbulyandavbulyan.larm.TestUtils.readResourceToString;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.LEARNING_ENROLMENT_ID;
@@ -39,7 +38,9 @@ class ExercisesControllerStartSessionIT extends BaseIT {
 
     @Test
     void startSession() throws Exception {
-        String response = postSession("/requests/exercises/session/start/start-session-request.json")
+        String response = mockMvc.perform(post(SESSIONS_ENDPOINT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/start/start-session-request.json")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.sessionId", Matchers.notNullValue()))
                 .andExpect(content().json(readResourceToString("/responses/exercises/session/start/start-session-response.json"),
@@ -47,14 +48,21 @@ class ExercisesControllerStartSessionIT extends BaseIT {
                 .andReturn().getResponse().getContentAsString();
 
         UUID sessionId = UUID.fromString(JsonPath.read(response, "$.sessionId"));
+
         assertThat(testExerciseSessionRepository.count()).isEqualTo(1);
-        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.NewSession.builder(NOW).withId(sessionId).build());
+        ExerciseSessionRecord expected = ExerciseSessionMother.NewSession
+                .builder(NOW)
+                .withId(sessionId)
+                .build();
+        exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);
     }
 
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void startSession_whenSessionInProgress() throws Exception {
-        postSession("/requests/exercises/session/start/start-session-request.json")
+        mockMvc.perform(post(SESSIONS_ENDPOINT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/start/start-session-request.json")))
                 .andExpect(status().isOk())
                 .andExpect(content().json(readResourceToString("/responses/exercises/session/start/start-session-in-progress-response.json"),
                         JsonCompareMode.STRICT));
@@ -65,7 +73,9 @@ class ExercisesControllerStartSessionIT extends BaseIT {
     @Test
     @Sql(SrsTestData.Fixtures.EXCLUDE_ACTIVE_LEARNING_ENROLMENT)
     void startSession_whenLearningEnrolmentExcluded() throws Exception {
-        postSession("/requests/exercises/session/start/start-session-request.json")
+        mockMvc.perform(post(SESSIONS_ENDPOINT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/start/start-session-request.json")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.type").value("/problems/learning-enrolment-excluded"))
                 .andExpect(jsonPath("$.detail").value("Learning enrolment %s is excluded".formatted(LEARNING_ENROLMENT_ID)));
@@ -76,7 +86,9 @@ class ExercisesControllerStartSessionIT extends BaseIT {
     @Test
     @Sql(SrsTestData.Fixtures.OTHER_USER_LEARNING_ENROLMENT)
     void startSession_whenCardOwnedByOtherUser() throws Exception {
-        postSession("/requests/exercises/session/start/start-session-other-user-card-request.json")
+        mockMvc.perform(post(SESSIONS_ENDPOINT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/start/start-session-other-user-card-request.json")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.type").value("/problems/learning-card-not-found"))
                 .andExpect(jsonPath("$.detail").value("Learning card %s not found".formatted(OTHER_USER_CARD_A_ID)));
@@ -84,13 +96,4 @@ class ExercisesControllerStartSessionIT extends BaseIT {
         assertThat(testExerciseSessionRepository.count()).isZero();
     }
 
-    private ResultActions postSession(String requestPath) throws Exception {
-        return mockMvc.perform(post(SESSIONS_ENDPOINT)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(readResourceToString(requestPath)));
-    }
-
-    private void assertThatStoredSessionIsEqualTo(ExerciseSessionRecord expected) {
-        exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);
-    }
 }

@@ -26,7 +26,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlMergeMode;
-import org.springframework.test.web.servlet.ResultActions;
 
 import static com.blbulyandavbulyan.larm.TestUtils.readResourceToString;
 import static com.blbulyandavbulyan.larm.srs.SrsTestData.COMPLETED_SESSION_ID;
@@ -62,7 +61,9 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt() throws Exception {
         // ligature "և" and lower case are accepted for "Բարեւ ձեզ"
-        String response = postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-with-ligature-request.json")
+        String response = mockMvc.perform(post(ATTEMPTS_ENDPOINT, SrsTestData.IN_PROGRESS_SESSION_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/attempt/submit-attempt-with-ligature-request.json")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
                 .andExpect(content().json(readResourceToString("/responses/exercises/session/attempt/submit-attempt-response.json"),
@@ -70,7 +71,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
                 .andReturn().getResponse().getContentAsString();
 
         UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
-        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.builder()
+        ExerciseSessionRecord expected = ExerciseSessionMother.InProgressSession.builder()
                 .withAttempts(Set.of(ExerciseAttemptRecord.builder()
                         .withId(attemptId)
                         .withContentSubItemId(LINE_1_ID)
@@ -82,13 +83,16 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
                         .withCorrect(true)
                         .withEvaluatedAt(NOW)
                         .build()))
-                .build());
+                .build();
+        exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);
     }
 
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_withWrongAnswer() throws Exception {
-        String response = postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-wrong-answer-request.json")
+        String response = mockMvc.perform(post(ATTEMPTS_ENDPOINT, SrsTestData.IN_PROGRESS_SESSION_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/attempt/submit-attempt-wrong-answer-request.json")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
                 .andExpect(content().json(readResourceToString("/responses/exercises/session/attempt/submit-attempt-wrong-answer-response.json"),
@@ -96,7 +100,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
                 .andReturn().getResponse().getContentAsString();
 
         UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
-        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.builder()
+        ExerciseSessionRecord expected = ExerciseSessionMother.InProgressSession.builder()
                 .withAttempts(Set.of(ExerciseAttemptRecord.builder()
                         .withId(attemptId)
                         .withContentSubItemId(LINE_3_ID)
@@ -108,13 +112,16 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
                         .withCorrect(false)
                         .withEvaluatedAt(NOW)
                         .build()))
-                .build());
+                .build();
+        exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);
     }
 
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_withHint() throws Exception {
-        String response = postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-with-hint-request.json")
+        String response = mockMvc.perform(post(ATTEMPTS_ENDPOINT, SrsTestData.IN_PROGRESS_SESSION_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/attempt/submit-attempt-with-hint-request.json")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
                 .andExpect(content().json(readResourceToString("/responses/exercises/session/attempt/submit-attempt-with-hint-response.json"),
@@ -122,7 +129,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
                 .andReturn().getResponse().getContentAsString();
 
         UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
-        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.builder()
+        ExerciseSessionRecord expected = ExerciseSessionMother.InProgressSession.builder()
                 .withAttempts(Set.of(ExerciseAttemptRecord.builder()
                         .withId(attemptId)
                         .withContentSubItemId(LINE_3_ID)
@@ -134,7 +141,8 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
                         .withCorrect(true)
                         .withEvaluatedAt(NOW)
                         .build()))
-                .build());
+                .build();
+        exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);
     }
 
     /**
@@ -143,7 +151,9 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql({SrsTestData.Fixtures.IN_PROGRESS_SESSION, SrsTestData.Fixtures.FAILED_ATTEMPTS})
     void submitAttempt_whenRetryingAfterWrongAnswer() throws Exception {
-        String response = postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-request.json")
+        String response = mockMvc.perform(post(ATTEMPTS_ENDPOINT, SrsTestData.IN_PROGRESS_SESSION_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/attempt/submit-attempt-request.json")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
                 .andExpect(content().json(readResourceToString("/responses/exercises/session/attempt/submit-attempt-retry-response.json"),
@@ -151,7 +161,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
                 .andReturn().getResponse().getContentAsString();
 
         UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
-        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.builder()
+        ExerciseSessionRecord expected = ExerciseSessionMother.InProgressSession.builder()
                 .withAttempts(Set.of(
                         ExerciseAttemptMother.FirstLineFailedAttempt.build(),
                         ExerciseAttemptMother.LastLineFailedAttempt.build(),
@@ -166,20 +176,26 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
                                 .withCorrect(true)
                                 .withEvaluatedAt(NOW)
                                 .build()))
-                .build());
+                .build();
+        exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);
     }
 
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_whenAttemptLimitReached() throws Exception {
         for (int attemptNumber = 1; attemptNumber <= MAX_ATTEMPTS; attemptNumber++) {
-            postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-first-line-wrong-answer-request.json")
+            mockMvc.perform(post(ATTEMPTS_ENDPOINT, SrsTestData.IN_PROGRESS_SESSION_ID)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(readResourceToString(
+                                    "/requests/exercises/session/attempt/submit-attempt-first-line-wrong-answer-request.json")))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.attemptNumber").value(attemptNumber))
                     .andExpect(jsonPath("$.maxAttempts").value(MAX_ATTEMPTS));
         }
 
-        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-request.json")
+        mockMvc.perform(post(ATTEMPTS_ENDPOINT, SrsTestData.IN_PROGRESS_SESSION_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/attempt/submit-attempt-request.json")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.type").value("/problems/attempt-limit-reached"))
                 .andExpect(jsonPath("$.detail").value("All %d attempts for sub-item %s in session %s are used"
@@ -191,15 +207,18 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql({SrsTestData.Fixtures.IN_PROGRESS_SESSION, SrsTestData.Fixtures.LAST_LINE_ATTEMPT})
     void submitAttempt_whenAlreadyAnsweredCorrectly() throws Exception {
-        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-last-line-request.json")
+        mockMvc.perform(post(ATTEMPTS_ENDPOINT, SrsTestData.IN_PROGRESS_SESSION_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/attempt/submit-attempt-last-line-request.json")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.type").value("/problems/sub-item-already-answered"))
                 .andExpect(jsonPath("$.detail").value("Sub-item %s is already answered correctly in session %s"
                         .formatted(LINE_3_ID, IN_PROGRESS_SESSION_ID)));
 
-        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.builder()
+        ExerciseSessionRecord expected = ExerciseSessionMother.InProgressSession.builder()
                 .withAttempts(Set.of(ExerciseAttemptMother.LastLineAttemptWithHint.build()))
-                .build());
+                .build();
+        exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);
     }
 
     /**
@@ -208,7 +227,9 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql({SrsTestData.Fixtures.PREVIOUS_SESSION, SrsTestData.Fixtures.IN_PROGRESS_SESSION})
     void submitAttempt_whenAnsweredCorrectlyInPreviousSession() throws Exception {
-        String response = postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-request.json")
+        String response = mockMvc.perform(post(ATTEMPTS_ENDPOINT, SrsTestData.IN_PROGRESS_SESSION_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/attempt/submit-attempt-request.json")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
                 .andExpect(content().json(readResourceToString("/responses/exercises/session/attempt/submit-attempt-response.json"),
@@ -216,7 +237,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
                 .andReturn().getResponse().getContentAsString();
 
         UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
-        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.builder()
+        ExerciseSessionRecord expected = ExerciseSessionMother.InProgressSession.builder()
                 .withAttempts(Set.of(ExerciseAttemptRecord.builder()
                         .withId(attemptId)
                         .withContentSubItemId(LINE_1_ID)
@@ -228,13 +249,16 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
                         .withCorrect(true)
                         .withEvaluatedAt(NOW)
                         .build()))
-                .build());
+                .build();
+        exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);
     }
 
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_forOtherSpeakersLine() throws Exception {
-        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-second-line-request.json")
+        mockMvc.perform(post(ATTEMPTS_ENDPOINT, SrsTestData.IN_PROGRESS_SESSION_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/attempt/submit-attempt-second-line-request.json")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.type").value("/problems/sub-item-not-in-session"))
                 .andExpect(jsonPath("$.detail").value("Sub-item %s is not part of session %s".formatted(LINE_2_ID, IN_PROGRESS_SESSION_ID)));
@@ -245,7 +269,9 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql(SrsTestData.Fixtures.COMPLETED_SESSION)
     void submitAttempt_whenSessionCompleted() throws Exception {
-        postAttempt(COMPLETED_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-second-line-request.json")
+        mockMvc.perform(post(ATTEMPTS_ENDPOINT, SrsTestData.COMPLETED_SESSION_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/attempt/submit-attempt-second-line-request.json")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.type").value("/problems/exercise-session-completed"))
                 .andExpect(jsonPath("$.detail").value("Session %s is already completed".formatted(COMPLETED_SESSION_ID)));
@@ -256,7 +282,9 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql({SrsTestData.Fixtures.OTHER_USER_LEARNING_ENROLMENT, SrsTestData.Fixtures.OTHER_USER_SESSION})
     void submitAttempt_whenSessionOwnedByOtherUser() throws Exception {
-        postAttempt(OTHER_USER_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-request.json")
+        mockMvc.perform(post(ATTEMPTS_ENDPOINT, SrsTestData.OTHER_USER_SESSION_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/attempt/submit-attempt-request.json")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.type").value("/problems/exercise-session-not-found"))
                 .andExpect(jsonPath("$.detail").value("Exercise session %s not found".formatted(OTHER_USER_SESSION_ID)));
@@ -267,7 +295,9 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_withoutAnswerText() throws Exception {
-        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-without-answer-text-request.json")
+        mockMvc.perform(post(ATTEMPTS_ENDPOINT, SrsTestData.IN_PROGRESS_SESSION_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/attempt/submit-attempt-without-answer-text-request.json")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.validationErrors['answer.text']").value(Matchers.contains("must not be blank")));
 
@@ -277,7 +307,9 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_withEmptyAnswerTextReturnsAllErrorsOfTheField() throws Exception {
-        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-empty-answer-text-request.json")
+        mockMvc.perform(post(ATTEMPTS_ENDPOINT, SrsTestData.IN_PROGRESS_SESSION_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/attempt/submit-attempt-empty-answer-text-request.json")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.validationErrors['answer.text']")
                         .value(Matchers.contains("must not be blank", "size must be between 1 and 1000")));
@@ -288,7 +320,9 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_withBlankAnswerText() throws Exception {
-        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-blank-answer-text-request.json")
+        mockMvc.perform(post(ATTEMPTS_ENDPOINT, SrsTestData.IN_PROGRESS_SESSION_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/attempt/submit-attempt-blank-answer-text-request.json")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.validationErrors['answer.text']").value(Matchers.contains("must not be blank")));
 
@@ -298,7 +332,9 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_withTooLongAnswerText() throws Exception {
-        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-too-long-answer-text-request.json")
+        mockMvc.perform(post(ATTEMPTS_ENDPOINT, SrsTestData.IN_PROGRESS_SESSION_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/attempt/submit-attempt-too-long-answer-text-request.json")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.validationErrors['answer.text']").value(Matchers.contains("size must be between 1 and 1000")));
 
@@ -308,7 +344,10 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_withHintOnCompletelyWrongAnswerKeepsQualityAtZero() throws Exception {
-        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-with-hint-completely-wrong-answer-request.json")
+        mockMvc.perform(post(ATTEMPTS_ENDPOINT, SrsTestData.IN_PROGRESS_SESSION_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString(
+                                "/requests/exercises/session/attempt/submit-attempt-with-hint-completely-wrong-answer-request.json")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.quality").value(0))
                 .andExpect(jsonPath("$.correct").value(false));
@@ -317,7 +356,9 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_withUnknownAnswerType() throws Exception {
-        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-unknown-answer-type-request.json")
+        mockMvc.perform(post(ATTEMPTS_ENDPOINT, SrsTestData.IN_PROGRESS_SESSION_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/attempt/submit-attempt-unknown-answer-type-request.json")))
                 .andExpect(status().isBadRequest());
 
         assertThat(testExerciseAttemptRepository.count()).isZero();
@@ -331,7 +372,9 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     void submitAttempt_whenOurGradeIsOutOfRangeReturnsServerError(CapturedOutput output) throws Exception {
         doReturn(new Evaluation(6, false)).when(typingAnswerEvaluator).evaluate(any(), any());
 
-        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-request.json")
+        mockMvc.perform(post(ATTEMPTS_ENDPOINT, SrsTestData.IN_PROGRESS_SESSION_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/attempt/submit-attempt-request.json")))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.detail").value("Sorry, we could not fulfill your request please try again later"))
                 .andExpect(jsonPath("$.validationErrors").doesNotExist());
@@ -340,13 +383,4 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
         assertThat(output).contains("Tried to save an invalid entity").contains("rawQuality");
     }
 
-    private ResultActions postAttempt(UUID sessionId, String requestPath) throws Exception {
-        return mockMvc.perform(post(ATTEMPTS_ENDPOINT, sessionId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(readResourceToString(requestPath)));
-    }
-
-    private void assertThatStoredSessionIsEqualTo(ExerciseSessionRecord expected) {
-        exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);
-    }
 }
