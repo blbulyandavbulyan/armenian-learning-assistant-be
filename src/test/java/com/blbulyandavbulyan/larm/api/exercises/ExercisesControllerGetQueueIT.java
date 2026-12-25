@@ -16,7 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
 @Sql({Fixtures.DIALOGUE, Fixtures.TEST_USER, Fixtures.OTHER_USER_LEARNING_ENROLMENT})
 @WithMockDatabaseUser
-class ExerciseQueueControllerIT extends BaseIT {
+class ExercisesControllerGetQueueIT extends BaseIT {
 
     private static final String QUEUE = "/exercises/queue";
 

@@ -21,4 +21,12 @@ public class ExerciseSessionRecordAssertHelper {
     public OptionalAssert<ExerciseSessionRecord> assertThatExerciseSessionWithId(UUID sessionId) {
         return Assertions.assertThat(testExerciseSessionRepository.findByIdEagerly(sessionId).map(ExerciseSessionRecord::new));
     }
+
+    public void assertThatStoredSessionIsEqualTo(ExerciseSessionRecord expected) {
+        assertThatExerciseSessionWithId(expected.id())
+                .get()
+                .usingRecursiveComparison()
+                .ignoringCollectionOrder()
+                .isEqualTo(expected);
+    }
 }
