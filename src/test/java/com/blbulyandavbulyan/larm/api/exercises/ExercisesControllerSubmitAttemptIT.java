@@ -62,7 +62,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt() throws Exception {
         // ligature "և" and lower case are accepted for "Բարեւ ձեզ"
-        String response = submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "բարև ձեզ")
+        String response = postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-with-ligature-request.json")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
                 .andExpect(content().json(readResourceToString("/responses/exercises/session/attempt/submit-attempt-response.json"),
@@ -88,7 +88,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_withWrongAnswer() throws Exception {
-        String response = submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_3_ID, false, "Ահա")
+        String response = postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-wrong-answer-request.json")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
                 .andExpect(content().json(readResourceToString("/responses/exercises/session/attempt/submit-attempt-wrong-answer-response.json"),
@@ -114,7 +114,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_withHint() throws Exception {
-        String response = submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_3_ID, true, "Ահա, խնդրեմ")
+        String response = postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-with-hint-request.json")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
                 .andExpect(content().json(readResourceToString("/responses/exercises/session/attempt/submit-attempt-with-hint-response.json"),
@@ -143,7 +143,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql({SrsTestData.Fixtures.IN_PROGRESS_SESSION, SrsTestData.Fixtures.FAILED_ATTEMPTS})
     void submitAttempt_whenRetryingAfterWrongAnswer() throws Exception {
-        String response = submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "Բարեւ ձեզ")
+        String response = postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-request.json")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
                 .andExpect(content().json(readResourceToString("/responses/exercises/session/attempt/submit-attempt-retry-response.json"),
@@ -173,13 +173,13 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_whenAttemptLimitReached() throws Exception {
         for (int attemptNumber = 1; attemptNumber <= MAX_ATTEMPTS; attemptNumber++) {
-            submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "Բարև")
+            postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-first-line-wrong-answer-request.json")
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.attemptNumber").value(attemptNumber))
                     .andExpect(jsonPath("$.maxAttempts").value(MAX_ATTEMPTS));
         }
 
-        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "Բարեւ ձեզ")
+        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-request.json")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.type").value("/problems/attempt-limit-reached"))
                 .andExpect(jsonPath("$.detail").value("All %d attempts for sub-item %s in session %s are used"
@@ -191,7 +191,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql({SrsTestData.Fixtures.IN_PROGRESS_SESSION, SrsTestData.Fixtures.LAST_LINE_ATTEMPT})
     void submitAttempt_whenAlreadyAnsweredCorrectly() throws Exception {
-        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_3_ID, false, "Ահա, խնդրեմ")
+        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-last-line-request.json")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.type").value("/problems/sub-item-already-answered"))
                 .andExpect(jsonPath("$.detail").value("Sub-item %s is already answered correctly in session %s"
@@ -208,7 +208,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql({SrsTestData.Fixtures.PREVIOUS_SESSION, SrsTestData.Fixtures.IN_PROGRESS_SESSION})
     void submitAttempt_whenAnsweredCorrectlyInPreviousSession() throws Exception {
-        String response = submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "Բարեւ ձեզ")
+        String response = postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-request.json")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
                 .andExpect(content().json(readResourceToString("/responses/exercises/session/attempt/submit-attempt-response.json"),
@@ -234,7 +234,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_forOtherSpeakersLine() throws Exception {
-        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_2_ID, false, "Բարեւ ձեզ, խնդրում եմ մեկ հաց:")
+        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-second-line-request.json")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.type").value("/problems/sub-item-not-in-session"))
                 .andExpect(jsonPath("$.detail").value("Sub-item %s is not part of session %s".formatted(LINE_2_ID, IN_PROGRESS_SESSION_ID)));
@@ -245,7 +245,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql(SrsTestData.Fixtures.COMPLETED_SESSION)
     void submitAttempt_whenSessionCompleted() throws Exception {
-        submitTextAttempt(COMPLETED_SESSION_ID, LINE_2_ID, false, "Բարեւ ձեզ, խնդրում եմ մեկ հաց:")
+        postAttempt(COMPLETED_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-second-line-request.json")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.type").value("/problems/exercise-session-completed"))
                 .andExpect(jsonPath("$.detail").value("Session %s is already completed".formatted(COMPLETED_SESSION_ID)));
@@ -256,7 +256,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql({SrsTestData.Fixtures.OTHER_USER_LEARNING_ENROLMENT, SrsTestData.Fixtures.OTHER_USER_SESSION})
     void submitAttempt_whenSessionOwnedByOtherUser() throws Exception {
-        submitTextAttempt(OTHER_USER_SESSION_ID, LINE_1_ID, false, "Բարեւ ձեզ")
+        postAttempt(OTHER_USER_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-request.json")
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.type").value("/problems/exercise-session-not-found"))
                 .andExpect(jsonPath("$.detail").value("Exercise session %s not found".formatted(OTHER_USER_SESSION_ID)));
@@ -267,10 +267,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_withoutAnswerText() throws Exception {
-        postAttempt(IN_PROGRESS_SESSION_ID,
-                """
-                {"contentSubItemId": "%s", "usedHint": false, "answer": {"type": "TEXT"}}
-                """.formatted(LINE_1_ID))
+        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-without-answer-text-request.json")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.validationErrors['answer.text']").value(Matchers.contains("must not be blank")));
 
@@ -280,7 +277,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_withEmptyAnswerTextReturnsAllErrorsOfTheField() throws Exception {
-        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "")
+        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-empty-answer-text-request.json")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.validationErrors['answer.text']")
                         .value(Matchers.contains("must not be blank", "size must be between 1 and 1000")));
@@ -291,7 +288,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_withBlankAnswerText() throws Exception {
-        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "   ")
+        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-blank-answer-text-request.json")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.validationErrors['answer.text']").value(Matchers.contains("must not be blank")));
 
@@ -301,7 +298,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_withTooLongAnswerText() throws Exception {
-        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "ա".repeat(1001))
+        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-too-long-answer-text-request.json")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.validationErrors['answer.text']").value(Matchers.contains("size must be between 1 and 1000")));
 
@@ -311,7 +308,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_withHintOnCompletelyWrongAnswerKeepsQualityAtZero() throws Exception {
-        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, true, "xyz")
+        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-with-hint-completely-wrong-answer-request.json")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.quality").value(0))
                 .andExpect(jsonPath("$.correct").value(false));
@@ -320,10 +317,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql(SrsTestData.Fixtures.IN_PROGRESS_SESSION)
     void submitAttempt_withUnknownAnswerType() throws Exception {
-        postAttempt(IN_PROGRESS_SESSION_ID,
-                """
-                {"contentSubItemId": "%s", "usedHint": false, "answer": {"type": "AUDIO", "assetId": "%s"}}
-                """.formatted(LINE_1_ID, UUID.randomUUID()))
+        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-unknown-answer-type-request.json")
                 .andExpect(status().isBadRequest());
 
         assertThat(testExerciseAttemptRepository.count()).isZero();
@@ -337,7 +331,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     void submitAttempt_whenOurGradeIsOutOfRangeReturnsServerError(CapturedOutput output) throws Exception {
         doReturn(new Evaluation(6, false)).when(typingAnswerEvaluator).evaluate(any(), any());
 
-        submitTextAttempt(IN_PROGRESS_SESSION_ID, LINE_1_ID, false, "Բարեւ ձեզ")
+        postAttempt(IN_PROGRESS_SESSION_ID, "/requests/exercises/session/attempt/submit-attempt-request.json")
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.detail").value("Sorry, we could not fulfill your request please try again later"))
                 .andExpect(jsonPath("$.validationErrors").doesNotExist());
@@ -346,17 +340,10 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
         assertThat(output).contains("Tried to save an invalid entity").contains("rawQuality");
     }
 
-    private ResultActions submitTextAttempt(UUID sessionId, UUID subItemId, boolean usedHint, String text) throws Exception {
-        return postAttempt(sessionId,
-                """
-                {"contentSubItemId": "%s", "usedHint": %s, "answer": {"type": "TEXT", "text": "%s"}}
-                """.formatted(subItemId, usedHint, text));
-    }
-
-    private ResultActions postAttempt(UUID sessionId, String body) throws Exception {
+    private ResultActions postAttempt(UUID sessionId, String requestPath) throws Exception {
         return mockMvc.perform(post(ATTEMPTS_ENDPOINT, sessionId)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(body));
+                .content(readResourceToString(requestPath)));
     }
 
     private void assertThatStoredSessionIsEqualTo(ExerciseSessionRecord expected) {

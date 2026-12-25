@@ -128,6 +128,7 @@ The mutation testing is the "pre final" step, before you say that you implemente
 - JSON fixtures of OUR API (the endpoints this application provides) live under `src/test/resources/`, grouped by feature and operation:
   - requests: `requests/<feature>/<operation>/<operation>-<case>-request.json`
   - expected responses: `responses/<feature>/<operation>/<operation>-<case>-response.json`, e.g. `responses/dialogue/save/save-dialogue-too-long-phrase-response.json`
+  - **Never** build the request JSON in Java: no text blocks with `.formatted(...)`, no `.replace(...)` on another fixture, no helpers which take the field values. Each different request has its own file, so that it is visible what exactly is sent; tests which send the same request share the file.
   - **Never** put data of external services we depend on (e.g. LLM responses) in `requests/` or `responses/`. It goes in its own folder, e.g. mocked LLM responses are in `structured-dialogue/`.
 - PMD requires JUnit 5 test classes/methods to be package-private.
 
