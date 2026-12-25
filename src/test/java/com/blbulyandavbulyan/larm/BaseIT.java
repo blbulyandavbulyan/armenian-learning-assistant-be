@@ -125,7 +125,7 @@ public abstract class BaseIT {
     }
 
     private void clearDb() {
-        ResourceDatabasePopulator populator = new ResourceDatabasePopulator(new ClassPathResource("/sql-test-scripts/drop-all-data-after-test.sql"));
+        ResourceDatabasePopulator populator = new ResourceDatabasePopulator(new ClassPathResource(SqlScripts.DROP_ALL_DATA));
         populator.execute(dataSource);
         cleanTempDirectory();
     }

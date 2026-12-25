@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Objects;
 
 import com.blbulyandavbulyan.larm.BaseIT;
+import com.blbulyandavbulyan.larm.SqlScripts;
 import com.blbulyandavbulyan.larm.ai.StructuredDialogueResourceMother;
 import com.blbulyandavbulyan.larm.ai.chat.StructuredDialogueResource;
 import com.blbulyandavbulyan.larm.security.WithMockDatabaseUser;
@@ -40,7 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@Sql(scripts = "/sql-test-scripts/insert-user-for-chat-controller.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+@Sql(scripts = SqlScripts.USER_FOR_CHAT, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 @WithMockDatabaseUser(subject = "c56b892e-a54d-46bb-bc79-abc02b19eb0c", issuer = "https://test-issuer2.com")
 class ChatControllerIT extends BaseIT {
 

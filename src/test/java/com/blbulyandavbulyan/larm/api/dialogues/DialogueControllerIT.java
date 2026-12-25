@@ -4,6 +4,7 @@ import java.nio.file.Files;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.BaseIT;
+import com.blbulyandavbulyan.larm.SqlScripts;
 import com.blbulyandavbulyan.larm.core.DialogueOrchestrator;
 import com.blbulyandavbulyan.larm.dao.entities.Media;
 import com.blbulyandavbulyan.larm.dao.repository.DialogueRepository;
@@ -149,7 +150,7 @@ class DialogueControllerIT extends BaseIT {
     }
 
     @Test
-    @Sql("/sql-test-scripts/insert-phrases-for-deduplication.sql")
+    @Sql(SqlScripts.PHRASES_FOR_DEDUPLICATION)
     void saveDialogue_withExistingPhrases() throws Exception {
         piperWireMock.stubTtsWithAudio(PhraseMother.DialogueTitlePhrase.PHRASE, new byte[]{1});
         piperWireMock.stubTtsWithAudio(PhraseMother.DialogueSpeaker1NamePhrase.PHRASE, new byte[]{2});
@@ -390,7 +391,7 @@ class DialogueControllerIT extends BaseIT {
     }
 
     @Test
-    @Sql("/sql-test-scripts/insert-dialogue.sql")
+    @Sql(SqlScripts.DIALOGUE)
     void getDialogue() throws Exception {
         String expectedJson = readResourceToString("/responses/dialogue/get/get-dialogue-response.json");
         UUID dialogueId = UUID.fromString("99999999-9999-9999-9999-999999999999");
@@ -410,7 +411,7 @@ class DialogueControllerIT extends BaseIT {
     }
 
     @Test
-    @Sql("/sql-test-scripts/insert-dialogue.sql")
+    @Sql(SqlScripts.DIALOGUE)
     void getDialogue_cachesResults() throws Exception {
         UUID dialogueId = UUID.fromString("99999999-9999-9999-9999-999999999999");
 
@@ -433,7 +434,7 @@ class DialogueControllerIT extends BaseIT {
     }
 
     @Test
-    @Sql("/sql-test-scripts/insert-dialogues-for-search.sql")
+    @Sql(SqlScripts.DIALOGUES_FOR_SEARCH)
     void searchDialogues() throws Exception {
         when(embeddingModel.embed("buying apples")).thenReturn(generateMockEmbedding(1.0f));
 

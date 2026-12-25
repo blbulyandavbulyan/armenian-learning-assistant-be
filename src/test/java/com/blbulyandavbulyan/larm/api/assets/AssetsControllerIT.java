@@ -3,6 +3,7 @@ package com.blbulyandavbulyan.larm.api.assets;
 import java.nio.file.Files;
 
 import com.blbulyandavbulyan.larm.BaseIT;
+import com.blbulyandavbulyan.larm.SqlScripts;
 import com.blbulyandavbulyan.larm.security.WithMockDatabaseUser;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,7 +29,7 @@ class AssetsControllerIT extends BaseIT {
 
     @Test
     @Transactional
-    @Sql(scripts = "/sql-test-scripts/insert-phrases-asset-controller.sql")
+    @Sql(scripts = SqlScripts.PHRASES_FOR_ASSETS)
     void getAsset() throws Exception {
         Files.write(TEMP_DIR.resolve("some-existing-file.wav"), "dummy audio content".getBytes());
 
@@ -51,7 +52,7 @@ class AssetsControllerIT extends BaseIT {
     }
 
     @Test
-    @Sql(scripts = "/sql-test-scripts/insert-phrases-asset-controller.sql")
+    @Sql(scripts = SqlScripts.PHRASES_FOR_ASSETS)
     void getAsset_forExistingRecordInDbAndNotExistingFileOnDisk() throws Exception {
         assertThat(TEMP_DIR.resolve("some-existing-file.wav")).doesNotExist();
         mockMvc.perform(get(RequestMapping.GET_ASSET, "b352560f-58f9-4c3e-8f37-46be09978511"))
@@ -68,7 +69,7 @@ class AssetsControllerIT extends BaseIT {
                 such test is here purely for 'coverage' purposes.
             """)
     @Test
-    @Sql(scripts = "/sql-test-scripts/insert-phrases-asset-controller-path-traversal.sql")
+    @Sql(scripts = SqlScripts.PHRASES_FOR_ASSETS_PATH_TRAVERSAL)
     void getAsset_forExistingRecordPathTraversalAttempt() throws Exception {
         assertThat(TEMP_DIR.resolve("some-existing-file.wav")).doesNotExist();
         mockMvc.perform(get(RequestMapping.GET_ASSET, "b352560f-58f9-4c3e-8f37-46be09978511"))

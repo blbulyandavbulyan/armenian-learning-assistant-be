@@ -11,6 +11,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import com.blbulyandavbulyan.larm.BaseIT;
+import com.blbulyandavbulyan.larm.SqlScripts;
 import com.blbulyandavbulyan.larm.dao.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,7 +53,7 @@ class DatabaseUserJwtConverterIT extends BaseIT {
     }
 
     @Test
-    @Sql(scripts = "/sql-test-scripts/insert-test-user-for-jwt.sql")
+    @Sql(scripts = SqlScripts.USER_FOR_JWT)
     void convert_forAlreadySavedUserInDb() {
         assertThat(userRepository.count()).isEqualTo(1);
         Jwt jwtToken = createJwtToken("https://existing-issuer.com", "existing-subject");
