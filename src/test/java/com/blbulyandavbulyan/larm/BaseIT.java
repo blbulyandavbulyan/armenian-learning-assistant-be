@@ -4,10 +4,15 @@ import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import javax.sql.DataSource;
 
 import com.blbulyandavbulyan.larm.ai.tts.PiperWireMock;
 import com.blbulyandavbulyan.larm.dialogue.util.DialogueRecordAssertHelper;
+import com.blbulyandavbulyan.larm.exercise.util.ExerciseSessionRecordAssertHelper;
+import com.blbulyandavbulyan.larm.learning.util.LearningEnrolmentRecordAssertHelper;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.google.genai.Client;
 import lombok.extern.slf4j.Slf4j;
@@ -36,6 +41,8 @@ import org.wiremock.spring.ConfigureWireMock;
 import org.wiremock.spring.EnableWireMock;
 import org.wiremock.spring.InjectWireMock;
 
+import static org.mockito.Mockito.when;
+
 @Slf4j
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -43,7 +50,7 @@ import org.wiremock.spring.InjectWireMock;
 @EnableWireMock({
     @ConfigureWireMock(name = "piper-tts-service", baseUrlProperties = "app.piper.url")
 })
-@Import({DialogueRecordAssertHelper.class})
+@Import({DialogueRecordAssertHelper.class, LearningEnrolmentRecordAssertHelper.class, ExerciseSessionRecordAssertHelper.class})
 public abstract class BaseIT {
 
     @ServiceConnection
@@ -52,6 +59,8 @@ public abstract class BaseIT {
     static {
         POSTGRES.start();
     }
+
+    protected static final Instant NOW = Instant.parse("2026-08-15T10:00:00Z");
 
     protected static final Path TEMP_DIR;
 
@@ -79,6 +88,12 @@ public abstract class BaseIT {
     @Autowired
     protected DialogueRecordAssertHelper dialogueRecordAssertHelper;
 
+    @Autowired
+    protected LearningEnrolmentRecordAssertHelper learningEnrolmentRecordAssertHelper;
+
+    @Autowired
+    protected ExerciseSessionRecordAssertHelper exerciseSessionRecordAssertHelper;
+
     @MockitoBean
     protected Client mockGeminiClient;
 
@@ -91,6 +106,9 @@ public abstract class BaseIT {
     @MockitoBean
     protected JwtDecoder jwtDecoder;
 
+    @MockitoBean
+    protected Clock clock;
+
     @InjectWireMock("piper-tts-service")
     protected WireMockServer wireMockServer;
 
@@ -99,6 +117,8 @@ public abstract class BaseIT {
     @BeforeEach
     protected void beforeEach(TestInfo testInfo) {
         log.info("Starting test: {}", testInfo);
+        when(clock.instant()).thenReturn(NOW);
+        when(clock.getZone()).thenReturn(ZoneOffset.UTC);
         this.piperWireMock = new PiperWireMock(wireMockServer);
     }
 

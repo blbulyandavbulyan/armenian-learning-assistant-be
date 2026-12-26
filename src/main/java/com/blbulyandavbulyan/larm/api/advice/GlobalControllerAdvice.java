@@ -2,8 +2,10 @@ package com.blbulyandavbulyan.larm.api.advice;
 
 import java.net.URI;
 
+import com.blbulyandavbulyan.larm.core.exception.ConflictException;
 import com.blbulyandavbulyan.larm.core.exception.DomainException;
 import com.blbulyandavbulyan.larm.core.exception.EntityNotFoundException;
+import com.blbulyandavbulyan.larm.core.exception.InvalidInputException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -20,6 +22,16 @@ public class GlobalControllerAdvice {
     @ExceptionHandler
     public ResponseEntity<ApiProblemDetail> handleNotFoundException(EntityNotFoundException e) {
         return problem(HttpStatus.NOT_FOUND, e);
+    }
+
+    @ExceptionHandler
+    public ResponseEntity<ApiProblemDetail> handleInvalidInputException(InvalidInputException e) {
+        return problem(HttpStatus.BAD_REQUEST, e);
+    }
+
+    @ExceptionHandler
+    public ResponseEntity<ApiProblemDetail> handleConflictException(ConflictException e) {
+        return problem(HttpStatus.CONFLICT, e);
     }
 
     private static ResponseEntity<ApiProblemDetail> problem(HttpStatus status, DomainException e) {

@@ -8,6 +8,9 @@ Tech stack:
 * python3 + piper (for text to speech)
 * Gemini model for phrases generation
 
+## How it works
+* [Spaced repetition](docs/spaced-repetition.md): how users study dialogues, and how the app decides when to show them again.
+
 ## MCP servers
 There is github mcp server, if you want to use it, you have to create .env file in .agents folder with your personal access token, like this:
 ```

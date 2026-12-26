@@ -22,6 +22,14 @@ mvn test-compile org.pitest:pitest-maven:mutationCoverage   # mutation testing (
 - Hibernate bytecode enhancement (`hibernate-maven-plugin`, `compile` phase) is required for lazy-loading large fields such as embeddings. In IntelliJ, don't delegate build to Maven; instead add a "Run Maven Goal: compile" step *after* "Build" in the run config's "Before launch" list, otherwise IDE builds overwrite the enhanced classes.
 - CI (`.github/workflows/maven.yml`): compile → test → verify → Pitest → SonarCloud.
 
+## Generated files
+
+**NEVER edit these files manually!** They are generated automatically during `mvn verify`:
+
+- `openapi.yaml`: from the Swagger annotations
+- `docs/generated/DomainModel.puml`: from the JPA entities
+- `docs/generated/DB.puml`: from the database schema after all Flyway migrations
+
 ## Architecture
 
 Request flow: `api` (controllers) → `core` (orchestrators) / domain services → `dao` (JPA entities + repositories).
@@ -83,11 +91,44 @@ The mutation testing step is also included in the github pipeline, so the result
 Typically, local machine runs the mutation tests faster than github runner, so this is also important to consider in order to not wait for pipeline to finish.
 The mutation testing is the "pre final" step, before you say that you implemented the feature, you must run it first.
 
+- Name the integration tests of a controller `<ControllerName>IT`, e.g. `BooksControllerIT` for `BooksController`. If the class gets too big, split it into one class per endpoint: `<ControllerName><MethodName>IT`, e.g. `BooksControllerGetBookIT` and `BooksControllerRenameBookIT`. **Never** mix both styles for the same controller, and **never** use a name of a controller which does not exist.
 - Integration tests extend `BaseIT`: Testcontainers Postgres, MockMvc, WireMock for Piper (`PiperWireMock`), and `@MockitoBean` for the Gemini `Client`, `EmbeddingModel` and `JwtDecoder`. After each test it truncates data (`sql-test-scripts/drop-all-data-after-test.sql`), clears caches and the temp storage dir.
+- **NEVER verify the database state in a test with production repositories, queries or services!** It is an anti-pattern: the test would check production code with that same production code, so a bug in a query hides itself.
+  - Use a separate repository in the test scope: `Test<Entity>Repository` in `<feature>.dao`, e.g. `TestExerciseSessionRepository`. If there is none for the entity yet, create it.
+  - Prefer the default Spring methods (`findById`, `findAll`, `count`...). The only custom methods allowed there are `find...Eagerly` ones: a trivial select by id (or of everything) with an `@EntityGraph` which fetches all that the assertions need. **Never** copy a production query; filter in the test code instead.
+  - This applies even when only a default method like `findById` or `count` is needed: never inject a production repository to verify the state.
+- **Assert the stored state as a whole object, NEVER with `tuple(...)` or field by field on entities!** The steps:
+  1. `Test<Entity>Repository` fetches the entity eagerly.
+  2. A `<Entity>RecordAssertHelper` (in `<feature>.util`, imported in `BaseIT`) converts it to a `<Entity>Record` (in `<feature>.dao.projections`) which has all the fields important for assertions.
+  3. A `<Entity>Mother` (in `<feature>.dao`) builds the expected record; the test overrides only what the tested operation changes.
+     Always write the mother's name: `BookMother.NewBook.builder(NOW)`, **never** import the nested interface and write just `NewBook.builder(NOW)`. Otherwise it is unclear which mother it comes from, and different mothers can have nested interfaces with the same name.
+  4. The test compares them with `usingRecursiveComparison()`, ignoring only the fields which are really unpredictable, e.g. generated ids. `Instant`s are predictable when they come from the mocked `clock` (`NOW`), so compare them.
+
+  A mini example (`Book` is made up):
+  ```java
+  @Test
+  @Sql("/sql-test-scripts/insert-book.sql")
+  void renameBook() throws Exception {
+      mockMvc.perform(patch("/books/{bookId}", BOOK_ID)
+                      .contentType(MediaType.APPLICATION_JSON)
+                      .content(readResourceToString("/requests/book/rename/rename-book-request.json")))
+              .andExpect(status().isOk());
+
+      bookRecordAssertHelper.assertThatBookWithId(BOOK_ID)
+              .get()
+              .usingRecursiveComparison()
+              .isEqualTo(BookMother.StoredBook.builder()
+                      .withTitle("New title")
+                      .withUpdatedAt(NOW)
+                      .build());
+  }
+  ```
+- **Never** put `@Transactional` on a test to get rid of a `LazyInitializationException`: it hides real lazy loading bugs in the production code. Fetch eagerly in the test repository instead.
 - Test data is seeded with SQL scripts in `src/test/resources/sql-test-scripts/`. Object Mothers (`*Mother`) build test objects; `@WithMockDatabaseUser` sets up an authenticated user.
 - JSON fixtures of OUR API (the endpoints this application provides) live under `src/test/resources/`, grouped by feature and operation:
   - requests: `requests/<feature>/<operation>/<operation>-<case>-request.json`
   - expected responses: `responses/<feature>/<operation>/<operation>-<case>-response.json`, e.g. `responses/dialogue/save/save-dialogue-too-long-phrase-response.json`
+  - **Never** build the request JSON in Java: no text blocks with `.formatted(...)`, no `.replace(...)` on another fixture, no helpers which take the field values. Each different request has its own file, so that it is visible what exactly is sent; tests which send the same request share the file.
   - **Never** put data of external services we depend on (e.g. LLM responses) in `requests/` or `responses/`. It goes in its own folder, e.g. mocked LLM responses are in `structured-dialogue/`.
 - PMD requires JUnit 5 test classes/methods to be package-private.
 

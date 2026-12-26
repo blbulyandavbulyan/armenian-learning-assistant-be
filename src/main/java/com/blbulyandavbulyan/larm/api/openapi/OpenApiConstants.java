@@ -7,7 +7,8 @@ package com.blbulyandavbulyan.larm.api.openapi;
 public interface OpenApiConstants {
 
     /**
-     * Holds descriptions for OpenAPI, which are used in {@link io.swagger.v3.oas.annotations.media.Schema}.
+     * Holds descriptions for OpenAPI, which are used in {@link io.swagger.v3.oas.annotations.media.Schema}
+     * and {@link io.swagger.v3.oas.annotations.Parameter}.
      */
     @SuppressWarnings("java:S1214")
     interface Descriptions {
@@ -34,6 +35,42 @@ public interface OpenApiConstants {
         String DIALOGUE_ID = "The UUID of the saved dialogue";
         String SPEAKERS_LIST = "List of speakers in the dialogue";
         String DIALOGUE_PHRASES = "List of phrases spoken in the dialogue in chronological order";
+        String DIALOGUE_PHRASE_ID = "Id of this line of the dialogue (dialogue phrase), used as sub-item id in exercises";
+        String LEARNABLE_CONTENT_ID = "Id of the learnable content, e.g. the dialogue id";
+        String LEARNABLE_CONTENT_TYPE = "Type of the learnable content";
+        String LEARNING_ENROLMENT_ID = "Id of the user's enrolment of learnable content";
+        String LEARNING_CARD_ID = "Id of the spaced repetition card (one per exercise type and speaker)";
+        String ENROLLED_AT = "When the user first enrolled the learnable content";
+        String EXERCISE_TYPE = "Type of exercise, defines how answers are given and evaluated";
+        String CHOSEN_EXERCISE_TYPES =
+                """
+                Complete list of exercise types the user wants to practise; must be supported by the learnable content type. \
+                When enrolling again, types left out are no longer practised, but their progress is saved \
+                in case the user chooses them again.\
+                """;
+        String ENROLLED_EXERCISE_TYPES = "Exercise types the user practises for this learnable content";
+        String PRACTISED_SPEAKER_ID = "Id of the speaker the user plays, present only for content with speakers (dialogues)";
+        String NEXT_REVIEW_AT = "When the card is due for its next review";
+        String SESSION_ID = "Id of the exercise session";
+        String SUB_ITEM_ID = "Id of the sub-item being answered; for dialogues the dialogue phrase id";
+        String SUB_ITEM_IDS = "Sub-items the user has to answer in this session, in order";
+        String PENDING_SUB_ITEM_IDS = "Sub-items of the session without any attempt yet";
+        String STARTED_AT = "When the session was started";
+        String COMPLETED_AT = "When the session was completed; null while in progress";
+        String USED_HINT = "Whether the user looked at a hint; a hint lowers the quality of the answer";
+        String ANSWER = "The answer; the type field selects the kind of answer";
+        String ANSWER_TYPE = "Kind of answer";
+        String ANSWER_TEXT = "The typed text";
+        String ATTEMPT_ID = "Id of the attempt";
+        String QUALITY = "Quality of the answer from 0 (worst) to 5 (best); lower when a hint was used";
+        String CORRECT = "Whether the answer matched the expected answer exactly (independent of hints)";
+        String ATTEMPT_NUMBER = "Number of this attempt for the sub-item within the session, starting from 1";
+        String MAX_ATTEMPTS = "How many attempts are allowed per sub-item within the session";
+        String EVALUATED_AT = "When the attempt was evaluated";
+        String AGGREGATE_SCORE = "Session score 0-100";
+        String PAGE = "One-based page number, the first page is 1";
+        String PAGE_SIZE = "Page size";
+        String TOTAL_ELEMENTS = "Total number of matching elements";
     }
 
     /**
@@ -62,6 +99,35 @@ public interface OpenApiConstants {
         String SPEAKER_ID = "519f4266-17c2-46fc-a761-f0ef0021e4f1";
         String DIALOGUE_TRANSLATION_TEXT = "В магазине";
         String DIALOGUE_ID = "831a5d64-74c5-4a1e-989e-ab1c310c17f2";
+        String DIALOGUE_PHRASE_ID = "e3b7c9a2-5f14-4d8e-9a61-2c7f0b8d4e15";
+        String LEARNING_ENROLMENT_ID = "7f2c1e8a-3b5d-4c9f-8e6a-1d4b7a9c2e30";
+        String LEARNING_CARD_ID = "b4e8d2f6-9a1c-4e7b-8d3f-6c2a5e9b1f47";
+        String SESSION_ID = "2a9f6c3e-8d1b-4f5a-9c7e-4b8d1e6a3f92";
+        String ATTEMPT_ID = "c6d1a8e4-2f7b-4a3c-9e5d-8b1f4c7a2d63";
+        String ENROLLED_AT = "2026-01-10T09:00:00Z";
+        String STARTED_AT = "2026-01-15T10:00:00Z";
+        String EVALUATED_AT = "2026-01-15T10:01:30Z";
+        String COMPLETED_AT = "2026-01-15T10:05:00Z";
+        String NEXT_REVIEW_AT = "2026-01-21T10:05:00Z";
+        String QUALITY = "4";
+        String AGGREGATE_SCORE = "80";
+        String ATTEMPT_NUMBER = "1";
+        String MAX_ATTEMPTS = "5";
+    }
+
+    /**
+     * Holds the bounds of numeric values, which are used in {@link io.swagger.v3.oas.annotations.media.Schema#minimum()}
+     * and {@link io.swagger.v3.oas.annotations.media.Schema#maximum()}.
+     * They document the bounds the application guarantees (SM-2 algorithm, database constraints, configuration validation).
+     */
+    @SuppressWarnings("java:S1214")
+    interface Ranges {
+        String MIN_QUALITY = "0";
+        String MAX_QUALITY = "5";
+        String MIN_AGGREGATE_SCORE = "0";
+        String MAX_AGGREGATE_SCORE = "100";
+        String MIN_ATTEMPT_NUMBER = "1";
+        String MIN_MAX_ATTEMPTS = "1";
     }
 
     /**

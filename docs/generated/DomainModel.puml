@@ -12,6 +12,13 @@ class Dialogue {
   createdAt : Instant
   embedding : float[]
 }
+class DialogueLearningEnrolment {
+  id : UUID
+  enrolledAt : Instant
+  excludedAt : Instant
+  learnableContentType : LearnableContentType
+  userId : UUID
+}
 class DialoguePhrase {
   id : UUID
   createdAt : Instant
@@ -36,6 +43,40 @@ class DialogueTitleTranslation {
   isoLanguageCode : String
   translationText : String
 }
+class ExerciseAttempt {
+  id : UUID
+  answerText : String
+  answerType : AnswerType
+  correct : Boolean
+  evaluatedAt : Instant
+  quality : Integer
+  rawQuality : Integer
+  usedHint : Boolean
+}
+class ExerciseSession {
+  id : UUID
+  aggregateScore : Integer
+  completedAt : Instant
+  startedAt : Instant
+  userId : UUID
+}
+class LearningCard {
+  id : UUID
+  createdAt : Instant
+  easeFactor : Double
+  exerciseType : ExerciseType
+  intervalDays : Integer
+  nextReviewAt : Instant
+  repetitionCount : Integer
+  updatedAt : Instant
+}
+class LearningEnrolment {
+  id : UUID
+  enrolledAt : Instant
+  excludedAt : Instant
+  learnableContentType : LearnableContentType
+  userId : UUID
+}
 class Media {
   id : UUID
   aiModelUsed : String
@@ -59,12 +100,18 @@ class User {
   subject : String
 }
 
+Dialogue "1" -- "0..*" DialogueLearningEnrolment : dialogue
 Dialogue "1" -- "0..*" DialoguePhrase : dialogue
 Dialogue "1" -- "0..*" DialogueSpeaker : dialogue
 Dialogue "1" -- "0..*" DialogueTitleTranslation : dialogue
 DialoguePhrase "1" -- "0..*" DialoguePhraseTranslation : dialoguePhrase
+DialoguePhrase "1" -- "0..*" ExerciseAttempt : dialoguePhrase
+DialogueSpeaker "0..1" -- "0..*" LearningCard : speaker
 DialogueSpeaker "1" -- "0..*" DialoguePhrase : speaker
 DialogueSpeaker "1" -- "0..*" DialogueSpeakerTranslation : dialogueSpeaker
+ExerciseSession "1" -- "0..*" ExerciseAttempt : session
+LearningCard "1" -- "0..*" ExerciseSession : learningCard
+LearningEnrolment "1" -- "0..*" LearningCard : learningEnrolment
 Phrase "1" -- "0..*" Dialogue : title
 Phrase "1" -- "0..*" DialoguePhrase : phrase
 Phrase "1" -- "0..*" DialogueSpeaker : namePhrase
