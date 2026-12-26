@@ -1,8 +1,8 @@
 package com.blbulyandavbulyan.larm.api.exercises;
 
 import com.blbulyandavbulyan.larm.BaseIT;
+import com.blbulyandavbulyan.larm.SqlScripts;
 import com.blbulyandavbulyan.larm.security.WithMockDatabaseUser;
-import com.blbulyandavbulyan.larm.srs.SrsTestData.Fixtures;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlMergeMode;
@@ -14,7 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
-@Sql({Fixtures.DIALOGUE, Fixtures.TEST_USER, Fixtures.OTHER_USER_LEARNING_ENROLMENT})
+@Sql({SqlScripts.DIALOGUE, SqlScripts.TEST_USER, SqlScripts.OTHER_USER_LEARNING_ENROLMENT})
 @WithMockDatabaseUser
 class ExercisesControllerGetQueueIT extends BaseIT {
 
@@ -25,7 +25,7 @@ class ExercisesControllerGetQueueIT extends BaseIT {
     private static final String EMPTY_PAGE = "/responses/exercises/queue/get-queue-empty-response.json";
 
     @Test
-    @Sql(Fixtures.ACTIVE_LEARNING_ENROLMENT)
+    @Sql(SqlScripts.ACTIVE_LEARNING_ENROLMENT)
     void getQueue() throws Exception {
         mockMvc.perform(get(QUEUE))
                 .andExpect(status().isOk())
@@ -33,7 +33,7 @@ class ExercisesControllerGetQueueIT extends BaseIT {
     }
 
     @Test
-    @Sql(Fixtures.ACTIVE_LEARNING_ENROLMENT)
+    @Sql(SqlScripts.ACTIVE_LEARNING_ENROLMENT)
     void getQueue_filteredByExerciseType() throws Exception {
         mockMvc.perform(get(QUEUE).param("exerciseType", "TYPING"))
                 .andExpect(status().isOk())
@@ -41,7 +41,7 @@ class ExercisesControllerGetQueueIT extends BaseIT {
     }
 
     @Test
-    @Sql(Fixtures.ACTIVE_LEARNING_ENROLMENT)
+    @Sql(SqlScripts.ACTIVE_LEARNING_ENROLMENT)
     void getQueue_filteredByLearnableContentType() throws Exception {
         mockMvc.perform(get(QUEUE).param("learnableContentType", "DIALOGUE"))
                 .andExpect(status().isOk())
@@ -49,7 +49,7 @@ class ExercisesControllerGetQueueIT extends BaseIT {
     }
 
     @Test
-    @Sql(Fixtures.EXCLUDED_LEARNING_ENROLMENT)
+    @Sql(SqlScripts.EXCLUDED_LEARNING_ENROLMENT)
     void getQueue_whenLearningEnrolmentExcluded() throws Exception {
         mockMvc.perform(get(QUEUE))
                 .andExpect(status().isOk())

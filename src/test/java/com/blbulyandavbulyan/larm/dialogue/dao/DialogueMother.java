@@ -77,6 +77,13 @@ public interface DialogueMother {
         }
     }
 
+    /**
+     * Dialogue from insert-dialogue.sql.
+     */
+    interface PersistedDialogue {
+        UUID ID = UUID.fromString("99999999-9999-9999-9999-999999999999");
+    }
+
     static Builder builder() {
         return new Builder();
     }

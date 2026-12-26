@@ -13,6 +13,20 @@ public final class SqlScripts {
     public static final String PHRASES_FOR_DEDUPLICATION = "/sql-test-scripts/insert-phrases-for-deduplication.sql";
     public static final String USER_FOR_JWT = "/sql-test-scripts/insert-test-user-for-jwt.sql";
     public static final String USER_FOR_CHAT = "/sql-test-scripts/insert-user-for-chat-controller.sql";
+    public static final String DELETE_FIRST_SPEAKER_LINES = "/sql-test-scripts/srs/delete-first-speaker-lines.sql";
+    public static final String TEST_USER = "/sql-test-scripts/srs/insert-test-user.sql";
+    public static final String ACTIVE_LEARNING_ENROLMENT = "/sql-test-scripts/srs/insert-active-learning-enrolment.sql";
+    public static final String EXCLUDED_LEARNING_ENROLMENT = "/sql-test-scripts/srs/insert-excluded-learning-enrolment.sql";
+    public static final String EXCLUDE_ACTIVE_LEARNING_ENROLMENT = "/sql-test-scripts/srs/exclude-active-learning-enrolment.sql";
+    public static final String OTHER_USER_LEARNING_ENROLMENT = "/sql-test-scripts/srs/insert-other-user-learning-enrolment.sql";
+    public static final String IN_PROGRESS_SESSION = "/sql-test-scripts/srs/insert-in-progress-session.sql";
+    public static final String PREVIOUS_SESSION = "/sql-test-scripts/srs/insert-previous-session.sql";
+    public static final String FIRST_LINE_ATTEMPTS = "/sql-test-scripts/srs/insert-first-line-attempts.sql";
+    public static final String LAST_LINE_ATTEMPT = "/sql-test-scripts/srs/insert-last-line-attempt.sql";
+    public static final String FAILED_ATTEMPTS = "/sql-test-scripts/srs/insert-failed-attempts.sql";
+    public static final String PERFECT_ATTEMPTS = "/sql-test-scripts/srs/insert-perfect-attempts.sql";
+    public static final String COMPLETED_SESSION = "/sql-test-scripts/srs/insert-completed-session.sql";
+    public static final String OTHER_USER_SESSION = "/sql-test-scripts/srs/insert-other-user-session.sql";
 
     private SqlScripts() {
     }

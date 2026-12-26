@@ -6,6 +6,13 @@ import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.BaseIT;
 import com.blbulyandavbulyan.larm.SqlScripts;
+import com.blbulyandavbulyan.larm.dialogue.dao.DialogueMother;
+import com.blbulyandavbulyan.larm.dialogue.dao.DialoguePhraseMother;
+import com.blbulyandavbulyan.larm.dialogue.dao.DialogueSpeakerMother;
+import com.blbulyandavbulyan.larm.exercise.dao.ExerciseAttemptMother;
+import com.blbulyandavbulyan.larm.exercise.dao.ExerciseSessionMother;
+import com.blbulyandavbulyan.larm.learning.dao.LearningCardMother;
+import com.blbulyandavbulyan.larm.learning.dao.LearningEnrolmentMother;
 import jakarta.persistence.EntityManager;
 import jakarta.validation.ConstraintViolationException;
 import org.assertj.core.api.SoftAssertions;
@@ -23,13 +30,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.CARD_A_ID;
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.DIALOGUE_ID;
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.FIRST_ATTEMPT_ID;
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.IN_PROGRESS_SESSION_ID;
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.LEARNING_ENROLMENT_ID;
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.LINE_1_ID;
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.SPEAKER_A_ID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -45,10 +45,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Sql(scripts = {
         SqlScripts.DROP_ALL_DATA,
         SqlScripts.DIALOGUE,
-        "/sql-test-scripts/srs/insert-test-user.sql",
-        "/sql-test-scripts/srs/insert-active-learning-enrolment.sql",
-        "/sql-test-scripts/srs/insert-in-progress-session.sql",
-        "/sql-test-scripts/srs/insert-first-line-attempts.sql"
+        SqlScripts.TEST_USER,
+        SqlScripts.ACTIVE_LEARNING_ENROLMENT,
+        SqlScripts.IN_PROGRESS_SESSION,
+        SqlScripts.FIRST_LINE_ATTEMPTS
 }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
 class JpaEntitiesIT extends BaseIT {
@@ -494,16 +494,19 @@ class JpaEntitiesIT extends BaseIT {
 
     @Test
     void learningEnrolmentToString() {
-        LearningEnrolment enrolment = transactionTemplate.execute(_ -> entityManager.find(LearningEnrolment.class, LEARNING_ENROLMENT_ID));
+        LearningEnrolment enrolment = transactionTemplate.execute(
+                _ -> entityManager.find(LearningEnrolment.class, LearningEnrolmentMother.ActiveLearningEnrolment.ID));
 
-        assertThatCode(() -> assertThat(enrolment.toString()).contains("LearningEnrolment{id=" + LEARNING_ENROLMENT_ID))
+        assertThatCode(() -> assertThat(enrolment.toString()).contains("LearningEnrolment{id=" + LearningEnrolmentMother.ActiveLearningEnrolment.ID))
                 .doesNotThrowAnyException();
     }
 
     @Test
     void learningEnrolmentEquals() {
-        LearningEnrolment first = transactionTemplate.execute(_ -> entityManager.find(LearningEnrolment.class, LEARNING_ENROLMENT_ID));
-        LearningEnrolment second = transactionTemplate.execute(_ -> entityManager.find(LearningEnrolment.class, LEARNING_ENROLMENT_ID));
+        LearningEnrolment first = transactionTemplate.execute(
+                _ -> entityManager.find(LearningEnrolment.class, LearningEnrolmentMother.ActiveLearningEnrolment.ID));
+        LearningEnrolment second = transactionTemplate.execute(
+                _ -> entityManager.find(LearningEnrolment.class, LearningEnrolmentMother.ActiveLearningEnrolment.ID));
 
         assertThatCode(() -> {
             assertThat(first).isEqualTo(second);
@@ -514,18 +517,20 @@ class JpaEntitiesIT extends BaseIT {
 
     @Test
     void learningEnrolmentHashCode() {
-        LearningEnrolment enrolment = transactionTemplate.execute(_ -> entityManager.find(LearningEnrolment.class, LEARNING_ENROLMENT_ID));
+        LearningEnrolment enrolment = transactionTemplate.execute(
+                _ -> entityManager.find(LearningEnrolment.class, LearningEnrolmentMother.ActiveLearningEnrolment.ID));
 
         assertThat(enrolment).hasSameHashCodeAs("LearningEnrolment");
     }
 
     @Test
     void learningEnrolment_isLoadedAsSubclassOfItsContentType() {
-        LearningEnrolment enrolment = transactionTemplate.execute(_ -> entityManager.find(LearningEnrolment.class, LEARNING_ENROLMENT_ID));
+        LearningEnrolment enrolment = transactionTemplate.execute(
+                _ -> entityManager.find(LearningEnrolment.class, LearningEnrolmentMother.ActiveLearningEnrolment.ID));
 
         assertThat(enrolment).isInstanceOfSatisfying(DialogueLearningEnrolment.class, dialogueEnrolment -> {
             Dialogue dialogue = dialogueEnrolment.getDialogue();
-            assertThat(dialogueEnrolment.getLearnableContentId()).isEqualTo(DIALOGUE_ID);
+            assertThat(dialogueEnrolment.getLearnableContentId()).isEqualTo(DialogueMother.PersistedDialogue.ID);
             assertThatThrownBy(dialogue::getCreatedAt)
                     .as("Dialogue property must be LAZY loaded")
                     .isInstanceOf(LazyInitializationException.class);
@@ -538,27 +543,27 @@ class JpaEntitiesIT extends BaseIT {
     @Test
     void learningEnrolment_lazyProxyResolvesContentId() {
         transactionTemplate.executeWithoutResult(_ -> {
-            LearningEnrolment enrolment = entityManager.find(LearningCard.class, CARD_A_ID).getLearningEnrolment();
+            LearningEnrolment enrolment = entityManager.find(LearningCard.class, LearningCardMother.CardA.ID).getLearningEnrolment();
 
             assertThat(Hibernate.isInitialized(enrolment)).isFalse();
-            assertThat(enrolment.getLearnableContentId()).isEqualTo(DIALOGUE_ID);
+            assertThat(enrolment.getLearnableContentId()).isEqualTo(DialogueMother.PersistedDialogue.ID);
         });
     }
 
     @Test
     void learningCardToString() {
-        LearningCard card = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, CARD_A_ID));
+        LearningCard card = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, LearningCardMother.CardA.ID));
 
         assertThatCode(() -> assertThat(card.toString())
-                .contains("LearningCard{id=" + CARD_A_ID)
+                .contains("LearningCard{id=" + LearningCardMother.CardA.ID)
                 .contains("(LAZY LOADING)"))
                 .doesNotThrowAnyException();
     }
 
     @Test
     void learningCardEquals() {
-        LearningCard first = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, CARD_A_ID));
-        LearningCard second = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, CARD_A_ID));
+        LearningCard first = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, LearningCardMother.CardA.ID));
+        LearningCard second = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, LearningCardMother.CardA.ID));
 
         assertThatCode(() -> {
             assertThat(first).isEqualTo(second);
@@ -569,17 +574,17 @@ class JpaEntitiesIT extends BaseIT {
 
     @Test
     void learningCardHashCode() {
-        LearningCard card = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, CARD_A_ID));
+        LearningCard card = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, LearningCardMother.CardA.ID));
 
         assertThat(card).hasSameHashCodeAs("LearningCard");
     }
 
     @Test
     void learningCardLazyLoading() {
-        LearningCard card = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, CARD_A_ID));
+        LearningCard card = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, LearningCardMother.CardA.ID));
         DialogueSpeaker speaker = card.getSpeaker();
 
-        assertThat(card.getSpeakerId()).isEqualTo(SPEAKER_A_ID);
+        assertThat(card.getSpeakerId()).isEqualTo(DialogueSpeakerMother.PersistedDialogueSpeakerA.ID);
         assertThatThrownBy(speaker::getCreatedAt)
                 .as("Speaker property must be LAZY loaded")
                 .isInstanceOf(LazyInitializationException.class);
@@ -587,18 +592,21 @@ class JpaEntitiesIT extends BaseIT {
 
     @Test
     void exerciseSessionToString() {
-        ExerciseSession session = transactionTemplate.execute(_ -> entityManager.find(ExerciseSession.class, IN_PROGRESS_SESSION_ID));
+        ExerciseSession session = transactionTemplate.execute(
+                _ -> entityManager.find(ExerciseSession.class, ExerciseSessionMother.InProgressSession.ID));
 
         assertThatCode(() -> assertThat(session.toString())
-                .contains("ExerciseSession{id=" + IN_PROGRESS_SESSION_ID)
+                .contains("ExerciseSession{id=" + ExerciseSessionMother.InProgressSession.ID)
                 .contains("(LAZY LOADING)"))
                 .doesNotThrowAnyException();
     }
 
     @Test
     void exerciseSessionEquals() {
-        ExerciseSession first = transactionTemplate.execute(_ -> entityManager.find(ExerciseSession.class, IN_PROGRESS_SESSION_ID));
-        ExerciseSession second = transactionTemplate.execute(_ -> entityManager.find(ExerciseSession.class, IN_PROGRESS_SESSION_ID));
+        ExerciseSession first = transactionTemplate.execute(
+                _ -> entityManager.find(ExerciseSession.class, ExerciseSessionMother.InProgressSession.ID));
+        ExerciseSession second = transactionTemplate.execute(
+                _ -> entityManager.find(ExerciseSession.class, ExerciseSessionMother.InProgressSession.ID));
 
         assertThatCode(() -> {
             assertThat(first).isEqualTo(second);
@@ -609,14 +617,16 @@ class JpaEntitiesIT extends BaseIT {
 
     @Test
     void exerciseSessionHashCode() {
-        ExerciseSession session = transactionTemplate.execute(_ -> entityManager.find(ExerciseSession.class, IN_PROGRESS_SESSION_ID));
+        ExerciseSession session = transactionTemplate.execute(
+                _ -> entityManager.find(ExerciseSession.class, ExerciseSessionMother.InProgressSession.ID));
 
         assertThat(session).hasSameHashCodeAs("ExerciseSession");
     }
 
     @Test
     void exerciseSessionLazyLoading() {
-        ExerciseSession session = transactionTemplate.execute(_ -> entityManager.find(ExerciseSession.class, IN_PROGRESS_SESSION_ID));
+        ExerciseSession session = transactionTemplate.execute(
+                _ -> entityManager.find(ExerciseSession.class, ExerciseSessionMother.InProgressSession.ID));
 
         List<ExerciseAttempt> attempts = session.getAttempts();
         assertThatThrownBy(attempts::size)
@@ -626,18 +636,21 @@ class JpaEntitiesIT extends BaseIT {
 
     @Test
     void exerciseAttemptToString() {
-        ExerciseAttempt attempt = transactionTemplate.execute(_ -> entityManager.find(ExerciseAttempt.class, FIRST_ATTEMPT_ID));
+        ExerciseAttempt attempt = transactionTemplate.execute(
+                _ -> entityManager.find(ExerciseAttempt.class, ExerciseAttemptMother.FirstLineWrongAttempt.ID));
 
         assertThatCode(() -> assertThat(attempt.toString())
-                .contains("ExerciseAttempt{id=" + FIRST_ATTEMPT_ID)
+                .contains("ExerciseAttempt{id=" + ExerciseAttemptMother.FirstLineWrongAttempt.ID)
                 .contains("(LAZY LOADING)"))
                 .doesNotThrowAnyException();
     }
 
     @Test
     void exerciseAttemptEquals() {
-        ExerciseAttempt first = transactionTemplate.execute(_ -> entityManager.find(ExerciseAttempt.class, FIRST_ATTEMPT_ID));
-        ExerciseAttempt second = transactionTemplate.execute(_ -> entityManager.find(ExerciseAttempt.class, FIRST_ATTEMPT_ID));
+        ExerciseAttempt first = transactionTemplate.execute(
+                _ -> entityManager.find(ExerciseAttempt.class, ExerciseAttemptMother.FirstLineWrongAttempt.ID));
+        ExerciseAttempt second = transactionTemplate.execute(
+                _ -> entityManager.find(ExerciseAttempt.class, ExerciseAttemptMother.FirstLineWrongAttempt.ID));
 
         assertThatCode(() -> {
             assertThat(first).isEqualTo(second);
@@ -648,17 +661,19 @@ class JpaEntitiesIT extends BaseIT {
 
     @Test
     void exerciseAttemptHashCode() {
-        ExerciseAttempt attempt = transactionTemplate.execute(_ -> entityManager.find(ExerciseAttempt.class, FIRST_ATTEMPT_ID));
+        ExerciseAttempt attempt = transactionTemplate.execute(
+                _ -> entityManager.find(ExerciseAttempt.class, ExerciseAttemptMother.FirstLineWrongAttempt.ID));
 
         assertThat(attempt).hasSameHashCodeAs("ExerciseAttempt");
     }
 
     @Test
     void exerciseAttemptLazyLoading() {
-        ExerciseAttempt attempt = transactionTemplate.execute(_ -> entityManager.find(ExerciseAttempt.class, FIRST_ATTEMPT_ID));
+        ExerciseAttempt attempt = transactionTemplate.execute(
+                _ -> entityManager.find(ExerciseAttempt.class, ExerciseAttemptMother.FirstLineWrongAttempt.ID));
         DialoguePhrase dialoguePhrase = attempt.getDialoguePhrase();
 
-        assertThat(attempt.getContentSubItemId()).isEqualTo(LINE_1_ID);
+        assertThat(attempt.getContentSubItemId()).isEqualTo(DialoguePhraseMother.PersistedDialoguePhrase1.ID);
         assertThatThrownBy(dialoguePhrase::getOrderIndex)
                 .as("DialoguePhrase property must be LAZY loaded")
                 .isInstanceOf(LazyInitializationException.class);
@@ -672,19 +687,19 @@ class JpaEntitiesIT extends BaseIT {
             "quality, 6"
     })
     void exerciseAttempt_rejectsValueOutOfRange(String property, String value) {
-        assertEntityRejects(ExerciseAttempt.class, FIRST_ATTEMPT_ID, property, value);
+        assertEntityRejects(ExerciseAttempt.class, ExerciseAttemptMother.FirstLineWrongAttempt.ID, property, value);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"rawQuality", "quality", "usedHint", "correct"})
     void exerciseAttempt_rejectsMissingValue(String property) {
-        assertEntityRejects(ExerciseAttempt.class, FIRST_ATTEMPT_ID, property, null);
+        assertEntityRejects(ExerciseAttempt.class, ExerciseAttemptMother.FirstLineWrongAttempt.ID, property, null);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"-1", "101"})
     void exerciseSession_rejectsScoreOutOfRange(String value) {
-        assertEntityRejects(ExerciseSession.class, IN_PROGRESS_SESSION_ID, "aggregateScore", value);
+        assertEntityRejects(ExerciseSession.class, ExerciseSessionMother.InProgressSession.ID, "aggregateScore", value);
     }
 
     @ParameterizedTest
@@ -694,20 +709,20 @@ class JpaEntitiesIT extends BaseIT {
             "easeFactor, 1.29"
     })
     void learningCard_rejectsValueOutOfRange(String property, String value) {
-        assertEntityRejects(LearningCard.class, CARD_A_ID, property, value);
+        assertEntityRejects(LearningCard.class, LearningCardMother.CardA.ID, property, value);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"intervalDays", "repetitionCount", "easeFactor"})
     void learningCard_rejectsMissingScheduleValue(String property) {
-        assertEntityRejects(LearningCard.class, CARD_A_ID, property, null);
+        assertEntityRejects(LearningCard.class, LearningCardMother.CardA.ID, property, null);
     }
 
     @Test
     void learningCard_acceptsMinimumEaseFactor() {
-        transactionTemplate.executeWithoutResult(_ -> entityManager.find(LearningCard.class, CARD_A_ID).setEaseFactor(1.3));
+        transactionTemplate.executeWithoutResult(_ -> entityManager.find(LearningCard.class, LearningCardMother.CardA.ID).setEaseFactor(1.3));
 
-        LearningCard card = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, CARD_A_ID));
+        LearningCard card = transactionTemplate.execute(_ -> entityManager.find(LearningCard.class, LearningCardMother.CardA.ID));
         assertThat(card.getEaseFactor()).isEqualTo(1.3);
     }
 

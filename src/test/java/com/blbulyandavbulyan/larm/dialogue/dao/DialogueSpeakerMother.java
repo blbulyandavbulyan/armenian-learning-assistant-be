@@ -65,6 +65,20 @@ public interface DialogueSpeakerMother {
         }
     }
 
+    /**
+     * Speaker of the first and the last line in insert-dialogue.sql.
+     */
+    interface PersistedDialogueSpeakerA {
+        UUID ID = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+    }
+
+    /**
+     * Speaker of the second line in insert-dialogue.sql.
+     */
+    interface PersistedDialogueSpeakerB {
+        UUID ID = UUID.fromString("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb");
+    }
+
     static Builder builder() {
         return new Builder();
     }

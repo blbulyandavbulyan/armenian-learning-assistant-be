@@ -101,30 +101,34 @@ The mutation testing is the "pre final" step, before you say that you implemente
   1. `Test<Entity>Repository` fetches the entity eagerly.
   2. A `<Entity>RecordAssertHelper` (in `<feature>.util`, imported in `BaseIT`) converts it to a `<Entity>Record` (in `<feature>.dao.projections`) which has all the fields important for assertions.
   3. A `<Entity>Mother` (in `<feature>.dao`) builds the expected record; the test overrides only what the tested operation changes.
-     Always write the mother's name: `BookMother.NewBook.builder(NOW)`, **never** import the nested interface and write just `NewBook.builder(NOW)`. Otherwise it is unclear which mother it comes from, and different mothers can have nested interfaces with the same name.
-  4. The test compares them with `usingRecursiveComparison()`, ignoring only the fields which are really unpredictable, e.g. generated ids. `Instant`s are predictable when they come from the mocked `clock` (`NOW`), so compare them.
+     Always write the mother's name: `BookMother.NewBook.builder()`, **never** import the nested interface and write just `NewBook.builder()`. Otherwise it is unclear which mother it comes from, and different mothers can have nested interfaces with the same name.
+     - Before creating a new mother, check if there is already one for this entity.
+     - Each nested interface **declares its values as constants** (`ID`, `TITLE`...) and uses them in `builder()`, no literals there. A value which belongs to another entity comes from the mother of that entity, e.g. `AuthorMother.StoredAuthor.ID`.
+     - Ids are declared **only** in the mothers, **never** in a shared "test data" class. If a test needs only the id, a nested interface with just `ID` is enough.
+     - `builder()` and `build()` **never** take parameters, otherwise it is a constructor which only looks like a builder. The mother has a default for everything except for generated ids, the test overrides the rest with `.with...(...)`.
+  4. The test compares them with `usingRecursiveComparison()`, ignoring only the fields which are really unpredictable, e.g. generated ids. `Instant`s are predictable when they come from the mocked `clock` (`TestTime.NOW`), so compare them.
 
   A mini example (`Book` is made up):
   ```java
   @Test
-  @Sql("/sql-test-scripts/insert-book.sql")
+  @Sql(SqlScripts.BOOK)
   void renameBook() throws Exception {
-      mockMvc.perform(patch("/books/{bookId}", BOOK_ID)
+      mockMvc.perform(patch("/books/{bookId}", BookMother.StoredBook.ID)
                       .contentType(MediaType.APPLICATION_JSON)
                       .content(readResourceToString("/requests/book/rename/rename-book-request.json")))
               .andExpect(status().isOk());
 
-      bookRecordAssertHelper.assertThatBookWithId(BOOK_ID)
+      bookRecordAssertHelper.assertThatBookWithId(BookMother.StoredBook.ID)
               .get()
               .usingRecursiveComparison()
               .isEqualTo(BookMother.StoredBook.builder()
                       .withTitle("New title")
-                      .withUpdatedAt(NOW)
+                      .withUpdatedAt(TestTime.NOW)
                       .build());
   }
   ```
 - **Never** put `@Transactional` on a test to get rid of a `LazyInitializationException`: it hides real lazy loading bugs in the production code. Fetch eagerly in the test repository instead.
-- Test data is seeded with SQL scripts in `src/test/resources/sql-test-scripts/`. Object Mothers (`*Mother`) build test objects; `@WithMockDatabaseUser` sets up an authenticated user.
+- Test data is seeded with SQL scripts in `src/test/resources/sql-test-scripts/`, their paths are constants in `SqlScripts`. Object Mothers (`*Mother`) build test objects; `@WithMockDatabaseUser` sets up an authenticated user.
 - JSON fixtures of OUR API (the endpoints this application provides) live under `src/test/resources/`, grouped by feature and operation:
   - requests: `requests/<feature>/<operation>/<operation>-<case>-request.json`
   - expected responses: `responses/<feature>/<operation>/<operation>-<case>-response.json`, e.g. `responses/dialogue/save/save-dialogue-too-long-phrase-response.json`

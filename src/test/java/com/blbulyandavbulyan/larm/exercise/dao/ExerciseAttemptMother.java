@@ -3,30 +3,112 @@ package com.blbulyandavbulyan.larm.exercise.dao;
 import java.time.Instant;
 import java.util.UUID;
 
+import com.blbulyandavbulyan.larm.TestTime;
 import com.blbulyandavbulyan.larm.dao.entities.AnswerType;
+import com.blbulyandavbulyan.larm.dialogue.dao.DialoguePhraseMother;
 import com.blbulyandavbulyan.larm.exercise.dao.projections.ExerciseAttemptRecord;
 
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.LINE_1_ID;
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.LINE_2_ID;
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.LINE_3_ID;
-
 public interface ExerciseAttemptMother {
+
+    /**
+     * Just submitted correct attempt for the first line, without an id because the database generates it.
+     */
+    interface NewFirstLineCorrectAttempt {
+        AnswerType ANSWER_TYPE = AnswerType.TEXT;
+        String ANSWER_TEXT = "Բարեւ ձեզ";
+        boolean USED_HINT = false;
+        int RAW_QUALITY = 5;
+        int QUALITY = 5;
+        boolean CORRECT = true;
+        Instant EVALUATED_AT = TestTime.NOW;
+
+        static ExerciseAttemptRecord.ExerciseAttemptRecordBuilder builder() {
+            return ExerciseAttemptRecord.builder()
+                    .withContentSubItemId(DialoguePhraseMother.PersistedDialoguePhrase1.ID)
+                    .withAnswerType(ANSWER_TYPE)
+                    .withAnswerText(ANSWER_TEXT)
+                    .withUsedHint(USED_HINT)
+                    .withRawQuality(RAW_QUALITY)
+                    .withQuality(QUALITY)
+                    .withCorrect(CORRECT)
+                    .withEvaluatedAt(EVALUATED_AT);
+        }
+    }
+
+    /**
+     * Just submitted wrong attempt for the last line, without an id because the database generates it.
+     */
+    interface NewLastLineWrongAttempt {
+        AnswerType ANSWER_TYPE = AnswerType.TEXT;
+        String ANSWER_TEXT = "Ահա";
+        boolean USED_HINT = false;
+        int RAW_QUALITY = 1;
+        int QUALITY = 1;
+        boolean CORRECT = false;
+        Instant EVALUATED_AT = TestTime.NOW;
+
+        static ExerciseAttemptRecord.ExerciseAttemptRecordBuilder builder() {
+            return ExerciseAttemptRecord.builder()
+                    .withContentSubItemId(DialoguePhraseMother.PersistedDialoguePhrase3.ID)
+                    .withAnswerType(ANSWER_TYPE)
+                    .withAnswerText(ANSWER_TEXT)
+                    .withUsedHint(USED_HINT)
+                    .withRawQuality(RAW_QUALITY)
+                    .withQuality(QUALITY)
+                    .withCorrect(CORRECT)
+                    .withEvaluatedAt(EVALUATED_AT);
+        }
+    }
+
+    /**
+     * Just submitted correct attempt for the last line, the hint was used, without an id because the database generates it.
+     */
+    interface NewLastLineAttemptWithHint {
+        AnswerType ANSWER_TYPE = AnswerType.TEXT;
+        String ANSWER_TEXT = "Ահա, խնդրեմ";
+        boolean USED_HINT = true;
+        int RAW_QUALITY = 5;
+        int QUALITY = 4;
+        boolean CORRECT = true;
+        Instant EVALUATED_AT = TestTime.NOW;
+
+        static ExerciseAttemptRecord.ExerciseAttemptRecordBuilder builder() {
+            return ExerciseAttemptRecord.builder()
+                    .withContentSubItemId(DialoguePhraseMother.PersistedDialoguePhrase3.ID)
+                    .withAnswerType(ANSWER_TYPE)
+                    .withAnswerText(ANSWER_TEXT)
+                    .withUsedHint(USED_HINT)
+                    .withRawQuality(RAW_QUALITY)
+                    .withQuality(QUALITY)
+                    .withCorrect(CORRECT)
+                    .withEvaluatedAt(EVALUATED_AT);
+        }
+    }
 
     /**
      * Earlier attempt from insert-first-line-attempts.sql.
      */
     interface FirstLineWrongAttempt {
+        UUID ID = UUID.fromString("4d4d4d4d-0000-0000-0000-000000000001");
+        AnswerType ANSWER_TYPE = AnswerType.TEXT;
+        String ANSWER_TEXT = "Բարև";
+        boolean USED_HINT = false;
+        int RAW_QUALITY = 2;
+        int QUALITY = 2;
+        boolean CORRECT = false;
+        Instant EVALUATED_AT = Instant.parse("2026-08-15T09:51:00Z");
+
         static ExerciseAttemptRecord.ExerciseAttemptRecordBuilder builder() {
             return ExerciseAttemptRecord.builder()
-                    .withId(UUID.fromString("4d4d4d4d-0000-0000-0000-000000000001"))
-                    .withContentSubItemId(LINE_1_ID)
-                    .withAnswerType(AnswerType.TEXT)
-                    .withAnswerText("Բարև")
-                    .withUsedHint(false)
-                    .withRawQuality(2)
-                    .withQuality(2)
-                    .withCorrect(false)
-                    .withEvaluatedAt(Instant.parse("2026-08-15T09:51:00Z"));
+                    .withId(ID)
+                    .withContentSubItemId(DialoguePhraseMother.PersistedDialoguePhrase1.ID)
+                    .withAnswerType(ANSWER_TYPE)
+                    .withAnswerText(ANSWER_TEXT)
+                    .withUsedHint(USED_HINT)
+                    .withRawQuality(RAW_QUALITY)
+                    .withQuality(QUALITY)
+                    .withCorrect(CORRECT)
+                    .withEvaluatedAt(EVALUATED_AT);
         }
 
         static ExerciseAttemptRecord build() {
@@ -38,17 +120,26 @@ public interface ExerciseAttemptMother {
      * Later attempt from insert-first-line-attempts.sql.
      */
     interface FirstLineCorrectAttempt {
+        UUID ID = UUID.fromString("4d4d4d4d-0000-0000-0000-000000000002");
+        AnswerType ANSWER_TYPE = AnswerType.TEXT;
+        String ANSWER_TEXT = "Բարեւ ձեզ";
+        boolean USED_HINT = false;
+        int RAW_QUALITY = 5;
+        int QUALITY = 5;
+        boolean CORRECT = true;
+        Instant EVALUATED_AT = Instant.parse("2026-08-15T09:52:00Z");
+
         static ExerciseAttemptRecord.ExerciseAttemptRecordBuilder builder() {
             return ExerciseAttemptRecord.builder()
-                    .withId(UUID.fromString("4d4d4d4d-0000-0000-0000-000000000002"))
-                    .withContentSubItemId(LINE_1_ID)
-                    .withAnswerType(AnswerType.TEXT)
-                    .withAnswerText("Բարեւ ձեզ")
-                    .withUsedHint(false)
-                    .withRawQuality(5)
-                    .withQuality(5)
-                    .withCorrect(true)
-                    .withEvaluatedAt(Instant.parse("2026-08-15T09:52:00Z"));
+                    .withId(ID)
+                    .withContentSubItemId(DialoguePhraseMother.PersistedDialoguePhrase1.ID)
+                    .withAnswerType(ANSWER_TYPE)
+                    .withAnswerText(ANSWER_TEXT)
+                    .withUsedHint(USED_HINT)
+                    .withRawQuality(RAW_QUALITY)
+                    .withQuality(QUALITY)
+                    .withCorrect(CORRECT)
+                    .withEvaluatedAt(EVALUATED_AT);
         }
 
         static ExerciseAttemptRecord build() {
@@ -60,17 +151,26 @@ public interface ExerciseAttemptMother {
      * Attempt from insert-last-line-attempt.sql.
      */
     interface LastLineAttemptWithHint {
+        UUID ID = UUID.fromString("4d4d4d4d-0000-0000-0000-000000000003");
+        AnswerType ANSWER_TYPE = AnswerType.TEXT;
+        String ANSWER_TEXT = "Ահա, խնդրեմ";
+        boolean USED_HINT = true;
+        int RAW_QUALITY = 5;
+        int QUALITY = 4;
+        boolean CORRECT = true;
+        Instant EVALUATED_AT = Instant.parse("2026-08-15T09:53:00Z");
+
         static ExerciseAttemptRecord.ExerciseAttemptRecordBuilder builder() {
             return ExerciseAttemptRecord.builder()
-                    .withId(UUID.fromString("4d4d4d4d-0000-0000-0000-000000000003"))
-                    .withContentSubItemId(LINE_3_ID)
-                    .withAnswerType(AnswerType.TEXT)
-                    .withAnswerText("Ահա, խնդրեմ")
-                    .withUsedHint(true)
-                    .withRawQuality(5)
-                    .withQuality(4)
-                    .withCorrect(true)
-                    .withEvaluatedAt(Instant.parse("2026-08-15T09:53:00Z"));
+                    .withId(ID)
+                    .withContentSubItemId(DialoguePhraseMother.PersistedDialoguePhrase3.ID)
+                    .withAnswerType(ANSWER_TYPE)
+                    .withAnswerText(ANSWER_TEXT)
+                    .withUsedHint(USED_HINT)
+                    .withRawQuality(RAW_QUALITY)
+                    .withQuality(QUALITY)
+                    .withCorrect(CORRECT)
+                    .withEvaluatedAt(EVALUATED_AT);
         }
 
         static ExerciseAttemptRecord build() {
@@ -82,17 +182,26 @@ public interface ExerciseAttemptMother {
      * Attempt from insert-completed-session.sql.
      */
     interface CompletedSessionAttempt {
+        UUID ID = UUID.fromString("4d4d4d4d-0000-0000-0000-000000000004");
+        AnswerType ANSWER_TYPE = AnswerType.TEXT;
+        String ANSWER_TEXT = "Բարեւ ձեզ, խնդրում եմ մեկ հայ";
+        boolean USED_HINT = false;
+        int RAW_QUALITY = 4;
+        int QUALITY = 4;
+        boolean CORRECT = false;
+        Instant EVALUATED_AT = Instant.parse("2026-08-14T09:05:00Z");
+
         static ExerciseAttemptRecord.ExerciseAttemptRecordBuilder builder() {
             return ExerciseAttemptRecord.builder()
-                    .withId(UUID.fromString("4d4d4d4d-0000-0000-0000-000000000004"))
-                    .withContentSubItemId(LINE_2_ID)
-                    .withAnswerType(AnswerType.TEXT)
-                    .withAnswerText("Բարեւ ձեզ, խնդրում եմ մեկ հայ")
-                    .withUsedHint(false)
-                    .withRawQuality(4)
-                    .withQuality(4)
-                    .withCorrect(false)
-                    .withEvaluatedAt(Instant.parse("2026-08-14T09:05:00Z"));
+                    .withId(ID)
+                    .withContentSubItemId(DialoguePhraseMother.PersistedDialoguePhrase2.ID)
+                    .withAnswerType(ANSWER_TYPE)
+                    .withAnswerText(ANSWER_TEXT)
+                    .withUsedHint(USED_HINT)
+                    .withRawQuality(RAW_QUALITY)
+                    .withQuality(QUALITY)
+                    .withCorrect(CORRECT)
+                    .withEvaluatedAt(EVALUATED_AT);
         }
 
         static ExerciseAttemptRecord build() {
@@ -104,17 +213,26 @@ public interface ExerciseAttemptMother {
      * Attempt for the first line from insert-perfect-attempts.sql.
      */
     interface FirstLinePerfectAttempt {
+        UUID ID = UUID.fromString("4d4d4d4d-0000-0000-0000-000000000005");
+        AnswerType ANSWER_TYPE = AnswerType.TEXT;
+        String ANSWER_TEXT = "Բարեւ ձեզ";
+        boolean USED_HINT = false;
+        int RAW_QUALITY = 5;
+        int QUALITY = 5;
+        boolean CORRECT = true;
+        Instant EVALUATED_AT = Instant.parse("2026-08-15T09:51:00Z");
+
         static ExerciseAttemptRecord.ExerciseAttemptRecordBuilder builder() {
             return ExerciseAttemptRecord.builder()
-                    .withId(UUID.fromString("4d4d4d4d-0000-0000-0000-000000000005"))
-                    .withContentSubItemId(LINE_1_ID)
-                    .withAnswerType(AnswerType.TEXT)
-                    .withAnswerText("Բարեւ ձեզ")
-                    .withUsedHint(false)
-                    .withRawQuality(5)
-                    .withQuality(5)
-                    .withCorrect(true)
-                    .withEvaluatedAt(Instant.parse("2026-08-15T09:51:00Z"));
+                    .withId(ID)
+                    .withContentSubItemId(DialoguePhraseMother.PersistedDialoguePhrase1.ID)
+                    .withAnswerType(ANSWER_TYPE)
+                    .withAnswerText(ANSWER_TEXT)
+                    .withUsedHint(USED_HINT)
+                    .withRawQuality(RAW_QUALITY)
+                    .withQuality(QUALITY)
+                    .withCorrect(CORRECT)
+                    .withEvaluatedAt(EVALUATED_AT);
         }
 
         static ExerciseAttemptRecord build() {
@@ -126,17 +244,26 @@ public interface ExerciseAttemptMother {
      * Attempt for the last line from insert-perfect-attempts.sql.
      */
     interface LastLinePerfectAttempt {
+        UUID ID = UUID.fromString("4d4d4d4d-0000-0000-0000-000000000006");
+        AnswerType ANSWER_TYPE = AnswerType.TEXT;
+        String ANSWER_TEXT = "Ահա, խնդրեմ";
+        boolean USED_HINT = false;
+        int RAW_QUALITY = 5;
+        int QUALITY = 5;
+        boolean CORRECT = true;
+        Instant EVALUATED_AT = Instant.parse("2026-08-15T09:52:00Z");
+
         static ExerciseAttemptRecord.ExerciseAttemptRecordBuilder builder() {
             return ExerciseAttemptRecord.builder()
-                    .withId(UUID.fromString("4d4d4d4d-0000-0000-0000-000000000006"))
-                    .withContentSubItemId(LINE_3_ID)
-                    .withAnswerType(AnswerType.TEXT)
-                    .withAnswerText("Ահա, խնդրեմ")
-                    .withUsedHint(false)
-                    .withRawQuality(5)
-                    .withQuality(5)
-                    .withCorrect(true)
-                    .withEvaluatedAt(Instant.parse("2026-08-15T09:52:00Z"));
+                    .withId(ID)
+                    .withContentSubItemId(DialoguePhraseMother.PersistedDialoguePhrase3.ID)
+                    .withAnswerType(ANSWER_TYPE)
+                    .withAnswerText(ANSWER_TEXT)
+                    .withUsedHint(USED_HINT)
+                    .withRawQuality(RAW_QUALITY)
+                    .withQuality(QUALITY)
+                    .withCorrect(CORRECT)
+                    .withEvaluatedAt(EVALUATED_AT);
         }
 
         static ExerciseAttemptRecord build() {
@@ -148,17 +275,26 @@ public interface ExerciseAttemptMother {
      * Attempt for the first line from insert-failed-attempts.sql.
      */
     interface FirstLineFailedAttempt {
+        UUID ID = UUID.fromString("4d4d4d4d-0000-0000-0000-000000000007");
+        AnswerType ANSWER_TYPE = AnswerType.TEXT;
+        String ANSWER_TEXT = "Բարև";
+        boolean USED_HINT = false;
+        int RAW_QUALITY = 2;
+        int QUALITY = 2;
+        boolean CORRECT = false;
+        Instant EVALUATED_AT = Instant.parse("2026-08-15T09:51:00Z");
+
         static ExerciseAttemptRecord.ExerciseAttemptRecordBuilder builder() {
             return ExerciseAttemptRecord.builder()
-                    .withId(UUID.fromString("4d4d4d4d-0000-0000-0000-000000000007"))
-                    .withContentSubItemId(LINE_1_ID)
-                    .withAnswerType(AnswerType.TEXT)
-                    .withAnswerText("Բարև")
-                    .withUsedHint(false)
-                    .withRawQuality(2)
-                    .withQuality(2)
-                    .withCorrect(false)
-                    .withEvaluatedAt(Instant.parse("2026-08-15T09:51:00Z"));
+                    .withId(ID)
+                    .withContentSubItemId(DialoguePhraseMother.PersistedDialoguePhrase1.ID)
+                    .withAnswerType(ANSWER_TYPE)
+                    .withAnswerText(ANSWER_TEXT)
+                    .withUsedHint(USED_HINT)
+                    .withRawQuality(RAW_QUALITY)
+                    .withQuality(QUALITY)
+                    .withCorrect(CORRECT)
+                    .withEvaluatedAt(EVALUATED_AT);
         }
 
         static ExerciseAttemptRecord build() {
@@ -170,17 +306,26 @@ public interface ExerciseAttemptMother {
      * Attempt for the last line from insert-failed-attempts.sql.
      */
     interface LastLineFailedAttempt {
+        UUID ID = UUID.fromString("4d4d4d4d-0000-0000-0000-000000000008");
+        AnswerType ANSWER_TYPE = AnswerType.TEXT;
+        String ANSWER_TEXT = "Ահա";
+        boolean USED_HINT = false;
+        int RAW_QUALITY = 1;
+        int QUALITY = 1;
+        boolean CORRECT = false;
+        Instant EVALUATED_AT = Instant.parse("2026-08-15T09:52:00Z");
+
         static ExerciseAttemptRecord.ExerciseAttemptRecordBuilder builder() {
             return ExerciseAttemptRecord.builder()
-                    .withId(UUID.fromString("4d4d4d4d-0000-0000-0000-000000000008"))
-                    .withContentSubItemId(LINE_3_ID)
-                    .withAnswerType(AnswerType.TEXT)
-                    .withAnswerText("Ահա")
-                    .withUsedHint(false)
-                    .withRawQuality(1)
-                    .withQuality(1)
-                    .withCorrect(false)
-                    .withEvaluatedAt(Instant.parse("2026-08-15T09:52:00Z"));
+                    .withId(ID)
+                    .withContentSubItemId(DialoguePhraseMother.PersistedDialoguePhrase3.ID)
+                    .withAnswerType(ANSWER_TYPE)
+                    .withAnswerText(ANSWER_TEXT)
+                    .withUsedHint(USED_HINT)
+                    .withRawQuality(RAW_QUALITY)
+                    .withQuality(QUALITY)
+                    .withCorrect(CORRECT)
+                    .withEvaluatedAt(EVALUATED_AT);
         }
 
         static ExerciseAttemptRecord build() {

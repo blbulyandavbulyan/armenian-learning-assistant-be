@@ -2,13 +2,12 @@ package com.blbulyandavbulyan.larm.exercise.dao;
 
 import java.time.Instant;
 import java.util.Set;
+import java.util.UUID;
 
+import com.blbulyandavbulyan.larm.TestTime;
 import com.blbulyandavbulyan.larm.exercise.dao.projections.ExerciseSessionRecord;
 import com.blbulyandavbulyan.larm.learning.dao.LearningCardMother;
-
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.COMPLETED_SESSION_ID;
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.IN_PROGRESS_SESSION_ID;
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.TEST_USER_ID;
+import com.blbulyandavbulyan.larm.user.dao.UserMother;
 
 public interface ExerciseSessionMother {
 
@@ -16,16 +15,18 @@ public interface ExerciseSessionMother {
      * Just started session for the card of speaker A, without an id because the database generates it.
      */
     interface NewSession {
-        static ExerciseSessionRecord.ExerciseSessionRecordBuilder builder(Instant startedAt) {
+        Instant STARTED_AT = TestTime.NOW;
+
+        static ExerciseSessionRecord.ExerciseSessionRecordBuilder builder() {
             return ExerciseSessionRecord.builder()
-                    .withUserId(TEST_USER_ID)
+                    .withUserId(UserMother.TestUser.ID)
                     .withLearningCard(LearningCardMother.CardA.build())
-                    .withStartedAt(startedAt)
+                    .withStartedAt(STARTED_AT)
                     .withAttempts(Set.of());
         }
 
-        static ExerciseSessionRecord build(Instant startedAt) {
-            return NewSession.builder(startedAt).build();
+        static ExerciseSessionRecord build() {
+            return NewSession.builder().build();
         }
     }
 
@@ -33,12 +34,15 @@ public interface ExerciseSessionMother {
      * Session from insert-in-progress-session.sql, it has no attempts.
      */
     interface InProgressSession {
+        UUID ID = UUID.fromString("3c3c3c3c-0000-0000-0000-000000000001");
+        Instant STARTED_AT = Instant.parse("2026-08-15T09:50:00Z");
+
         static ExerciseSessionRecord.ExerciseSessionRecordBuilder builder() {
             return ExerciseSessionRecord.builder()
-                    .withId(IN_PROGRESS_SESSION_ID)
-                    .withUserId(TEST_USER_ID)
+                    .withId(ID)
+                    .withUserId(UserMother.TestUser.ID)
                     .withLearningCard(LearningCardMother.CardA.build())
-                    .withStartedAt(Instant.parse("2026-08-15T09:50:00Z"))
+                    .withStartedAt(STARTED_AT)
                     .withAttempts(Set.of());
         }
 
@@ -51,19 +55,31 @@ public interface ExerciseSessionMother {
      * Session from insert-completed-session.sql.
      */
     interface CompletedSession {
+        UUID ID = UUID.fromString("3c3c3c3c-0000-0000-0000-000000000002");
+        int AGGREGATE_SCORE = 80;
+        Instant STARTED_AT = Instant.parse("2026-08-14T09:00:00Z");
+        Instant COMPLETED_AT = Instant.parse("2026-08-14T09:10:00Z");
+
         static ExerciseSessionRecord.ExerciseSessionRecordBuilder builder() {
             return ExerciseSessionRecord.builder()
-                    .withId(COMPLETED_SESSION_ID)
-                    .withUserId(TEST_USER_ID)
+                    .withId(ID)
+                    .withUserId(UserMother.TestUser.ID)
                     .withLearningCard(LearningCardMother.CardB.build())
-                    .withAggregateScore(80)
-                    .withStartedAt(Instant.parse("2026-08-14T09:00:00Z"))
-                    .withCompletedAt(Instant.parse("2026-08-14T09:10:00Z"))
+                    .withAggregateScore(AGGREGATE_SCORE)
+                    .withStartedAt(STARTED_AT)
+                    .withCompletedAt(COMPLETED_AT)
                     .withAttempts(Set.of(ExerciseAttemptMother.CompletedSessionAttempt.build()));
         }
 
         static ExerciseSessionRecord build() {
             return CompletedSession.builder().build();
         }
+    }
+
+    /**
+     * Session from insert-other-user-session.sql.
+     */
+    interface OtherUserSession {
+        UUID ID = UUID.fromString("3c3c3c3c-0000-0000-0000-000000000003");
     }
 }

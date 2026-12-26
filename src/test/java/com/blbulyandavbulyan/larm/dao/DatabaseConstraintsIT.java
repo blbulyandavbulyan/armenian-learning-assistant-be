@@ -1,7 +1,7 @@
 package com.blbulyandavbulyan.larm.dao;
 
 import com.blbulyandavbulyan.larm.BaseIT;
-import com.blbulyandavbulyan.larm.srs.SrsTestData.Fixtures;
+import com.blbulyandavbulyan.larm.SqlScripts;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -16,7 +16,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /**
  * Checks that the database itself refuses invalid data, whatever the application does. No JPA here, only plain SQL.
  */
-@Sql({Fixtures.DIALOGUE, Fixtures.TEST_USER, Fixtures.ACTIVE_LEARNING_ENROLMENT, Fixtures.IN_PROGRESS_SESSION, Fixtures.FIRST_LINE_ATTEMPTS})
+@Sql({
+        SqlScripts.DIALOGUE,
+        SqlScripts.TEST_USER,
+        SqlScripts.ACTIVE_LEARNING_ENROLMENT,
+        SqlScripts.IN_PROGRESS_SESSION,
+        SqlScripts.FIRST_LINE_ATTEMPTS
+})
 class DatabaseConstraintsIT extends BaseIT {
 
     @Autowired

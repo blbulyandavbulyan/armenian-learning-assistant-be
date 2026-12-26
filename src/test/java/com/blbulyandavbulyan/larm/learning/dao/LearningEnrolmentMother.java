@@ -2,15 +2,13 @@ package com.blbulyandavbulyan.larm.learning.dao;
 
 import java.time.Instant;
 import java.util.Set;
+import java.util.UUID;
 
+import com.blbulyandavbulyan.larm.TestTime;
 import com.blbulyandavbulyan.larm.dao.entities.LearnableContentType;
+import com.blbulyandavbulyan.larm.dialogue.dao.DialogueMother;
 import com.blbulyandavbulyan.larm.learning.dao.projections.LearningEnrolmentRecord;
-
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.DIALOGUE_ID;
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.LEARNING_ENROLMENT_ID;
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.OTHER_USER_ID;
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.OTHER_USER_LEARNING_ENROLMENT_ID;
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.TEST_USER_ID;
+import com.blbulyandavbulyan.larm.user.dao.UserMother;
 
 public interface LearningEnrolmentMother {
 
@@ -18,17 +16,20 @@ public interface LearningEnrolmentMother {
      * Just created enrolment, without an id because the database generates it.
      */
     interface NewLearningEnrolment {
-        static LearningEnrolmentRecord.LearningEnrolmentRecordBuilder builder(Instant enrolledAt) {
+        LearnableContentType LEARNABLE_CONTENT_TYPE = LearnableContentType.DIALOGUE;
+        Instant ENROLLED_AT = TestTime.NOW;
+
+        static LearningEnrolmentRecord.LearningEnrolmentRecordBuilder builder() {
             return LearningEnrolmentRecord.builder()
-                    .withUserId(TEST_USER_ID)
-                    .withLearnableContentType(LearnableContentType.DIALOGUE)
-                    .withLearnableContentId(DIALOGUE_ID)
-                    .withEnrolledAt(enrolledAt)
-                    .withCards(Set.of(LearningCardMother.NewCardA.build(enrolledAt), LearningCardMother.NewCardB.build(enrolledAt)));
+                    .withUserId(UserMother.TestUser.ID)
+                    .withLearnableContentType(LEARNABLE_CONTENT_TYPE)
+                    .withLearnableContentId(DialogueMother.PersistedDialogue.ID)
+                    .withEnrolledAt(ENROLLED_AT)
+                    .withCards(Set.of(LearningCardMother.NewCardA.build(), LearningCardMother.NewCardB.build()));
         }
 
-        static LearningEnrolmentRecord build(Instant enrolledAt) {
-            return NewLearningEnrolment.builder(enrolledAt).build();
+        static LearningEnrolmentRecord build() {
+            return NewLearningEnrolment.builder().build();
         }
     }
 
@@ -36,13 +37,17 @@ public interface LearningEnrolmentMother {
      * Enrolment from insert-active-learning-enrolment.sql.
      */
     interface ActiveLearningEnrolment {
+        UUID ID = UUID.fromString("1a1a1a1a-0000-0000-0000-000000000001");
+        LearnableContentType LEARNABLE_CONTENT_TYPE = LearnableContentType.DIALOGUE;
+        Instant ENROLLED_AT = Instant.parse("2026-08-01T09:00:00Z");
+
         static LearningEnrolmentRecord.LearningEnrolmentRecordBuilder builder() {
             return LearningEnrolmentRecord.builder()
-                    .withId(LEARNING_ENROLMENT_ID)
-                    .withUserId(TEST_USER_ID)
-                    .withLearnableContentType(LearnableContentType.DIALOGUE)
-                    .withLearnableContentId(DIALOGUE_ID)
-                    .withEnrolledAt(Instant.parse("2026-08-01T09:00:00Z"))
+                    .withId(ID)
+                    .withUserId(UserMother.TestUser.ID)
+                    .withLearnableContentType(LEARNABLE_CONTENT_TYPE)
+                    .withLearnableContentId(DialogueMother.PersistedDialogue.ID)
+                    .withEnrolledAt(ENROLLED_AT)
                     .withCards(Set.of(LearningCardMother.CardA.build(), LearningCardMother.CardB.build()));
         }
 
@@ -55,13 +60,17 @@ public interface LearningEnrolmentMother {
      * Enrolment from insert-other-user-learning-enrolment.sql.
      */
     interface OtherUserLearningEnrolment {
+        UUID ID = UUID.fromString("1a1a1a1a-0000-0000-0000-000000000002");
+        LearnableContentType LEARNABLE_CONTENT_TYPE = LearnableContentType.DIALOGUE;
+        Instant ENROLLED_AT = Instant.parse("2026-08-02T09:00:00Z");
+
         static LearningEnrolmentRecord.LearningEnrolmentRecordBuilder builder() {
             return LearningEnrolmentRecord.builder()
-                    .withId(OTHER_USER_LEARNING_ENROLMENT_ID)
-                    .withUserId(OTHER_USER_ID)
-                    .withLearnableContentType(LearnableContentType.DIALOGUE)
-                    .withLearnableContentId(DIALOGUE_ID)
-                    .withEnrolledAt(Instant.parse("2026-08-02T09:00:00Z"))
+                    .withId(ID)
+                    .withUserId(UserMother.OtherUser.ID)
+                    .withLearnableContentType(LEARNABLE_CONTENT_TYPE)
+                    .withLearnableContentId(DialogueMother.PersistedDialogue.ID)
+                    .withEnrolledAt(ENROLLED_AT)
                     .withCards(Set.of(LearningCardMother.OtherUserCardA.build(), LearningCardMother.OtherUserCardB.build()));
         }
 

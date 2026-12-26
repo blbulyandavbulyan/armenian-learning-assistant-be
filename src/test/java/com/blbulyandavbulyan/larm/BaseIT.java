@@ -5,7 +5,6 @@ import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
-import java.time.Instant;
 import java.time.ZoneOffset;
 import javax.sql.DataSource;
 
@@ -59,8 +58,6 @@ public abstract class BaseIT {
     static {
         POSTGRES.start();
     }
-
-    protected static final Instant NOW = Instant.parse("2026-08-15T10:00:00Z");
 
     protected static final Path TEMP_DIR;
 
@@ -117,7 +114,7 @@ public abstract class BaseIT {
     @BeforeEach
     protected void beforeEach(TestInfo testInfo) {
         log.info("Starting test: {}", testInfo);
-        when(clock.instant()).thenReturn(NOW);
+        when(clock.instant()).thenReturn(TestTime.NOW);
         when(clock.getZone()).thenReturn(ZoneOffset.UTC);
         this.piperWireMock = new PiperWireMock(wireMockServer);
     }

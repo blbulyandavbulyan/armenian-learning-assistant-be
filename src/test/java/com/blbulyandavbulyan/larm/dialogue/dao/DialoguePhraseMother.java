@@ -111,6 +111,27 @@ public interface DialoguePhraseMother {
         }
     }
 
+    /**
+     * First line in insert-dialogue.sql, speaker A, "Բարեւ ձեզ".
+     */
+    interface PersistedDialoguePhrase1 {
+        UUID ID = UUID.fromString("cccccccc-cccc-cccc-cccc-cccccccccccc");
+    }
+
+    /**
+     * Second line in insert-dialogue.sql, speaker B.
+     */
+    interface PersistedDialoguePhrase2 {
+        UUID ID = UUID.fromString("dddddddd-dddd-dddd-dddd-dddddddddddd");
+    }
+
+    /**
+     * Last line in insert-dialogue.sql, speaker A, "Ահա, խնդրեմ:".
+     */
+    interface PersistedDialoguePhrase3 {
+        UUID ID = UUID.fromString("eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee");
+    }
+
     static Builder builder() {
         return new Builder();
     }

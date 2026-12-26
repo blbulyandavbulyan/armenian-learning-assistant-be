@@ -5,13 +5,15 @@ import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.BaseIT;
 import com.blbulyandavbulyan.larm.JsonComparators;
+import com.blbulyandavbulyan.larm.SqlScripts;
+import com.blbulyandavbulyan.larm.TestTime;
 import com.blbulyandavbulyan.larm.dialogue.DialogueLearnableContentResolver;
+import com.blbulyandavbulyan.larm.dialogue.dao.DialogueMother;
 import com.blbulyandavbulyan.larm.learning.dao.LearningEnrolmentMother;
 import com.blbulyandavbulyan.larm.learning.dao.TestLearningCardRepository;
 import com.blbulyandavbulyan.larm.learning.dao.TestLearningEnrolmentRepository;
 import com.blbulyandavbulyan.larm.learning.dao.projections.LearningEnrolmentRecord;
 import com.blbulyandavbulyan.larm.security.WithMockDatabaseUser;
-import com.blbulyandavbulyan.larm.srs.SrsTestData.Fixtures;
 import com.jayway.jsonpath.JsonPath;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -23,9 +25,6 @@ import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.springframework.test.json.JsonCompareMode;
 
 import static com.blbulyandavbulyan.larm.TestUtils.readResourceToString;
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.DIALOGUE_ID;
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.LEARNING_ENROLMENT_ID;
-import static com.blbulyandavbulyan.larm.srs.SrsTestData.OTHER_USER_LEARNING_ENROLMENT_ID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doReturn;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -36,7 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
-@Sql({Fixtures.DIALOGUE, Fixtures.TEST_USER})
+@Sql({SqlScripts.DIALOGUE, SqlScripts.TEST_USER})
 @WithMockDatabaseUser
 class LearningEnrolmentsControllerIT extends BaseIT {
 
@@ -74,11 +73,11 @@ class LearningEnrolmentsControllerIT extends BaseIT {
                 .usingRecursiveComparison()
                 .ignoringCollectionOrder()
                 .ignoringFields("cards.id")
-                .isEqualTo(LearningEnrolmentMother.NewLearningEnrolment.builder(NOW).withId(learningEnrolmentId).build());
+                .isEqualTo(LearningEnrolmentMother.NewLearningEnrolment.builder().withId(learningEnrolmentId).build());
     }
 
     @Test
-    @Sql(Fixtures.EXCLUDED_LEARNING_ENROLMENT)
+    @Sql(SqlScripts.EXCLUDED_LEARNING_ENROLMENT)
     void enrol_whenExcluded() throws Exception {
         mockMvc.perform(post(RequestMapping.LEARNING_ENROLMENTS)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -91,7 +90,7 @@ class LearningEnrolmentsControllerIT extends BaseIT {
     }
 
     @Test
-    @Sql(Fixtures.ACTIVE_LEARNING_ENROLMENT)
+    @Sql(SqlScripts.ACTIVE_LEARNING_ENROLMENT)
     void enrol_whenAlreadyActive() throws Exception {
         mockMvc.perform(post(RequestMapping.LEARNING_ENROLMENTS)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -176,30 +175,31 @@ class LearningEnrolmentsControllerIT extends BaseIT {
     }
 
     @Test
-    @Sql(Fixtures.ACTIVE_LEARNING_ENROLMENT)
+    @Sql(SqlScripts.ACTIVE_LEARNING_ENROLMENT)
     void exclude() throws Exception {
-        mockMvc.perform(delete(RequestMapping.LEARNING_ENROLMENT, LEARNING_ENROLMENT_ID))
+        mockMvc.perform(delete(RequestMapping.LEARNING_ENROLMENT, LearningEnrolmentMother.ActiveLearningEnrolment.ID))
                 .andExpect(status().isNoContent());
 
-        assertThatStoredLearningEnrolmentIsEqualTo(LearningEnrolmentMother.ActiveLearningEnrolment.builder().withExcludedAt(NOW).build());
+        assertThatStoredLearningEnrolmentIsEqualTo(LearningEnrolmentMother.ActiveLearningEnrolment.builder().withExcludedAt(TestTime.NOW).build());
     }
 
     @Test
-    @Sql(Fixtures.OTHER_USER_LEARNING_ENROLMENT)
+    @Sql(SqlScripts.OTHER_USER_LEARNING_ENROLMENT)
     void exclude_whenOwnedByOtherUser() throws Exception {
-        mockMvc.perform(delete(RequestMapping.LEARNING_ENROLMENT, OTHER_USER_LEARNING_ENROLMENT_ID))
+        mockMvc.perform(delete(RequestMapping.LEARNING_ENROLMENT, LearningEnrolmentMother.OtherUserLearningEnrolment.ID))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.type").value("/problems/learning-enrolment-not-found"))
-                .andExpect(jsonPath("$.detail").value("Learning enrolment %s not found".formatted(OTHER_USER_LEARNING_ENROLMENT_ID)));
+                .andExpect(jsonPath("$.detail").value("Learning enrolment %s not found"
+                        .formatted(LearningEnrolmentMother.OtherUserLearningEnrolment.ID)));
 
         assertThatStoredLearningEnrolmentIsEqualTo(LearningEnrolmentMother.OtherUserLearningEnrolment.build());
     }
 
     @Test
-    @Sql(Fixtures.ACTIVE_LEARNING_ENROLMENT)
+    @Sql(SqlScripts.ACTIVE_LEARNING_ENROLMENT)
     void findByContent() throws Exception {
         mockMvc.perform(get(RequestMapping.LEARNING_ENROLMENTS)
-                        .param("learnableContentId", DIALOGUE_ID.toString())
+                        .param("learnableContentId", DialogueMother.PersistedDialogue.ID.toString())
                         .param("learnableContentType", "DIALOGUE"))
                 .andExpect(status().isOk())
                 .andExpect(content().json(readResourceToString("/responses/learning-enrolments/find/find-by-content-response.json"),
@@ -207,45 +207,48 @@ class LearningEnrolmentsControllerIT extends BaseIT {
     }
 
     @Test
-    @Sql(Fixtures.EXCLUDED_LEARNING_ENROLMENT)
+    @Sql(SqlScripts.EXCLUDED_LEARNING_ENROLMENT)
     void findByContent_whenExcluded() throws Exception {
         mockMvc.perform(get(RequestMapping.LEARNING_ENROLMENTS)
-                        .param("learnableContentId", DIALOGUE_ID.toString())
+                        .param("learnableContentId", DialogueMother.PersistedDialogue.ID.toString())
                         .param("learnableContentType", "DIALOGUE"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.type").value("/problems/active-learning-enrolment-not-found"))
                 .andExpect(jsonPath("$.detail")
-                        .value("No active learning enrolment for learnable content %s of type DIALOGUE".formatted(DIALOGUE_ID)));
+                        .value("No active learning enrolment for learnable content %s of type DIALOGUE"
+                                .formatted(DialogueMother.PersistedDialogue.ID)));
     }
 
     @Test
-    @Sql(Fixtures.OTHER_USER_LEARNING_ENROLMENT)
+    @Sql(SqlScripts.OTHER_USER_LEARNING_ENROLMENT)
     void findByContent_whenNotEnrolled() throws Exception {
         mockMvc.perform(get(RequestMapping.LEARNING_ENROLMENTS)
-                        .param("learnableContentId", DIALOGUE_ID.toString())
+                        .param("learnableContentId", DialogueMother.PersistedDialogue.ID.toString())
                         .param("learnableContentType", "DIALOGUE"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.type").value("/problems/active-learning-enrolment-not-found"))
                 .andExpect(jsonPath("$.detail")
-                        .value("No active learning enrolment for learnable content %s of type DIALOGUE".formatted(DIALOGUE_ID)));
+                        .value("No active learning enrolment for learnable content %s of type DIALOGUE"
+                                .formatted(DialogueMother.PersistedDialogue.ID)));
     }
 
     @Test
-    @Sql(Fixtures.ACTIVE_LEARNING_ENROLMENT)
+    @Sql(SqlScripts.ACTIVE_LEARNING_ENROLMENT)
     void getCards() throws Exception {
-        mockMvc.perform(get(RequestMapping.LEARNING_ENROLMENT_CARDS, LEARNING_ENROLMENT_ID))
+        mockMvc.perform(get(RequestMapping.LEARNING_ENROLMENT_CARDS, LearningEnrolmentMother.ActiveLearningEnrolment.ID))
                 .andExpect(status().isOk())
                 .andExpect(content().json(readResourceToString("/responses/learning-enrolments/cards/get-cards-response.json"),
                         JsonCompareMode.STRICT));
     }
 
     @Test
-    @Sql(Fixtures.OTHER_USER_LEARNING_ENROLMENT)
+    @Sql(SqlScripts.OTHER_USER_LEARNING_ENROLMENT)
     void getCards_whenOwnedByOtherUser() throws Exception {
-        mockMvc.perform(get(RequestMapping.LEARNING_ENROLMENT_CARDS, OTHER_USER_LEARNING_ENROLMENT_ID))
+        mockMvc.perform(get(RequestMapping.LEARNING_ENROLMENT_CARDS, LearningEnrolmentMother.OtherUserLearningEnrolment.ID))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.type").value("/problems/learning-enrolment-not-found"))
-                .andExpect(jsonPath("$.detail").value("Learning enrolment %s not found".formatted(OTHER_USER_LEARNING_ENROLMENT_ID)));
+                .andExpect(jsonPath("$.detail").value("Learning enrolment %s not found"
+                        .formatted(LearningEnrolmentMother.OtherUserLearningEnrolment.ID)));
     }
 
     private void assertThatStoredLearningEnrolmentIsEqualTo(LearningEnrolmentRecord expected) {
