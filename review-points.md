@@ -97,7 +97,7 @@ anchors: review-commit
 - why: the algorithm is unit-tested; remaining gaps are boundary polish and left for follow-up.
 
 ### Removing punctuation without a space joins adjacent words
-- file: src/main/java/com/blbulyandavbulyan/larm/exercise/evaluation/TypingAnswerEvaluator.java:51
+- file: src/main/java/com/blbulyandavbulyan/larm/exercise/evaluation/DictationAnswerEvaluator.java:51
 - source: correctness reviewer
 - severity: low
 - observation: a text like "բարև,ընկեր" normalizes to one word, so typing it with a space is marked incorrect.

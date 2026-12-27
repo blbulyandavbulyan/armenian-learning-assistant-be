@@ -7,7 +7,7 @@ This spec describes the backend for the interactive Spaced Repetition System (SR
 speaker's lines. Every answer is evaluated on the server with immediate feedback. When the session
 is completed, the SM-2 algorithm schedules the next review.
 
-**In scope for #49:** content type `DIALOGUE`, exercise type `TYPING`, answer type `TEXT`.
+**In scope for #49:** content type `DIALOGUE`, exercise type `DICTATION`, answer type `TEXT`.
 
 **Designed for, not built:** spoken answers (`SPEAKING` exercise, `AUDIO` answers) and other content
 types (vocabulary, grammar). §12 lists exactly what adding them touches. The rule used throughout:
@@ -26,7 +26,7 @@ values / new optional fields**, never a changed field.
 | **Speaker** | The role the user plays in a dialogue. Each speaker is practised separately. |
 | **Sub-item** | One thing the user must answer inside a session. For `DIALOGUE` it is one `dialogue_phrases` row (one line of the dialogue). |
 | **LearningEnrolment** | User-owned enrolment: "I am studying *this* learnable content". Can be soft-excluded. |
-| **LearningCard** | SM-2 scheduling state for one `(LearningEnrolment, exerciseType, speaker)`. A two-speaker dialogue enrolled for `TYPING` gets two cards with independent schedules. |
+| **LearningCard** | SM-2 scheduling state for one `(LearningEnrolment, exerciseType, speaker)`. A two-speaker dialogue enrolled for `DICTATION` gets two cards with independent schedules. |
 | **ExerciseSession** | One study attempt of a LearningCard, from start to completion. |
 | **ExerciseAttempt** | One evaluated answer for a sub-item inside a session. Retries are allowed up to a limit; every attempt is kept. |
 
@@ -34,7 +34,7 @@ values / new optional fields**, never a changed field.
 
 ```
 LearnableContentType — DIALOGUE            (later: VOCABULARY, GRAMMAR_RULE, …)
-ExerciseType    — TYPING              (later: SPEAKING, …)
+ExerciseType    — DICTATION           (later: SPEAKING, …)
 AnswerType      — TEXT                (later: AUDIO, …)
 ```
 
@@ -48,7 +48,7 @@ in `larm.dao.entities` next to the existing `StorageProvider` enum.
 
 ### 2.3 Why a card per speaker
 
-Typing speaker A's lines and typing speaker B's lines are different exercises. If they shared one
+Dictation of speaker A's lines and dictation of speaker B's lines are different exercises. If they shared one
 schedule, the user would always pick the easier role and the schedule would describe neither.
 So each speaker gets their own card, and a session only asks for the lines of that card's speaker.
 The API exposes it as an optional `speakerId`: every card has one now, but future content types may
@@ -58,7 +58,7 @@ have no speakers.
 
 Speaking is a different skill from spelling. When voice answers arrive they get their own
 `ExerciseType.SPEAKING` and therefore their own cards and schedule. A good spoken session must not
-postpone the typing review, and the reverse. This keeps "how is an answer evaluated" a pure
+postpone the dictation review, and the reverse. This keeps "how is an answer evaluated" a pure
 function of the card's `exerciseType`.
 
 ### 2.5 Content Ownership
@@ -227,7 +227,7 @@ Resources of another user are reported as **404**, exactly like missing ones. Ev
 **`POST /learning-enrolments`** — enrol learnable content.
 
 ```json
-{ "learnableContentId": "uuid", "learnableContentType": "DIALOGUE", "exerciseTypes": ["TYPING"] }
+{ "learnableContentId": "uuid", "learnableContentType": "DIALOGUE", "exerciseTypes": ["DICTATION"] }
 ```
 
 - `exerciseTypes` is the complete list of types the user wants to practise; required and not empty. The user is never enrolled in a type
@@ -246,7 +246,7 @@ Resources of another user are reported as **404**, exactly like missing ones. Ev
   "id": "uuid",
   "learnableContentId": "uuid",
   "learnableContentType": "DIALOGUE",
-  "exerciseTypes": ["TYPING"],
+  "exerciseTypes": ["DICTATION"],
   "enrolledAt": "2026-08-15T10:00:00Z"
 }
 ```
@@ -269,7 +269,7 @@ Query params (all optional): `exerciseType`, `learnableContentType`, `page` (def
     "learningEnrolmentId": "uuid",
     "learnableContentId": "uuid",
     "learnableContentType": "DIALOGUE",
-    "exerciseType": "TYPING",
+    "exerciseType": "DICTATION",
     "speakerId": "uuid-speaker",
     "nextReviewAt": "2026-08-15T00:00:00Z"
   }],
@@ -297,7 +297,7 @@ or foreign card, `409` when the card's learning enrolment is excluded.
   "learningEnrolmentId": "uuid",
   "learnableContentId": "uuid",
   "learnableContentType": "DIALOGUE",
-  "exerciseType": "TYPING",
+  "exerciseType": "DICTATION",
   "speakerId": "uuid-speaker",
   "subItemIds": ["uuid-line-1", "uuid-line-3"],
   "maxAttempts": 5,
@@ -322,7 +322,7 @@ exactly these lines.
 
 `answer` is polymorphic on `type`. Only `TEXT` exists today; a future `AUDIO` answer becomes
 `{ "type": "AUDIO", "assetId": "uuid" }` without changing this request. The answer type must suit
-the card's exercise type (`TYPING` accepts `TEXT`), otherwise `400`.
+the card's exercise type (`DICTATION` accepts `TEXT`), otherwise `400`.
 
 ```json
 {
@@ -387,7 +387,7 @@ without changing the API.
 
 ## 7. Evaluation & SM-2
 
-### 7.1 Typing evaluation
+### 7.1 Dictation evaluation
 
 Both texts are normalized before comparison:
 1. Unicode NFKC. This maps the Armenian ligature `և` to `եւ`, so `Բարև` equals `Բարեւ`.
@@ -442,7 +442,7 @@ the transaction. With `open-in-view: false`, mapping lazy entities in a controll
 | `dao.repository` | repositories for the four entities; `DialoguePhraseRepository`, `DialogueSpeakerRepository` (read queries for the resolver and for creating cards) |
 | `learning` | `LearnableContentResolver`, `LearnableContentResolverProvider` (lookup by type), `ExpectedAnswer`, `LearningEnrolmentService`, resource records |
 | `exercise` | `ExerciseSessionService`, `ExerciseQueueService`, `Answer`/`TextAnswer`, resource records |
-| `exercise.evaluation` | `AnswerEvaluator`, `AnswerEvaluatorProvider`, `Evaluation`, `TypingAnswerEvaluator`, `UnsupportedAnswerTypeException` |
+| `exercise.evaluation` | `AnswerEvaluator`, `AnswerEvaluatorProvider`, `Evaluation`, `DictationAnswerEvaluator`, `UnsupportedAnswerTypeException` |
 | `exercise.srs` | `Sm2Algorithm`, `Sm2Input`, `Sm2Result` |
 | `dialogue` | `DialogueLearnableContentResolver` |
 | `core.exception` | existing `EntityNotFoundException` (404), new `ConflictException` (409) |
@@ -485,7 +485,7 @@ Integration tests follow the existing conventions (`DialogueControllerIT`):
 | `ExercisesControllerCompleteSessionIT` | happy path with retries + hint, perfect answers, failed answers, nothing to answer, pending, already completed |
 | `ExercisesControllerGetQueueIT` | due vs future card, no filters (null parameters), filters, excluded enrolment |
 | `Sm2AlgorithmTest` | interval progression, reset, ease factor unchanged on failure, ease factor floor, averaging, score not a multiple of 20, empty input rejected |
-| `TypingAnswerEvaluatorTest` | exact, case, `և`/`եւ`, punctuation incl. `՞`, whitespace, typo, incomplete, mismatch, empty |
+| `DictationAnswerEvaluatorTest` | exact, case, `և`/`եւ`, punctuation incl. `՞`, whitespace, typo, incomplete, mismatch, empty |
 | `JpaEntitiesIT` | `toString`/`equals`/`hashCode` of the four new entities |
 
 ---
@@ -519,13 +519,13 @@ Integration tests follow the existing conventions (`DialogueControllerIT`):
 | `answer_media_id` column on `exercise_attempts` + CHECK `AUDIO ⇒ answer_media_id NOT NULL` | Flyway, `ExerciseAttempt` | no |
 | `SpeakingAnswerEvaluator implements AnswerEvaluator` | `exercise.evaluation` | no |
 | Optional extra feedback, e.g. `recognizedText` on the attempt response | `api.exercises` | no (new nullable field) |
-| `DialogueLearnableContentResolver.supportedExerciseTypes()` returns `TYPING, SPEAKING` | `dialogue` | no |
+| `DialogueLearnableContentResolver.supportedExerciseTypes()` returns `DICTATION, SPEAKING` | `dialogue` | no |
 | `GET /learnable-content-types` returning the supported exercise types per content type, so clients can offer the choice | new `api` endpoint | no (new endpoint) |
 | `POST /learning-enrolments` switches off the types left out of `exerciseTypes` and back on the ones chosen again: nullable `excluded_at` on `learning_cards`, respected by queue, session start and `exerciseTypes` in the response | `learning`, `dao`, Flyway | no (already the documented contract) |
 
 Already enrolled users do **not** get speaking cards automatically, so there is no data migration. They
-opt in by enrolling again with `TYPING, SPEAKING`, see "A new exercise type appears" in `docs/spaced-repetition.md`.
-Test it in `LearningEnrolmentsControllerIT`: enrolled with `TYPING`, enrol with `TYPING, SPEAKING` → typing cards untouched,
+opt in by enrolling again with `DICTATION, SPEAKING`, see "A new exercise type appears" in `docs/spaced-repetition.md`.
+Test it in `LearningEnrolmentsControllerIT`: enrolled with `DICTATION`, enrol with `DICTATION, SPEAKING` → dictation cards untouched,
 speaking cards created for every speaker.
 
 If evaluation becomes slow enough to need asynchronous processing, `quality`/`correct` become

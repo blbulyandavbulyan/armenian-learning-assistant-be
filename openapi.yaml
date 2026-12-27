@@ -171,9 +171,7 @@ paths:
         name: exerciseType
         required: false
         schema:
-          type: string
-          enum:
-          - TYPING
+          $ref: "#/components/schemas/ExerciseType"
       - description: Return only cards for this type of learnable content; all types
           when omitted
         in: query
@@ -692,9 +690,7 @@ components:
             \ types left out are no longer practised, but their progress is saved\
             \ in case the user chooses them again."
           items:
-            type: string
-            enum:
-            - TYPING
+            $ref: "#/components/schemas/ExerciseType"
           minItems: 1
           uniqueItems: true
         learnableContentId:
@@ -808,6 +804,13 @@ components:
       - phrase
       - transcription
       - translations
+    ExerciseType:
+      type: string
+      description: |
+        How the user practises:
+        * `DICTATION` - the user listens to a phrase and types what they hear
+      enum:
+      - DICTATION
     Get Dialogue Phrase Response:
       type: object
       properties:
@@ -881,9 +884,7 @@ components:
           type: array
           description: Exercise types the user practises for this learnable content
           items:
-            type: string
-            enum:
-            - TYPING
+            $ref: "#/components/schemas/ExerciseType"
         id:
           type: string
           format: uuid
@@ -1013,10 +1014,8 @@ components:
       type: object
       properties:
         exerciseType:
-          type: string
+          $ref: "#/components/schemas/ExerciseType"
           description: "Type of exercise, defines how answers are given and evaluated"
-          enum:
-          - TYPING
         learnableContentId:
           type: string
           format: uuid
@@ -1238,10 +1237,8 @@ components:
           examples:
           - 2026-01-15T10:05:00Z
         exerciseType:
-          type: string
+          $ref: "#/components/schemas/ExerciseType"
           description: "Type of exercise, defines how answers are given and evaluated"
-          enum:
-          - TYPING
         learnableContentId:
           type: string
           format: uuid

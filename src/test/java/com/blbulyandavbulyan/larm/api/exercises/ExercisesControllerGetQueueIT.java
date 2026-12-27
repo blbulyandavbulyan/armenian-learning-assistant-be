@@ -35,7 +35,7 @@ class ExercisesControllerGetQueueIT extends BaseIT {
     @Test
     @Sql(SqlScripts.ACTIVE_LEARNING_ENROLMENT)
     void getQueue_filteredByExerciseType() throws Exception {
-        mockMvc.perform(get(QUEUE).param("exerciseType", "TYPING"))
+        mockMvc.perform(get(QUEUE).param("exerciseType", "DICTATION"))
                 .andExpect(status().isOk())
                 .andExpect(content().json(readResourceToString(DUE_CARD), JsonCompareMode.STRICT));
     }

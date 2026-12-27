@@ -14,7 +14,7 @@ public interface LearningCardMother {
      * Never reviewed card of speaker A, without an id because the database generates it.
      */
     interface NewCardA {
-        ExerciseType EXERCISE_TYPE = ExerciseType.TYPING;
+        ExerciseType EXERCISE_TYPE = ExerciseType.DICTATION;
         Instant NEXT_REVIEW_AT = TestTime.NOW;
         int INTERVAL_DAYS = 0;
         double EASE_FACTOR = 2.5;
@@ -43,7 +43,7 @@ public interface LearningCardMother {
      * Never reviewed card of speaker B, without an id because the database generates it.
      */
     interface NewCardB {
-        ExerciseType EXERCISE_TYPE = ExerciseType.TYPING;
+        ExerciseType EXERCISE_TYPE = ExerciseType.DICTATION;
         Instant NEXT_REVIEW_AT = TestTime.NOW;
         int INTERVAL_DAYS = 0;
         double EASE_FACTOR = 2.5;
@@ -73,7 +73,7 @@ public interface LearningCardMother {
      */
     interface CardA {
         UUID ID = UUID.fromString("2b2b2b2b-0000-0000-0000-0000000000aa");
-        ExerciseType EXERCISE_TYPE = ExerciseType.TYPING;
+        ExerciseType EXERCISE_TYPE = ExerciseType.DICTATION;
         Instant NEXT_REVIEW_AT = Instant.parse("2026-08-14T00:00:00Z");
         int INTERVAL_DAYS = 6;
         double EASE_FACTOR = 2.5;
@@ -104,7 +104,7 @@ public interface LearningCardMother {
      */
     interface CardB {
         UUID ID = UUID.fromString("2b2b2b2b-0000-0000-0000-0000000000bb");
-        ExerciseType EXERCISE_TYPE = ExerciseType.TYPING;
+        ExerciseType EXERCISE_TYPE = ExerciseType.DICTATION;
         Instant NEXT_REVIEW_AT = Instant.parse("2026-08-20T09:10:00Z");
         int INTERVAL_DAYS = 6;
         double EASE_FACTOR = 2.6;
@@ -135,7 +135,7 @@ public interface LearningCardMother {
      */
     interface OtherUserCardA {
         UUID ID = UUID.fromString("2b2b2b2b-0000-0000-0000-0000000002aa");
-        ExerciseType EXERCISE_TYPE = ExerciseType.TYPING;
+        ExerciseType EXERCISE_TYPE = ExerciseType.DICTATION;
         Instant NEXT_REVIEW_AT = Instant.parse("2026-08-02T09:00:00Z");
         int INTERVAL_DAYS = 0;
         double EASE_FACTOR = 2.5;
@@ -166,7 +166,7 @@ public interface LearningCardMother {
      */
     interface OtherUserCardB {
         UUID ID = UUID.fromString("2b2b2b2b-0000-0000-0000-0000000002bb");
-        ExerciseType EXERCISE_TYPE = ExerciseType.TYPING;
+        ExerciseType EXERCISE_TYPE = ExerciseType.DICTATION;
         Instant NEXT_REVIEW_AT = Instant.parse("2026-08-02T09:00:00Z");
         int INTERVAL_DAYS = 0;
         double EASE_FACTOR = 2.5;

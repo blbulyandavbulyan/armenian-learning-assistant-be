@@ -2,6 +2,6 @@
   "type": "/problems/unsupported-exercise-types",
   "title": "Bad Request",
   "status": 400,
-  "detail": "Exercise types [TYPING] are not supported for learnable content type DIALOGUE, supported types: []",
+  "detail": "Exercise types [DICTATION] are not supported for learnable content type DIALOGUE, supported types: []",
   "instance": "/learning-enrolments"
 }

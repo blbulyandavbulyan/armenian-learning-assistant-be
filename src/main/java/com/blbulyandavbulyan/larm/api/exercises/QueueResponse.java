@@ -4,10 +4,10 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import com.blbulyandavbulyan.larm.api.common.ApiExerciseType;
 import com.blbulyandavbulyan.larm.api.common.PageResponse;
 import com.blbulyandavbulyan.larm.api.openapi.OpenApiConstants.Descriptions;
 import com.blbulyandavbulyan.larm.api.openapi.OpenApiConstants.Examples;
-import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
 import com.blbulyandavbulyan.larm.dao.entities.LearnableContentType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
@@ -40,7 +40,7 @@ public record QueueResponse(
             LearnableContentType learnableContentType,
 
             @Schema(description = Descriptions.EXERCISE_TYPE, requiredMode = Schema.RequiredMode.REQUIRED)
-            ExerciseType exerciseType,
+            ApiExerciseType exerciseType,
 
             @Schema(description = Descriptions.PRACTISED_SPEAKER_ID, examples = Examples.SPEAKER_ID)
             @Nullable

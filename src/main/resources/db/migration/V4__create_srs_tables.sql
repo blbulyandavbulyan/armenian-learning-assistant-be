@@ -1,5 +1,5 @@
 CREATE TYPE learnable_content_type AS ENUM ('DIALOGUE');
-CREATE TYPE exercise_type AS ENUM ('TYPING');
+CREATE TYPE exercise_type AS ENUM ('DICTATION');
 CREATE TYPE answer_type AS ENUM ('TEXT');
 
 CREATE TABLE learning_enrolments

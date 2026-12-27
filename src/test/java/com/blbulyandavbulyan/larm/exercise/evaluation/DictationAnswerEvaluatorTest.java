@@ -9,9 +9,9 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class TypingAnswerEvaluatorTest {
+class DictationAnswerEvaluatorTest {
 
-    private final TypingAnswerEvaluator evaluator = new TypingAnswerEvaluator(LevenshteinDistance.getDefaultInstance());
+    private final DictationAnswerEvaluator evaluator = new DictationAnswerEvaluator(LevenshteinDistance.getDefaultInstance());
 
     private Evaluation evaluate(String expected, String typed) {
         return evaluator.evaluate(new ExpectedAnswer(expected), new TextAnswer(typed));

@@ -28,7 +28,7 @@ public class DialogueLearnableContentResolver implements LearnableContentResolve
 
     @Override
     public Set<ExerciseType> supportedExerciseTypes() {
-        return EnumSet.of(ExerciseType.TYPING);
+        return EnumSet.of(ExerciseType.DICTATION);
     }
 
     @Override

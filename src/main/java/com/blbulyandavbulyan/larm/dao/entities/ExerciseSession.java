@@ -27,7 +27,7 @@ import lombok.Setter;
 import static com.blbulyandavbulyan.larm.dao.entities.LazyLoadingStringConstants.LAZY_LOADING;
 
 /**
- * One run through a {@link LearningCard}, for example typing all of Anna's lines once.
+ * One run through a {@link LearningCard}, for example the dictation of all Anna's lines once.
  *
  * <p>The user can leave in the middle and come back later: a card has at most one unfinished session, and starting it
  * again returns that session. It can be completed only when every line has at least one {@link ExerciseAttempt}.

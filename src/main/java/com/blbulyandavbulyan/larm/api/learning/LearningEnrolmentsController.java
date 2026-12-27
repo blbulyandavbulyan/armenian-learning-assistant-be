@@ -2,6 +2,7 @@ package com.blbulyandavbulyan.larm.api.learning;
 
 import java.util.UUID;
 
+import com.blbulyandavbulyan.larm.api.common.ExerciseTypeMapper;
 import com.blbulyandavbulyan.larm.dao.entities.LearnableContentType;
 import com.blbulyandavbulyan.larm.learning.EnrolmentResult;
 import com.blbulyandavbulyan.larm.learning.LearningEnrolmentResource;
@@ -21,11 +22,12 @@ class LearningEnrolmentsController implements LearningEnrolmentsApi {
     private final LearningEnrolmentService learningEnrolmentService;
 
     private final LearningResponseMapper mapper;
+    private final ExerciseTypeMapper exerciseTypeMapper;
 
     @Override
     public ResponseEntity<LearningEnrolmentResponse> enrol(DatabaseUserJwtAuthenticationToken auth, CreateLearningEnrolmentRequest request) {
         EnrolmentResult result = learningEnrolmentService.enrol(auth.getUserId(), request.learnableContentId(),
-                request.learnableContentType(), request.exerciseTypes());
+                request.learnableContentType(), exerciseTypeMapper.toDaoExerciseTypesSet(request.exerciseTypes()));
         return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
                 .body(mapper.toLearningEnrolmentResponse(result.enrolment()));
     }

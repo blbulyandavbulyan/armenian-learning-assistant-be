@@ -10,11 +10,11 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class AnswerEvaluatorProvider {
-    private final TypingAnswerEvaluator typingAnswerEvaluator;
+    private final DictationAnswerEvaluator dictationAnswerEvaluator;
 
     public AnswerEvaluator forType(ExerciseType exerciseType) {
         return switch (exerciseType) {
-            case TYPING -> typingAnswerEvaluator;
+            case DICTATION -> dictationAnswerEvaluator;
         };
     }
 }

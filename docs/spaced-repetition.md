@@ -7,7 +7,7 @@ The better they know it, the longer the pause between reviews.
 
 ```
 LearningEnrolment      "I'm studying this dialogue"
-  └─ LearningCard      "when I should practise typing Anna's lines again"
+  └─ LearningCard      "when I should practise the dictation of Anna's lines again"
        └─ ExerciseSession   "one run through Anna's lines"
             └─ ExerciseAttempt   "one answer for one line"
 ```
@@ -17,8 +17,8 @@ LearningEnrolment      "I'm studying this dialogue"
 As an example, take a dialogue between Anna and Aram.
 
 1. **Start studying the dialogue** (`POST /learning-enrolments`).
-   The user chooses how they want to practise, for example `TYPING`. The endpoint creates the enrolment and one card per chosen
-   exercise type and speaker: here two, one for typing Anna's lines and one for typing Aram's. Both are due right away.
+   The user chooses how they want to practise, for example `DICTATION`. The endpoint creates the enrolment and one card per chosen
+   exercise type and speaker: here two, one for the dictation of Anna's lines and one for Aram's. Both are due right away.
 2. **See what to practise today** (`GET /exercises/queue`).
    Returns the cards whose review date has come.
 3. **Start a session** (`POST /exercises/sessions`).
@@ -57,7 +57,7 @@ GET /learning-enrolments?learnableContentId={dialogueId}&learnableContentType=DI
   "id": "1a1a1a1a-0000-0000-0000-000000000001",
   "learnableContentId": "99999999-9999-9999-9999-999999999999",
   "learnableContentType": "DIALOGUE",
-  "exerciseTypes": ["TYPING"],
+  "exerciseTypes": ["DICTATION"],
   "enrolledAt": "2026-08-15T10:00:00Z"
 }
 ```
@@ -66,11 +66,11 @@ GET /learning-enrolments?learnableContentId={dialogueId}&learnableContentType=DI
 
 ```
 POST /learning-enrolments
-{ "learnableContentId": "{dialogueId}", "learnableContentType": "DIALOGUE", "exerciseTypes": ["TYPING"] }
+{ "learnableContentId": "{dialogueId}", "learnableContentType": "DIALOGUE", "exerciseTypes": ["DICTATION"] }
 ```
 
-Returns the same body as above: `201` if the enrolment is new, `200` if it already existed. While there is only `TYPING`,
-the frontend doesn't have to ask anything and can always send `["TYPING"]`.
+Returns the same body as above: `201` if the enrolment is new, `200` if it already existed. While there is only `DICTATION`,
+the frontend doesn't have to ask anything and can always send `["DICTATION"]`.
 
 `exerciseTypes` is always the complete list of what the user wants to practise, not a list of types to add.
 
@@ -80,13 +80,13 @@ An empty or missing `exerciseTypes` is a `400`. So is a type which this content 
 ### The user practises
 
 Steps 2 to 5 of the flow above. Each card in the queue has an `exerciseType`, which tells the frontend which screen to
-open. To show only one kind of exercise, use `GET /exercises/queue?exerciseType=TYPING`.
+open. To show only one kind of exercise, use `GET /exercises/queue?exerciseType=DICTATION`.
 
 ### A new exercise type appears
 
-Say `SPEAKING` was released, and the user already studies the dialogue with `TYPING`.
+Say `SPEAKING` was released, and the user already studies the dialogue with `DICTATION`.
 
-1. Nothing changes for the user: no new cards, and the enrolment still returns `"exerciseTypes": ["TYPING"]`.
+1. Nothing changes for the user: no new cards, and the enrolment still returns `"exerciseTypes": ["DICTATION"]`.
 2. The frontend compares the types the content supports with `exerciseTypes` of the enrolment. `SPEAKING` is only in the
    first list, so it shows that toggle switched off, maybe with a small "new" badge.
 3. The user switches it on, and the frontend sends the same request as for enrolling, with all the
@@ -94,25 +94,25 @@ Say `SPEAKING` was released, and the user already studies the dialogue with `TYP
 
    ```
    POST /learning-enrolments
-   { "learnableContentId": "{dialogueId}", "learnableContentType": "DIALOGUE", "exerciseTypes": ["TYPING", "SPEAKING"] }
+   { "learnableContentId": "{dialogueId}", "learnableContentType": "DIALOGUE", "exerciseTypes": ["DICTATION", "SPEAKING"] }
    ```
 
-4. The answer is `200` with `"exerciseTypes": ["TYPING", "SPEAKING"]`. Only the speaking cards are created, due right away.
-   The typing cards and their progress are untouched.
+4. The answer is `200` with `"exerciseTypes": ["DICTATION", "SPEAKING"]`. Only the speaking cards are created, due right away.
+   The dictation cards and their progress are untouched.
 
 If the user ignores it, nothing happens. The backend doesn't remember that a "new" badge was dismissed; that is up to the
 frontend.
 
 ### The user switches an exercise type off
 
-The user has `TYPING` and `SPEAKING`, but wants only `TYPING` from now on. Again the same request, without `SPEAKING`:
+The user has `DICTATION` and `SPEAKING`, but wants only `DICTATION` from now on. Again the same request, without `SPEAKING`:
 
 ```
 POST /learning-enrolments
-{ "learnableContentId": "{dialogueId}", "learnableContentType": "DIALOGUE", "exerciseTypes": ["TYPING"] }
+{ "learnableContentId": "{dialogueId}", "learnableContentType": "DIALOGUE", "exerciseTypes": ["DICTATION"] }
 ```
 
-The answer is `200` with `"exerciseTypes": ["TYPING"]`. The speaking cards leave the queue, so the user doesn't have to
+The answer is `200` with `"exerciseTypes": ["DICTATION"]`. The speaking cards leave the queue, so the user doesn't have to
 study them any more. Their progress is only saved: if the user switches `SPEAKING` on again, it continues from there
 instead of starting from zero.
 
@@ -128,12 +128,12 @@ the user enrols again and gets exactly the types in that request, with their sav
 
 ### Not built yet
 
-There is only `TYPING` so far, so nothing can be switched on or off yet. Build these together with the second type:
+There is only `DICTATION` so far, so nothing can be switched on or off yet. Build these together with the second type:
 
 * **Which types does the content support?** `GET /learnable-content-types`, so that the frontend doesn't hardcode it:
 
   ```json
-  { "learnableContentTypes": [{ "type": "DIALOGUE", "supportedExerciseTypes": ["TYPING", "SPEAKING"] }] }
+  { "learnableContentTypes": [{ "type": "DIALOGUE", "supportedExerciseTypes": ["DICTATION", "SPEAKING"] }] }
   ```
 
 * **Switching off the types which are left out of the request.** The request already looks as described above, but the
@@ -174,7 +174,7 @@ For example, if every session is perfect, the pauses are 1, 6 and 16 days, and t
   attempts don't store the expected answer. Save both **before the first edit** is possible. Otherwise old sessions
   change, and the original data is lost.
 * **New way of practising** (e.g. speaking): a new `ExerciseType` with its own `AnswerEvaluator`. It gets separate cards,
-  so typing and speaking progress don't mix. Don't create these cards for existing enrolments in a migration: the user
+  so dictation and speaking progress don't mix. Don't create these cards for existing enrolments in a migration: the user
   decides whether they want the new type. Build what is listed in "Not built yet" together with it.
 * **New kind of content** (e.g. single phrases):
   * A new `LearnableContentType` with its own `LearnableContentResolver`, which tells the exercises what has to be

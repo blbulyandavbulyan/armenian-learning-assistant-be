@@ -31,8 +31,8 @@ import static com.blbulyandavbulyan.larm.dao.entities.LazyLoadingStringConstants
  * Remembers when the user should practise something again, and how well they know it so far.
  *
  * <p>It is not a flashcard with a question and an answer, it only holds the schedule. One enrolment has several cards,
- * one per exercise type and role. For a dialogue between Anna and Aram there is a card for typing Anna's lines and
- * another one for typing Aram's, because the user can know one role well and the other one badly.
+ * one per exercise type and role. For a dialogue between Anna and Aram there is a card for the dictation of Anna's lines and
+ * another one for Aram's, because the user can know one role well and the other one badly.
  *
  * <p>The schedule fields are wrappers and not primitives on purpose: a forgotten value must fail, not be saved as 0.
  *

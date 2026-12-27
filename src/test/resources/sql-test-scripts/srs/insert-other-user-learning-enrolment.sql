@@ -7,9 +7,9 @@ VALUES ('1a1a1a1a-0000-0000-0000-000000000002', '5a5a5a5a-0000-0000-0000-0000000
 
 INSERT INTO learning_cards (id, learning_enrolment_id, exercise_type, speaker_id, next_review_at, interval_days,
                             ease_factor, repetition_count, created_at, updated_at)
-VALUES ('2b2b2b2b-0000-0000-0000-0000000002aa', '1a1a1a1a-0000-0000-0000-000000000002', 'TYPING',
+VALUES ('2b2b2b2b-0000-0000-0000-0000000002aa', '1a1a1a1a-0000-0000-0000-000000000002', 'DICTATION',
         'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '2026-08-02T09:00:00Z', 0, 2.5, 0,
         '2026-08-02T09:00:00Z', '2026-08-02T09:00:00Z'),
-       ('2b2b2b2b-0000-0000-0000-0000000002bb', '1a1a1a1a-0000-0000-0000-000000000002', 'TYPING',
+       ('2b2b2b2b-0000-0000-0000-0000000002bb', '1a1a1a1a-0000-0000-0000-000000000002', 'DICTATION',
         'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '2026-08-02T09:00:00Z', 0, 2.5, 0,
         '2026-08-02T09:00:00Z', '2026-08-02T09:00:00Z');

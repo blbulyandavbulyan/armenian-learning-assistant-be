@@ -1,7 +1,10 @@
 package com.blbulyandavbulyan.larm.api.exercises;
 
+import java.util.Optional;
 import java.util.UUID;
 
+import com.blbulyandavbulyan.larm.api.common.ApiExerciseType;
+import com.blbulyandavbulyan.larm.api.common.ExerciseTypeMapper;
 import com.blbulyandavbulyan.larm.api.common.PageRequest;
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
 import com.blbulyandavbulyan.larm.dao.entities.LearnableContentType;
@@ -33,12 +36,16 @@ class ExercisesController implements ExercisesApi {
 
     private final ExerciseResponseMapper responseMapper;
     private final ExerciseRequestMapper requestMapper;
+    private final ExerciseTypeMapper exerciseTypeMapper;
 
     @Override
-    public QueueResponse getQueue(DatabaseUserJwtAuthenticationToken auth, @Nullable ExerciseType exerciseType,
+    public QueueResponse getQueue(DatabaseUserJwtAuthenticationToken auth, @Nullable ApiExerciseType exerciseType,
                                   @Nullable LearnableContentType learnableContentType, PageRequest pageRequest) {
-        final Page<DueCardResource> dueCards = exerciseQueueService.getDueCards(auth.getUserId(), exerciseType,
-                learnableContentType, pageRequest.toPageable());
+        ExerciseType daoExerciseType = Optional.ofNullable(exerciseType)
+                .map(exerciseTypeMapper::toDaoExerciseType)
+                .orElse(null);
+        final Page<DueCardResource> dueCards = exerciseQueueService.getDueCards(auth.getUserId(),
+                daoExerciseType, learnableContentType, pageRequest.toPageable());
         return responseMapper.toQueueResponse(dueCards);
     }
 

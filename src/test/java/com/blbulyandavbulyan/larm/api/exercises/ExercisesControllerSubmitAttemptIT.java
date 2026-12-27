@@ -11,8 +11,8 @@ import com.blbulyandavbulyan.larm.exercise.dao.ExerciseAttemptMother;
 import com.blbulyandavbulyan.larm.exercise.dao.ExerciseSessionMother;
 import com.blbulyandavbulyan.larm.exercise.dao.TestExerciseAttemptRepository;
 import com.blbulyandavbulyan.larm.exercise.dao.projections.ExerciseSessionRecord;
+import com.blbulyandavbulyan.larm.exercise.evaluation.DictationAnswerEvaluator;
 import com.blbulyandavbulyan.larm.exercise.evaluation.Evaluation;
-import com.blbulyandavbulyan.larm.exercise.evaluation.TypingAnswerEvaluator;
 import com.blbulyandavbulyan.larm.security.WithMockDatabaseUser;
 import com.jayway.jsonpath.JsonPath;
 import org.hamcrest.Matchers;
@@ -48,7 +48,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     private TestExerciseAttemptRepository testExerciseAttemptRepository;
 
     @MockitoSpyBean
-    private TypingAnswerEvaluator typingAnswerEvaluator;
+    private DictationAnswerEvaluator dictationAnswerEvaluator;
 
     @Test
     @Sql(SqlScripts.IN_PROGRESS_SESSION)
@@ -325,7 +325,7 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql(SqlScripts.IN_PROGRESS_SESSION)
     void submitAttempt_whenOurGradeIsOutOfRangeReturnsServerError(CapturedOutput output) throws Exception {
-        doReturn(new Evaluation(6, false)).when(typingAnswerEvaluator).evaluate(any(), any());
+        doReturn(new Evaluation(6, false)).when(dictationAnswerEvaluator).evaluate(any(), any());
 
         mockMvc.perform(post(ATTEMPTS_ENDPOINT, ExerciseSessionMother.InProgressSession.ID)
                         .contentType(MediaType.APPLICATION_JSON)

@@ -3,9 +3,9 @@ package com.blbulyandavbulyan.larm.api.learning;
 import java.util.Set;
 import java.util.UUID;
 
+import com.blbulyandavbulyan.larm.api.common.ApiExerciseType;
 import com.blbulyandavbulyan.larm.api.openapi.OpenApiConstants.Descriptions;
 import com.blbulyandavbulyan.larm.api.openapi.OpenApiConstants.Examples;
-import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
 import com.blbulyandavbulyan.larm.dao.entities.LearnableContentType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotEmpty;
@@ -23,5 +23,5 @@ public record CreateLearningEnrolmentRequest(
 
         @Schema(description = Descriptions.CHOSEN_EXERCISE_TYPES, requiredMode = Schema.RequiredMode.REQUIRED)
         @NotEmpty
-        Set<ExerciseType> exerciseTypes) {
+        Set<ApiExerciseType> exerciseTypes) {
 }

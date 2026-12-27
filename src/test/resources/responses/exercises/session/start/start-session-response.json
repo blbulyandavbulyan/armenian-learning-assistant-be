@@ -3,7 +3,7 @@
   "learningEnrolmentId": "1a1a1a1a-0000-0000-0000-000000000001",
   "learnableContentId": "99999999-9999-9999-9999-999999999999",
   "learnableContentType": "DIALOGUE",
-  "exerciseType": "TYPING",
+  "exerciseType": "DICTATION",
   "speakerId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
   "subItemIds": ["cccccccc-cccc-cccc-cccc-cccccccccccc", "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"],
   "maxAttempts": 5,

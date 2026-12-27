@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @RequiredArgsConstructor
-public class TypingAnswerEvaluator implements AnswerEvaluator {
+public class DictationAnswerEvaluator implements AnswerEvaluator {
 
     private static final int MAX_QUALITY = 5;
 

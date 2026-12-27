@@ -3,8 +3,8 @@ package com.blbulyandavbulyan.larm.api.exercises;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.api.advice.ApiProblemDetail;
+import com.blbulyandavbulyan.larm.api.common.ApiExerciseType;
 import com.blbulyandavbulyan.larm.api.common.PageRequest;
-import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
 import com.blbulyandavbulyan.larm.dao.entities.LearnableContentType;
 import com.blbulyandavbulyan.larm.security.DatabaseUserJwtAuthenticationToken;
 import io.swagger.v3.oas.annotations.Operation;
@@ -39,7 +39,7 @@ interface ExercisesApi {
     })
     QueueResponse getQueue(DatabaseUserJwtAuthenticationToken auth,
                            @Parameter(description = "Return only cards of this exercise type; all types when omitted")
-                           @RequestParam(name = "exerciseType", required = false) @Nullable ExerciseType exerciseType,
+                           @RequestParam(name = "exerciseType", required = false) @Nullable ApiExerciseType exerciseType,
                            @Parameter(description = "Return only cards for this type of learnable content; all types when omitted")
                            @RequestParam(name = "learnableContentType", required = false) @Nullable LearnableContentType learnableContentType,
                            @ParameterObject @Valid PageRequest pageRequest);

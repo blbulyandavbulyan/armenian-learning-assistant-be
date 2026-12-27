@@ -1,5 +1,6 @@
 package com.blbulyandavbulyan.larm.api.exercises;
 
+import com.blbulyandavbulyan.larm.api.common.ExerciseTypeMapper;
 import com.blbulyandavbulyan.larm.api.common.PageResponse;
 import com.blbulyandavbulyan.larm.exercise.AttemptResource;
 import com.blbulyandavbulyan.larm.exercise.AttemptResultResource;
@@ -8,11 +9,15 @@ import com.blbulyandavbulyan.larm.exercise.DueCardResource;
 import com.blbulyandavbulyan.larm.exercise.SessionResource;
 import com.blbulyandavbulyan.larm.exercise.SessionStatusResource;
 import com.blbulyandavbulyan.larm.exercise.SubItemAttemptsResource;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 class ExerciseResponseMapper {
+
+    private final ExerciseTypeMapper exerciseTypeMapper;
 
     SessionResponse toSessionResponse(SessionResource session) {
         return SessionResponse.builder()
@@ -21,7 +26,7 @@ class ExerciseResponseMapper {
                 .learningEnrolmentId(session.learningEnrolmentId())
                 .learnableContentId(session.learnableContentId())
                 .learnableContentType(session.learnableContentType())
-                .exerciseType(session.exerciseType())
+                .exerciseType(exerciseTypeMapper.toApiExerciseType(session.exerciseType()))
                 .speakerId(session.speakerId())
                 .subItemIds(session.subItemIds())
                 .maxAttempts(session.maxAttempts())
@@ -93,7 +98,7 @@ class ExerciseResponseMapper {
                 .learningEnrolmentId(card.learningEnrolmentId())
                 .learnableContentId(card.learnableContentId())
                 .learnableContentType(card.learnableContentType())
-                .exerciseType(card.exerciseType())
+                .exerciseType(exerciseTypeMapper.toApiExerciseType(card.exerciseType()))
                 .speakerId(card.speakerId())
                 .nextReviewAt(card.nextReviewAt())
                 .build();
