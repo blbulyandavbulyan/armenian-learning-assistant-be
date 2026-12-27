@@ -82,14 +82,6 @@ public class LearningEnrolmentService {
                 .orElseThrow(() -> new ActiveLearningEnrolmentNotFoundException(learnableContentId, learnableContentType));
     }
 
-    @Transactional(readOnly = true)
-    public List<LearningCardResource> getCards(UUID userId, UUID learningEnrolmentId) {
-        LearningEnrolment enrolment = findOwned(userId, learningEnrolmentId);
-        return learningCardRepository.findByLearningEnrolmentIdOrderByExerciseTypeAscIdAsc(enrolment.getId()).stream()
-                .map(LearningCardResource::from)
-                .toList();
-    }
-
     private LearningEnrolment findOwned(UUID userId, UUID learningEnrolmentId) {
         return learningEnrolmentRepository.findByIdAndUserId(learningEnrolmentId, userId)
                 .orElseThrow(() -> new LearningEnrolmentNotFoundException(learningEnrolmentId));
@@ -110,9 +102,9 @@ public class LearningEnrolmentService {
         record CardKey(ExerciseType exerciseType, UUID speakerId) {
         }
 
-        Set<CardKey> existingKeys = learningCardRepository.findByLearningEnrolmentIdOrderByExerciseTypeAscIdAsc(enrolment.getId()).stream()
+        Set<CardKey> existingKeys = learningCardRepository.findByLearningEnrolmentId(enrolment.getId()).stream()
                 .map(card -> new CardKey(card.getExerciseType(), card.getSpeakerId()))
-                .collect(Collectors.toSet());
+                .collect(Collectors.toUnmodifiableSet());
         List<UUID> speakerIds = dialogueSpeakerRepository.findIdsByDialogueId(enrolment.getLearnableContentId());
 
         List<LearningCard> missingCards = new ArrayList<>();

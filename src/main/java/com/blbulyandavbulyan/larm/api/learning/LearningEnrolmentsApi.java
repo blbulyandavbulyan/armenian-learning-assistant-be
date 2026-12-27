@@ -74,14 +74,4 @@ interface LearningEnrolmentsApi {
                                        @RequestParam("learnableContentId") UUID learnableContentId,
                                        @Parameter(description = Descriptions.LEARNABLE_CONTENT_TYPE)
                                        @RequestParam("learnableContentType") LearnableContentType learnableContentType);
-
-    @GetMapping(value = "/{learningEnrolmentId}/cards", produces = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "Get the spaced repetition cards of a learning enrolment", responses = {
-            @ApiResponse(responseCode = "200", description = "Found",
-                    content = @Content(schema = @Schema(implementation = LearningCardsResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Learning enrolment not found (/problems/learning-enrolment-not-found)",
-                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                            schema = @Schema(implementation = ApiProblemDetail.class)))
-    })
-    LearningCardsResponse getCards(DatabaseUserJwtAuthenticationToken auth, @PathVariable("learningEnrolmentId") UUID learningEnrolmentId);
 }

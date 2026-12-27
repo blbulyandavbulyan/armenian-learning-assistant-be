@@ -17,7 +17,7 @@ LearningEnrolment      "I'm studying this dialogue"
 As an example, take a dialogue between Anna and Aram.
 
 1. **Start studying the dialogue** (`POST /learning-enrolments`).
-   The user chooses how they want to practise, for example `TYPING`. Creates the enrolment and one card per chosen
+   The user chooses how they want to practise, for example `TYPING`. The endpoint creates the enrolment and one card per chosen
    exercise type and speaker: here two, one for typing Anna's lines and one for typing Aram's. Both are due right away.
 2. **See what to practise today** (`GET /exercises/queue`).
    Returns the cards whose review date has come.
@@ -61,8 +61,6 @@ GET /learning-enrolments?learnableContentId={dialogueId}&learnableContentType=DI
   "enrolledAt": "2026-08-15T10:00:00Z"
 }
 ```
-
-For "As Anna: next review in 3 days", use `GET /learning-enrolments/{learningEnrolmentId}/cards`.
 
 ### The user starts studying
 

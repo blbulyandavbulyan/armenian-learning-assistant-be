@@ -455,32 +455,6 @@ paths:
       summary: Exclude a learning enrolment from studying; progress is kept
       tags:
       - Learning enrolments
-  /learning-enrolments/{learningEnrolmentId}/cards:
-    get:
-      operationId: getCards
-      parameters:
-      - in: path
-        name: learningEnrolmentId
-        required: true
-        schema:
-          type: string
-          format: uuid
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Learning Cards Response"
-          description: Found
-        "404":
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem Detail"
-          description: Learning enrolment not found (/problems/learning-enrolment-not-found)
-      summary: Get the spaced repetition cards of a learning enrolment
-      tags:
-      - Learning enrolments
 components:
   schemas:
     Answer Request:
@@ -894,52 +868,6 @@ components:
       required:
       - id
       - name
-    Learning Card Response:
-      type: object
-      properties:
-        exerciseType:
-          type: string
-          description: "Type of exercise, defines how answers are given and evaluated"
-          enum:
-          - TYPING
-        learningCardId:
-          type: string
-          format: uuid
-          description: Id of the spaced repetition card (one per exercise type and
-            speaker)
-          examples:
-          - b4e8d2f6-9a1c-4e7b-8d3f-6c2a5e9b1f47
-        learningEnrolmentId:
-          type: string
-          format: uuid
-          description: Id of the user's enrolment of learnable content
-          examples:
-          - 7f2c1e8a-3b5d-4c9f-8e6a-1d4b7a9c2e30
-        nextReviewAt:
-          type: string
-          format: date-time
-          description: When the card is due for its next review
-          examples:
-          - 2026-01-21T10:05:00Z
-        speakerId:
-          type: string
-          format: uuid
-          description: "Id of the speaker the user plays, present only for content\
-            \ with speakers (dialogues)"
-          examples:
-          - 519f4266-17c2-46fc-a761-f0ef0021e4f1
-      required:
-      - exerciseType
-      - learningCardId
-      - learningEnrolmentId
-      - nextReviewAt
-    Learning Cards Response:
-      type: object
-      properties:
-        cards:
-          type: array
-          items:
-            $ref: "#/components/schemas/Learning Card Response"
     Learning Enrolment Response:
       type: object
       properties:

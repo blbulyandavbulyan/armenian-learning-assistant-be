@@ -256,21 +256,6 @@ Resources of another user are reported as **404**, exactly like missing ones. Ev
 **`GET /learning-enrolments?learnableContentId={uuid}&learnableContentType={type}`** → `200` with the enrolment above,
 `404` if not enrolled or excluded. Used while browsing dialogues ("am I studying this?").
 
-**`GET /learning-enrolments/{learningEnrolmentId}/cards`** → all cards of the enrolment (one per exercise type
-and speaker). Used on the dialogue screen: "As Anna: next review in 3 days".
-
-```json
-{
-  "cards": [{
-    "learningCardId": "uuid",
-    "learningEnrolmentId": "uuid",
-    "exerciseType": "TYPING",
-    "speakerId": "uuid-speaker",
-    "nextReviewAt": "2026-08-23T00:00:00Z"
-  }]
-}
-```
-
 ### 6.2 Queue (`GET /exercises/queue`)
 
 Due cards (`next_review_at <= now`, enrolment not excluded), ordered by `next_review_at, id`.
@@ -493,7 +478,7 @@ Integration tests follow the existing conventions (`DialogueControllerIT`):
 
 | Test | Covers |
 |---|---|
-| `LearningEnrolmentsControllerIT` | enrol new (cards per speaker), re-enrol excluded (progress kept), enrol active, enrol unknown content, unsupported exercise type, validation, exclude, exclude foreign, lookup (found / excluded / not enrolled), cards (found / foreign) |
+| `LearningEnrolmentsControllerIT` | enrol new (cards per speaker), re-enrol excluded (progress kept), enrol active, enrol unknown content, unsupported exercise type, validation, exclude, exclude foreign, lookup (found / excluded / not enrolled) |
 | `ExercisesControllerStartSessionIT` | new, resume, excluded enrolment, foreign card |
 | `ExercisesControllerGetSessionIT` | in progress, hint used, completed, foreign session |
 | `ExercisesControllerSubmitAttemptIT` | correct incl. `և` normalization, wrong, hint, retry, attempt limit, already answered, answered in a previous session, other speaker's line, completed session, foreign session, invalid answer |

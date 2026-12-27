@@ -43,9 +43,4 @@ class LearningEnrolmentsController implements LearningEnrolmentsApi {
                 auth.getUserId(), learnableContentId, learnableContentType);
         return mapper.toLearningEnrolmentResponse(enrolmentResource);
     }
-
-    @Override
-    public LearningCardsResponse getCards(DatabaseUserJwtAuthenticationToken auth, UUID learningEnrolmentId) {
-        return mapper.toLearningCardsResponse(learningEnrolmentService.getCards(auth.getUserId(), learningEnrolmentId));
-    }
 }

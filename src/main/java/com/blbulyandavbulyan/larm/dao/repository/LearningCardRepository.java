@@ -20,7 +20,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface LearningCardRepository extends JpaRepository<LearningCard, UUID> {
 
-    List<LearningCard> findByLearningEnrolmentIdOrderByExerciseTypeAscIdAsc(UUID learningEnrolmentId);
+    List<LearningCard> findByLearningEnrolmentId(UUID learningEnrolmentId);
 
     /**
      * Exercise types the user practises in this enrolment, the ones which have cards.

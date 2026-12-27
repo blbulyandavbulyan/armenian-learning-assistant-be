@@ -42,7 +42,6 @@ class LearningEnrolmentsControllerIT extends BaseIT {
     interface RequestMapping {
         String LEARNING_ENROLMENTS = "/learning-enrolments";
         String LEARNING_ENROLMENT = "/learning-enrolments/{learningEnrolmentId}";
-        String LEARNING_ENROLMENT_CARDS = "/learning-enrolments/{learningEnrolmentId}/cards";
     }
 
     @Autowired
@@ -230,25 +229,6 @@ class LearningEnrolmentsControllerIT extends BaseIT {
                 .andExpect(jsonPath("$.detail")
                         .value("No active learning enrolment for learnable content %s of type DIALOGUE"
                                 .formatted(DialogueMother.PersistedDialogue.ID)));
-    }
-
-    @Test
-    @Sql(SqlScripts.ACTIVE_LEARNING_ENROLMENT)
-    void getCards() throws Exception {
-        mockMvc.perform(get(RequestMapping.LEARNING_ENROLMENT_CARDS, LearningEnrolmentMother.ActiveLearningEnrolment.ID))
-                .andExpect(status().isOk())
-                .andExpect(content().json(readResourceToString("/responses/learning-enrolments/cards/get-cards-response.json"),
-                        JsonCompareMode.STRICT));
-    }
-
-    @Test
-    @Sql(SqlScripts.OTHER_USER_LEARNING_ENROLMENT)
-    void getCards_whenOwnedByOtherUser() throws Exception {
-        mockMvc.perform(get(RequestMapping.LEARNING_ENROLMENT_CARDS, LearningEnrolmentMother.OtherUserLearningEnrolment.ID))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.type").value("/problems/learning-enrolment-not-found"))
-                .andExpect(jsonPath("$.detail").value("Learning enrolment %s not found"
-                        .formatted(LearningEnrolmentMother.OtherUserLearningEnrolment.ID)));
     }
 
     private void assertThatStoredLearningEnrolmentIsEqualTo(LearningEnrolmentRecord expected) {
