@@ -23,14 +23,14 @@ anchors: review-commit
 
 ### Answer text had no size limit
 - file: src/main/java/com/blbulyandavbulyan/larm/api/exercises/TextAnswerRequest.java:12
-- file: src/test/java/com/blbulyandavbulyan/larm/api/exercises/ExerciseSessionControllerIT.java:186
+- file: src/test/java/com/blbulyandavbulyan/larm/api/exercises/ExercisesControllerSubmitAttemptIT.java:289
 - source: security reviewer
 - severity: medium
 - observation: a multi-MB answer runs NFKC, a regex and O(n*m) Levenshtein, then is stored in an unbounded TEXT column.
 - fix: validate text with @Size(max = 1000); an over-long answer is now a 400.
 
 ### History user isolation and hint-floor behaviour were untested
-- file: src/test/java/com/blbulyandavbulyan/larm/api/exercises/ExerciseSessionControllerIT.java:195
+- file: src/test/java/com/blbulyandavbulyan/larm/api/exercises/ExercisesControllerSubmitAttemptIT.java:301
 - source: tests reviewer
 - severity: medium
 - observation: no fixture had another user's completed session, so dropping the userId filter in the history query kept tests green; hint on a zero-quality answer (Math.max floor) was also unpinned.
