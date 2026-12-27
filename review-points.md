@@ -57,9 +57,9 @@ anchors: review-commit
 ### Speaker with no lines gets a card that can never complete
 - file: src/main/java/com/blbulyandavbulyan/larm/learning/LearningEnrolmentService.java:116
 - source: correctness, ticket-fit reviewers
-- severity: medium
+- severity: info
 - observation: a dialogue saved with an unused speaker gets a due card whose session has no sub-items, so complete always returns 409 and it stays queued.
-- why: spec is silent; needs a dialogue-save validation decision. Deferred follow-up; excluding the dialogue is the escape.
+- why: false positive. ValidDialogueSpeakersValidator rejects a dialogue with an unused speaker (400), covered by saveDialogue_whenDefinedSpeakerIsUnused.
 
 ### Concurrent first enrolment of the same dialogue returns 500
 - file: src/main/java/com/blbulyandavbulyan/larm/learning/LearningEnrolmentService.java:61
@@ -80,7 +80,7 @@ anchors: review-commit
 - source: security, correctness, ticket-fit reviewers
 - severity: low
 - observation: only startSession rejects an excluded item; an open session can still be answered and completed.
-- why: spec only forbids starting; completing an already-started session is harmless.
+- why: confirmed by the developer in #54 as not an issue. The spec only forbids starting; completing an already-started session is harmless.
 
 ### Re-enrolment never meets a missing card in tests
 - file: src/main/java/com/blbulyandavbulyan/larm/learning/LearningEnrolmentService.java:64
@@ -101,7 +101,7 @@ anchors: review-commit
 - source: correctness reviewer
 - severity: low
 - observation: a text like "բարև,ընկեր" normalizes to one word, so typing it with a space is marked incorrect.
-- why: Armenian punctuation sits inside words (՞), spec chose removal; commas without a following space are rare.
+- why: superseded by the developer in #54: punctuation must be kept, because learners have to learn the Armenian marks. Not implemented yet, the evaluator still removes it; keeping it also fixes this finding.
 
 ### Cards listed by random speaker UUID and ease factor float noise
 - file: src/main/java/com/blbulyandavbulyan/larm/dao/repository/LearningCardRepository.java:23
