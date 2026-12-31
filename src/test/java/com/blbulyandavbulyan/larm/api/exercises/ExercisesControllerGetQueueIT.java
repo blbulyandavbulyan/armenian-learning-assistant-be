@@ -29,7 +29,9 @@ class ExercisesControllerGetQueueIT extends BaseIT {
 
     private static final String CARD_DUE_TODAY = "/responses/exercises/queue/get-queue-card-due-today-response.json";
 
-    private static final String OLDEST_REVIEW_FIRST = "/responses/exercises/queue/get-queue-oldest-review-first-response.json";
+    private static final String DIFFERENT_REVIEW_DATES = "/responses/exercises/queue/get-queue-different-review-dates-response.json";
+
+    private static final String SAME_REVIEW_DATE = "/responses/exercises/queue/get-queue-same-review-date-response.json";
 
     private static final String EMPTY_PAGE = "/responses/exercises/queue/get-queue-empty-response.json";
 
@@ -78,7 +80,15 @@ class ExercisesControllerGetQueueIT extends BaseIT {
     void getQueue_returnsOldestReviewFirst() throws Exception {
         mockMvc.perform(get(QUEUE_ENDPOINT))
                 .andExpect(status().isOk())
-                .andExpect(content().json(readResourceToString(OLDEST_REVIEW_FIRST), JsonCompareMode.STRICT));
+                .andExpect(content().json(readResourceToString(DIFFERENT_REVIEW_DATES), JsonCompareMode.STRICT));
+    }
+
+    @Test
+    @Sql(SqlScripts.LEARNING_ENROLMENT_WITH_SAME_REVIEW_DATES)
+    void getQueue_whenItemsHaveSameReviewDateMatchingTodaySortsInStableOrder() throws Exception {
+        mockMvc.perform(get(QUEUE_ENDPOINT))
+                .andExpect(status().isOk())
+                .andExpect(content().json(readResourceToString(SAME_REVIEW_DATE), JsonCompareMode.STRICT));
     }
 
     @Test

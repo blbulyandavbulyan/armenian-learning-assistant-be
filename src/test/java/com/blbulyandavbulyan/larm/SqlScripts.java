@@ -19,6 +19,8 @@ public final class SqlScripts {
     public static final String ACTIVE_LEARNING_ENROLMENT = "/sql-test-scripts/srs/insert-active-learning-enrolment.sql";
     public static final String LEARNING_ENROLMENTS_WITH_ALTERNATING_REVIEWS =
             "/sql-test-scripts/srs/insert-learning-enrolments-with-alternating-reviews.sql";
+    public static final String LEARNING_ENROLMENT_WITH_SAME_REVIEW_DATES =
+            "/sql-test-scripts/srs/insert-learning-enrolment-with-same-review-dates.sql";
     public static final String EXCLUDED_LEARNING_ENROLMENT = "/sql-test-scripts/srs/insert-excluded-learning-enrolment.sql";
     public static final String EXCLUDE_ACTIVE_LEARNING_ENROLMENT = "/sql-test-scripts/srs/exclude-active-learning-enrolment.sql";
     public static final String OTHER_USER_LEARNING_ENROLMENT = "/sql-test-scripts/srs/insert-other-user-learning-enrolment.sql";
