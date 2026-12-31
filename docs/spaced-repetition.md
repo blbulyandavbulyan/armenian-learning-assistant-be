@@ -157,8 +157,8 @@ For example, if every session is perfect, the pauses are 1, 6 and 16 days, and t
 
 * **The next review is a date, not a moment.** "Review it tomorrow" must mean the whole day, not "from 22:00, because you
   finished at 22:00". What already happened (attempts, completed sessions) is stored as a moment in UTC.
-  * What day is "today" is decided only in `StudyCalendar`, by the timezone of the server. That is enough while the only
-    user runs the app on their own computer.
+  * What day is "today" is decided only in `StudyCalendar`, in the timezone `Asia/Yerevan`, which is set in
+    `ClockConfig`. It doesn't depend on the timezone of the computer or container where the app runs.
   * For users in other timezones: store the timezone name (`Asia/Yerevan`, not `+04:00`) in `users` and use it in
     `StudyCalendar`. The saved dates don't change.
   * Rejected: the client sends today's date. Every endpoint which needs "today" would have to get it, not only the queue.

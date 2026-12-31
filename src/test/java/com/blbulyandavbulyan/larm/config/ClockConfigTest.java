@@ -1,6 +1,7 @@
 package com.blbulyandavbulyan.larm.config;
 
 import java.time.Clock;
+import java.time.ZoneId;
 
 import org.junit.jupiter.api.Test;
 
@@ -12,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ClockConfigTest {
 
     @Test
-    void clock_usesTimezoneOfTheServer() {
-        assertThat(new ClockConfig().clock()).isEqualTo(Clock.systemDefaultZone());
+    void clock_usesYerevanTimezone() {
+        assertThat(new ClockConfig().clock()).isEqualTo(Clock.system(ZoneId.of("Asia/Yerevan")));
     }
 }

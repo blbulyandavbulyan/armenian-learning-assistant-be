@@ -259,7 +259,7 @@ Resources of another user are reported as **404**, exactly like missing ones. Ev
 ### 6.2 Queue (`GET /exercises/queue`)
 
 Due cards (`next_review_date <= today`, enrolment not excluded), ordered by `next_review_date, id`.
-"Today" comes from `StudyCalendar`, which uses the timezone of the server.
+"Today" comes from `StudyCalendar`, which uses the timezone `Asia/Yerevan` (set in `ClockConfig`).
 Query params (all optional): `exerciseType`, `learnableContentType`, `page` (default 0), `size`
 (default 20, max 100).
 
