@@ -43,7 +43,8 @@ class DictationAnswerEvaluatorTest {
         "Ինչպե՞ս եք։, Ինչպե՞ս եք",   // missing full stop
         "Ինչպե՞ս եք։, Ինչպե՞ս եք:",  // Latin colon instead of the Armenian full stop
         "Ինչպե՞ս եք։, Ինչպե՞ս եք?",  // Latin question mark instead of the full stop
-        "Բարեւ ձեզ, Բարեւ ձեզ!"      // extra mark
+        "Բարեւ ձեզ, Բարեւ ձեզ!",     // extra mark
+        "Ինչպե՞ս եք։, Ինչպե?ս եք։"   // Latin questionnaire instead of Armenian question mark
     })
     void evaluate_countsPunctuationAsMistake(String expected, String typed) {
         assertThat(evaluate(expected, typed)).isEqualTo(new Evaluation(4, false));
