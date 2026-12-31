@@ -132,6 +132,13 @@ public interface DialoguePhraseMother {
         UUID ID = UUID.fromString("eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee");
     }
 
+    /**
+     * First line in insert-dialogue-with-question.sql, "Ե՞րբ ես գալիս, հիմա՞:".
+     */
+    interface QuestionLine {
+        UUID ID = UUID.fromString("d3d3d3d3-0000-0000-0000-000000000001");
+    }
+
     static Builder builder() {
         return new Builder();
     }

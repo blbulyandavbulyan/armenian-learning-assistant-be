@@ -36,6 +36,32 @@ public interface ExerciseAttemptMother {
     }
 
     /**
+     * Just submitted wrong attempt for the question in insert-dialogue-with-question.sql: Latin question mark instead
+     * of the Armenian one inside a word. Without an id because the database generates it.
+     */
+    interface NewLatinQuestionMarkAttempt {
+        AnswerType ANSWER_TYPE = AnswerType.TEXT;
+        String ANSWER_TEXT = "Ե?րբ ես գալիս, հիմա՞:";
+        boolean USED_HINT = false;
+        int RAW_QUALITY = 4;
+        int QUALITY = 4;
+        boolean CORRECT = false;
+        Instant EVALUATED_AT = TestTime.NOW;
+
+        static ExerciseAttemptRecord.ExerciseAttemptRecordBuilder builder() {
+            return ExerciseAttemptRecord.builder()
+                    .withContentSubItemId(DialoguePhraseMother.QuestionLine.ID)
+                    .withAnswerType(ANSWER_TYPE)
+                    .withAnswerText(ANSWER_TEXT)
+                    .withUsedHint(USED_HINT)
+                    .withRawQuality(RAW_QUALITY)
+                    .withQuality(QUALITY)
+                    .withCorrect(CORRECT)
+                    .withEvaluatedAt(EVALUATED_AT);
+        }
+    }
+
+    /**
      * Just submitted wrong attempt for the last line, without an id because the database generates it.
      */
     interface NewLastLineWrongAttempt {

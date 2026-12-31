@@ -77,6 +77,27 @@ public interface ExerciseSessionMother {
     }
 
     /**
+     * Session from insert-question-dialogue-session.sql, it has no attempts.
+     */
+    interface QuestionDialogueSession {
+        UUID ID = UUID.fromString("3c3c3c3c-0000-0000-0000-000000000005");
+        Instant STARTED_AT = Instant.parse("2026-08-15T09:50:00Z");
+
+        static ExerciseSessionRecord.ExerciseSessionRecordBuilder builder() {
+            return ExerciseSessionRecord.builder()
+                    .withId(ID)
+                    .withUserId(UserMother.TestUser.ID)
+                    .withLearningCard(LearningCardMother.AskingSpeakerCard.build())
+                    .withStartedAt(STARTED_AT)
+                    .withAttempts(Set.of());
+        }
+
+        static ExerciseSessionRecord build() {
+            return QuestionDialogueSession.builder().build();
+        }
+    }
+
+    /**
      * Session from insert-other-user-session.sql.
      */
     interface OtherUserSession {

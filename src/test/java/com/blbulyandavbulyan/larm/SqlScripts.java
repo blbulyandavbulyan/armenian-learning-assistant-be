@@ -7,6 +7,7 @@ public final class SqlScripts {
 
     public static final String DROP_ALL_DATA = "/sql-test-scripts/drop-all-data-after-test.sql";
     public static final String DIALOGUE = "/sql-test-scripts/insert-dialogue.sql";
+    public static final String DIALOGUE_WITH_QUESTION = "/sql-test-scripts/insert-dialogue-with-question.sql";
     public static final String DIALOGUES_FOR_SEARCH = "/sql-test-scripts/insert-dialogues-for-search.sql";
     public static final String PHRASES_FOR_ASSETS = "/sql-test-scripts/insert-phrases-asset-controller.sql";
     public static final String PHRASES_FOR_ASSETS_PATH_TRAVERSAL = "/sql-test-scripts/insert-phrases-asset-controller-path-traversal.sql";
@@ -20,6 +21,7 @@ public final class SqlScripts {
     public static final String EXCLUDE_ACTIVE_LEARNING_ENROLMENT = "/sql-test-scripts/srs/exclude-active-learning-enrolment.sql";
     public static final String OTHER_USER_LEARNING_ENROLMENT = "/sql-test-scripts/srs/insert-other-user-learning-enrolment.sql";
     public static final String IN_PROGRESS_SESSION = "/sql-test-scripts/srs/insert-in-progress-session.sql";
+    public static final String QUESTION_DIALOGUE_SESSION = "/sql-test-scripts/srs/insert-question-dialogue-session.sql";
     public static final String PREVIOUS_SESSION = "/sql-test-scripts/srs/insert-previous-session.sql";
     public static final String FIRST_LINE_ATTEMPTS = "/sql-test-scripts/srs/insert-first-line-attempts.sql";
     public static final String LAST_LINE_ATTEMPT = "/sql-test-scripts/srs/insert-last-line-attempt.sql";

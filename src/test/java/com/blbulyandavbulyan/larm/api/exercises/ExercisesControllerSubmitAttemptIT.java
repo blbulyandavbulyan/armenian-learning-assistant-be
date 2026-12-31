@@ -92,6 +92,88 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
         exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);
     }
 
+    /**
+     * All words are correct, only the comma and the full stop are missing.
+     */
+    @Test
+    @Sql(SqlScripts.IN_PROGRESS_SESSION)
+    void submitAttempt_withoutPunctuation() throws Exception {
+        String response = mockMvc.perform(post(ATTEMPTS_ENDPOINT, ExerciseSessionMother.InProgressSession.ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString(
+                                "/requests/exercises/session/attempt/submit-attempt-without-punctuation-request.json")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
+                .andExpect(content().json(
+                        readResourceToString("/responses/exercises/session/attempt/submit-attempt-without-punctuation-response.json"),
+                        JsonComparators.STRICT_ORDER))
+                .andReturn().getResponse().getContentAsString();
+
+        UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
+        ExerciseSessionRecord expected = ExerciseSessionMother.InProgressSession.builder()
+                .withAttempts(Set.of(ExerciseAttemptMother.NewLastLineWrongAttempt.builder()
+                        .withId(attemptId)
+                        .withAnswerText("Ահա խնդրեմ")
+                        .withRawQuality(4)
+                        .withQuality(4)
+                        .build()))
+                .build();
+        exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);
+    }
+
+    /**
+     * Expected "Ե՞րբ ես գալիս, հիմա՞:", typed "Ե?րբ ես գալիս, հիմա՞:".
+     */
+    @Test
+    @Sql({SqlScripts.DIALOGUE_WITH_QUESTION, SqlScripts.QUESTION_DIALOGUE_SESSION})
+    void submitAttempt_withLatinQuestionMarkInsideWord() throws Exception {
+        String response = mockMvc.perform(post(ATTEMPTS_ENDPOINT, ExerciseSessionMother.QuestionDialogueSession.ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString(
+                                "/requests/exercises/session/attempt/submit-attempt-latin-question-mark-inside-word-request.json")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
+                .andExpect(content().json(
+                        readResourceToString("/responses/exercises/session/attempt/submit-attempt-latin-question-mark-response.json"),
+                        JsonComparators.STRICT_ORDER))
+                .andReturn().getResponse().getContentAsString();
+
+        UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
+        ExerciseSessionRecord expected = ExerciseSessionMother.QuestionDialogueSession.builder()
+                .withAttempts(Set.of(ExerciseAttemptMother.NewLatinQuestionMarkAttempt.builder()
+                        .withId(attemptId)
+                        .build()))
+                .build();
+        exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);
+    }
+
+    /**
+     * Expected "Ե՞րբ ես գալիս, հիմա՞:", typed "Ե՞րբ ես գալիս, հիմա?:".
+     */
+    @Test
+    @Sql({SqlScripts.DIALOGUE_WITH_QUESTION, SqlScripts.QUESTION_DIALOGUE_SESSION})
+    void submitAttempt_withLatinQuestionMarkAtTheEnd() throws Exception {
+        String response = mockMvc.perform(post(ATTEMPTS_ENDPOINT, ExerciseSessionMother.QuestionDialogueSession.ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString(
+                                "/requests/exercises/session/attempt/submit-attempt-latin-question-mark-at-end-request.json")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
+                .andExpect(content().json(
+                        readResourceToString("/responses/exercises/session/attempt/submit-attempt-latin-question-mark-response.json"),
+                        JsonComparators.STRICT_ORDER))
+                .andReturn().getResponse().getContentAsString();
+
+        UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
+        ExerciseSessionRecord expected = ExerciseSessionMother.QuestionDialogueSession.builder()
+                .withAttempts(Set.of(ExerciseAttemptMother.NewLatinQuestionMarkAttempt.builder()
+                        .withId(attemptId)
+                        .withAnswerText("Ե՞րբ ես գալիս, հիմա?:")
+                        .build()))
+                .build();
+        exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);
+    }
+
     @Test
     @Sql(SqlScripts.IN_PROGRESS_SESSION)
     void submitAttempt_withHint() throws Exception {

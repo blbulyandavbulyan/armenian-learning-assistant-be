@@ -79,6 +79,13 @@ public interface DialogueSpeakerMother {
         UUID ID = UUID.fromString("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb");
     }
 
+    /**
+     * Speaker who asks the question in insert-dialogue-with-question.sql.
+     */
+    interface AskingSpeaker {
+        UUID ID = UUID.fromString("d2d2d2d2-0000-0000-0000-000000000001");
+    }
+
     static Builder builder() {
         return new Builder();
     }
