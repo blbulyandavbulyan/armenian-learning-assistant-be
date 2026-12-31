@@ -102,6 +102,6 @@ class Sm2AlgorithmTest {
     void apply_capsIntervalSoRepeatedEarlyReviewsCannotOverflow() {
         Sm2Result result = applySingle(5, 2_000_000_000, 2.5, 5);
 
-        assertThat(result.intervalDays()).isEqualTo(Sm2Algorithm.MAX_INTERVAL_DAYS);
+        assertThat(result.intervalDays()).isEqualTo(3650);
     }
 }

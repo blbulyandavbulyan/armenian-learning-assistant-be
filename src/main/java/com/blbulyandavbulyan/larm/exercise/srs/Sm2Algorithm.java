@@ -12,7 +12,7 @@ public class Sm2Algorithm {
 
     public static final double INITIAL_EASE_FACTOR = 2.5;
 
-    public static final int MAX_INTERVAL_DAYS = 3650;
+    private static final int MAX_INTERVAL_DAYS = 3650;
 
     private static final double MIN_EASE_FACTOR = 1.3;
 
