@@ -84,7 +84,7 @@ class ExerciseResponseMapper {
                 .sessionId(completion.sessionId())
                 .completedAt(completion.completedAt())
                 .aggregateScore(completion.aggregateScore())
-                .nextReviewAt(completion.nextReviewAt())
+                .nextReviewDate(completion.nextReviewDate())
                 .build();
     }
 
@@ -100,7 +100,7 @@ class ExerciseResponseMapper {
                 .learnableContentType(card.learnableContentType())
                 .exerciseType(exerciseTypeMapper.toApiExerciseType(card.exerciseType()))
                 .speakerId(card.speakerId())
-                .nextReviewAt(card.nextReviewAt())
+                .nextReviewDate(card.nextReviewDate())
                 .build();
     }
 }

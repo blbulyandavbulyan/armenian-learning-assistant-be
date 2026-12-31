@@ -53,10 +53,9 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     @Test
     @Sql(SqlScripts.IN_PROGRESS_SESSION)
     void submitAttempt() throws Exception {
-        // ligature "և" and lower case are accepted for "Բարեւ ձեզ"
         String response = mockMvc.perform(post(ATTEMPTS_ENDPOINT, ExerciseSessionMother.InProgressSession.ID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(readResourceToString("/requests/exercises/session/attempt/submit-attempt-with-ligature-request.json")))
+                        .content(readResourceToString("/requests/exercises/session/attempt/submit-attempt-request.json")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
                 .andExpect(content().json(readResourceToString("/responses/exercises/session/attempt/submit-attempt-response.json"),
@@ -67,7 +66,6 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
         ExerciseSessionRecord expected = ExerciseSessionMother.InProgressSession.builder()
                 .withAttempts(Set.of(ExerciseAttemptMother.NewFirstLineCorrectAttempt.builder()
                         .withId(attemptId)
-                        .withAnswerText("բարև ձեզ")
                         .build()))
                 .build();
         exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);

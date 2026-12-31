@@ -50,7 +50,7 @@ public interface OpenApiConstants {
                 """;
         String ENROLLED_EXERCISE_TYPES = "Exercise types the user practises for this learnable content";
         String PRACTISED_SPEAKER_ID = "Id of the speaker the user plays, present only for content with speakers (dialogues)";
-        String NEXT_REVIEW_AT = "When the card is due for its next review";
+        String NEXT_REVIEW_DATE = "Day from which the card is due for its next review";
         String SESSION_ID = "Id of the exercise session";
         String SUB_ITEM_ID = "Id of the sub-item being answered; for dialogues the dialogue phrase id";
         String SUB_ITEM_IDS = "Sub-items the user has to answer in this session, in order";
@@ -108,7 +108,7 @@ public interface OpenApiConstants {
         String STARTED_AT = "2026-01-15T10:00:00Z";
         String EVALUATED_AT = "2026-01-15T10:01:30Z";
         String COMPLETED_AT = "2026-01-15T10:05:00Z";
-        String NEXT_REVIEW_AT = "2026-01-21T10:05:00Z";
+        String NEXT_REVIEW_DATE = "2026-01-21";
         String QUALITY = "4";
         String AGGREGATE_SCORE = "80";
         String ATTEMPT_NUMBER = "1";

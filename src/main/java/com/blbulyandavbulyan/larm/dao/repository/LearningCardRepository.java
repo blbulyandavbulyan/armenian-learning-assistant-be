@@ -1,6 +1,6 @@
 package com.blbulyandavbulyan.larm.dao.repository;
 
-import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -38,13 +38,13 @@ public interface LearningCardRepository extends JpaRepository<LearningCard, UUID
             SELECT c FROM LearningCard c JOIN c.learningEnrolment e
             WHERE e.userId = :userId
               AND e.excludedAt IS NULL
-              AND c.nextReviewAt <= :now
+              AND c.nextReviewDate <= :today
               AND (CAST(:exerciseType AS String) IS NULL OR c.exerciseType = :exerciseType)
               AND (CAST(:learnableContentType AS String) IS NULL OR e.learnableContentType = :learnableContentType)
-            ORDER BY c.nextReviewAt ASC, c.id ASC
+            ORDER BY c.nextReviewDate ASC, c.id ASC
             """)
     Page<LearningCard> findDueCards(@Param("userId") UUID userId,
-                                    @Param("now") Instant now,
+                                    @Param("today") LocalDate today,
                                     @Param("exerciseType") @Nullable ExerciseType exerciseType,
                                     @Param("learnableContentType") @Nullable LearnableContentType learnableContentType,
                                     Pageable pageable);

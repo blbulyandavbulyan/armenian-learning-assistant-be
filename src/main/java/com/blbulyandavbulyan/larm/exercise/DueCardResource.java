@@ -1,6 +1,6 @@
 package com.blbulyandavbulyan.larm.exercise;
 
-import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.dao.entities.ExerciseType;
@@ -11,7 +11,7 @@ import lombok.Builder;
 
 @Builder
 public record DueCardResource(UUID learningCardId, UUID learningEnrolmentId, UUID learnableContentId, LearnableContentType learnableContentType,
-                              ExerciseType exerciseType, UUID speakerId, Instant nextReviewAt) {
+                              ExerciseType exerciseType, UUID speakerId, LocalDate nextReviewDate) {
 
     static DueCardResource from(LearningCard card) {
         LearningEnrolment enrolment = card.getLearningEnrolment();
@@ -22,7 +22,7 @@ public record DueCardResource(UUID learningCardId, UUID learningEnrolmentId, UUI
                 .learnableContentType(enrolment.getLearnableContentType())
                 .exerciseType(card.getExerciseType())
                 .speakerId(card.getSpeakerId())
-                .nextReviewAt(card.getNextReviewAt())
+                .nextReviewDate(card.getNextReviewDate())
                 .build();
     }
 }

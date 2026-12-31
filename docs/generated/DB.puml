@@ -70,7 +70,7 @@ entity learning_cards {
   learning_enrolment_id : uuid NOT NULL <<FK>>
   exercise_type : exercise_type NOT NULL
   speaker_id : uuid <<FK>>
-  next_review_at : timestamp with time zone NOT NULL
+  next_review_date : date NOT NULL
   interval_days : integer NOT NULL
   ease_factor : double precision NOT NULL
   repetition_count : integer NOT NULL

@@ -98,7 +98,7 @@ Soft delete keeps `learning_cards` (and SR progress) across exclude/re-enrol cyc
 | `learning_enrolment_id` | UUID NOT NULL FK → learning_enrolments | |
 | `exercise_type` | exercise_type NOT NULL | enum type |
 | `speaker_id` | UUID NULL FK → dialogue_speakers | the speaker the user plays; always set for now, NULL is reserved for future content without speakers |
-| `next_review_at` | TIMESTAMPTZ NOT NULL | |
+| `next_review_date` | DATE NOT NULL | a day, not a moment: the time of the day doesn't matter |
 | `interval_days` | INTEGER NOT NULL | |
 | `ease_factor` | DOUBLE PRECISION NOT NULL | `CHECK (ease_factor >= 1.3)` |
 | `repetition_count` | INTEGER NOT NULL | |
@@ -145,7 +145,7 @@ that odd scores can be debugged. A future `AUDIO` answer adds an `answer_media_i
 ### Indexes
 
 ```sql
-CREATE INDEX idx_learning_cards_enrolment_review ON learning_cards (learning_enrolment_id, next_review_at);
+CREATE INDEX idx_learning_cards_enrolment_review ON learning_cards (learning_enrolment_id, next_review_date);
 CREATE INDEX idx_exercise_attempts_session ON exercise_attempts (session_id);
 ```
 
@@ -235,7 +235,7 @@ Resources of another user are reported as **404**, exactly like missing ones. Ev
 - Learnable content does not exist → `400` (`/problems/learnable-content-not-found`).
 - A type is not in `supportedExerciseTypes()` → `400` (`/problems/unsupported-exercise-types`).
 - New → `201`, creates the enrolment and one card per `chosen exercise type × speaker`, each with
-  `next_review_at = now`, so it is due immediately.
+  `next_review_date = today`, so it is due immediately.
 - Already enrolled (active or excluded) → `200`. Clears `excluded_at` and **creates any missing
   cards** of the chosen types (e.g. when the user adds a newly released type). Existing cards
   keep their progress. Types left out of the request are switched off: their cards leave the queue, the
@@ -258,7 +258,8 @@ Resources of another user are reported as **404**, exactly like missing ones. Ev
 
 ### 6.2 Queue (`GET /exercises/queue`)
 
-Due cards (`next_review_at <= now`, enrolment not excluded), ordered by `next_review_at, id`.
+Due cards (`next_review_date <= today`, enrolment not excluded), ordered by `next_review_date, id`.
+"Today" comes from `StudyCalendar`, which uses the timezone of the server.
 Query params (all optional): `exerciseType`, `learnableContentType`, `page` (default 0), `size`
 (default 20, max 100).
 
@@ -271,7 +272,7 @@ Query params (all optional): `exerciseType`, `learnableContentType`, `page` (def
     "learnableContentType": "DIALOGUE",
     "exerciseType": "DICTATION",
     "speakerId": "uuid-speaker",
-    "nextReviewAt": "2026-08-15T00:00:00Z"
+    "nextReviewDate": "2026-08-15"
   }],
   "page": 0,
   "size": 20,
@@ -375,11 +376,11 @@ Errors:
   "sessionId": "uuid",
   "completedAt": "2026-08-15T10:12:00Z",
   "aggregateScore": 75,
-  "nextReviewAt": "2026-08-30T10:12:00Z"
+  "nextReviewDate": "2026-08-30"
 }
 ```
 
-The API exposes only algorithm-independent scheduling data (`nextReviewAt`, scores). SM-2 internals
+The API exposes only algorithm-independent scheduling data (`nextReviewDate`, scores). SM-2 internals
 (ease factor, interval, repetition count) stay in the database, so the algorithm can be replaced
 without changing the API.
 
@@ -389,15 +390,12 @@ without changing the API.
 
 ### 7.1 Dictation evaluation
 
-Both texts are normalized before comparison:
-1. Unicode NFKC. This maps the Armenian ligature `և` to `եւ`, so `Բարև` equals `Բարեւ`.
-2. `toLowerCase(Locale.ROOT)`.
-3. Remove punctuation (`\p{P}`). This covers `՞ ՛ ՜ ։ ՝` as well as ASCII.
-4. Collapse whitespace and trim.
+Only extra spaces are ignored: leading, trailing and repeated ones. Everything else counts as a mistake, the same as a
+wrong letter: case, punctuation (Armenian marks included), `եւ` instead of `և`, a Latin `:` instead of `։`.
 
 Exact match → `rawQuality = 5`, `correct = true`. Otherwise normalized Levenshtein similarity:
-`> 0.8 → 4`, `> 0.6 → 3`, `> 0.4 → 2`, `> 0.2 → 1`, else `0`. An answer that is empty after
-normalization (e.g. only punctuation) → `0`; blank text is rejected with `400`.
+`> 0.8 → 4`, `> 0.6 → 3`, `> 0.4 → 2`, `> 0.2 → 1`, else `0`. Blank text is
+rejected with `400`.
 
 Hint penalty: `quality = max(0, rawQuality - 1)` when `usedHint`. The penalty is a constant in
 `ExerciseSessionService`.
@@ -421,7 +419,7 @@ else:
     intervalDays    = 1
     easeFactor      unchanged
 
-nextReviewAt = now + intervalDays days;  updatedAt = now
+nextReviewDate = today + intervalDays days;  updatedAt = now
 ```
 
 A session with zero sub-items is rejected before SM-2 runs (409). The algorithm itself also
@@ -481,11 +479,11 @@ Integration tests follow the existing conventions (`DialogueControllerIT`):
 | `LearningEnrolmentsControllerIT` | enrol new (cards per speaker), re-enrol excluded (progress kept), enrol active, enrol unknown content, unsupported exercise type, validation, exclude, exclude foreign, lookup (found / excluded / not enrolled) |
 | `ExercisesControllerStartSessionIT` | new, resume, excluded enrolment, foreign card |
 | `ExercisesControllerGetSessionIT` | in progress, hint used, completed, foreign session |
-| `ExercisesControllerSubmitAttemptIT` | correct incl. `և` normalization, wrong, hint, retry, attempt limit, already answered, answered in a previous session, other speaker's line, completed session, foreign session, invalid answer |
-| `ExercisesControllerCompleteSessionIT` | happy path with retries + hint, perfect answers, failed answers, nothing to answer, pending, already completed |
-| `ExercisesControllerGetQueueIT` | due vs future card, no filters (null parameters), filters, excluded enrolment |
+| `ExercisesControllerSubmitAttemptIT` | correct, wrong, hint, retry, attempt limit, already answered, answered in a previous session, other speaker's line, completed session, foreign session, invalid answer |
+| `ExercisesControllerCompleteSessionIT` | happy path with retries + hint, after midnight in the local timezone, perfect answers, failed answers, nothing to answer, pending, already completed |
+| `ExercisesControllerGetQueueIT` | due vs future card, due today in the local timezone, no filters (null parameters), filters, excluded enrolment |
 | `Sm2AlgorithmTest` | interval progression, reset, ease factor unchanged on failure, ease factor floor, averaging, score not a multiple of 20, empty input rejected |
-| `DictationAnswerEvaluatorTest` | exact, case, `և`/`եւ`, punctuation incl. `՞`, whitespace, typo, incomplete, mismatch, empty |
+| `DictationAnswerEvaluatorTest` | exact, case, `և`/`եւ`, punctuation incl. `՞` and `։`, whitespace, typo, incomplete, mismatch, empty |
 | `JpaEntitiesIT` | `toString`/`equals`/`hashCode` of the four new entities |
 
 ---

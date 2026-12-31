@@ -65,7 +65,7 @@ public interface ExerciseAttemptMother {
      */
     interface NewLastLineAttemptWithHint {
         AnswerType ANSWER_TYPE = AnswerType.TEXT;
-        String ANSWER_TEXT = "Ահա, խնդրեմ";
+        String ANSWER_TEXT = "Ահա, խնդրեմ:";
         boolean USED_HINT = true;
         int RAW_QUALITY = 5;
         int QUALITY = 4;
@@ -91,7 +91,7 @@ public interface ExerciseAttemptMother {
     interface FirstLineWrongAttempt {
         UUID ID = UUID.fromString("4d4d4d4d-0000-0000-0000-000000000001");
         AnswerType ANSWER_TYPE = AnswerType.TEXT;
-        String ANSWER_TEXT = "Բարև";
+        String ANSWER_TEXT = "Բարեւ";
         boolean USED_HINT = false;
         int RAW_QUALITY = 2;
         int QUALITY = 2;
@@ -153,7 +153,7 @@ public interface ExerciseAttemptMother {
     interface LastLineAttemptWithHint {
         UUID ID = UUID.fromString("4d4d4d4d-0000-0000-0000-000000000003");
         AnswerType ANSWER_TYPE = AnswerType.TEXT;
-        String ANSWER_TEXT = "Ահա, խնդրեմ";
+        String ANSWER_TEXT = "Ահա, խնդրեմ:";
         boolean USED_HINT = true;
         int RAW_QUALITY = 5;
         int QUALITY = 4;
@@ -246,7 +246,7 @@ public interface ExerciseAttemptMother {
     interface LastLinePerfectAttempt {
         UUID ID = UUID.fromString("4d4d4d4d-0000-0000-0000-000000000006");
         AnswerType ANSWER_TYPE = AnswerType.TEXT;
-        String ANSWER_TEXT = "Ահա, խնդրեմ";
+        String ANSWER_TEXT = "Ահա, խնդրեմ:";
         boolean USED_HINT = false;
         int RAW_QUALITY = 5;
         int QUALITY = 5;
@@ -277,7 +277,7 @@ public interface ExerciseAttemptMother {
     interface FirstLineFailedAttempt {
         UUID ID = UUID.fromString("4d4d4d4d-0000-0000-0000-000000000007");
         AnswerType ANSWER_TYPE = AnswerType.TEXT;
-        String ANSWER_TEXT = "Բարև";
+        String ANSWER_TEXT = "Բարեւ";
         boolean USED_HINT = false;
         int RAW_QUALITY = 2;
         int QUALITY = 2;

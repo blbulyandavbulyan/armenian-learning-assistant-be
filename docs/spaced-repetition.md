@@ -20,12 +20,13 @@ As an example, take a dialogue between Anna and Aram.
    The user chooses how they want to practise, for example `DICTATION`. The endpoint creates the enrolment and one card per chosen
    exercise type and speaker: here two, one for the dictation of Anna's lines and one for Aram's. Both are due right away.
 2. **See what to practise today** (`GET /exercises/queue`).
-   Returns the cards whose review date has come.
+   Returns the cards whose review date is today or earlier. The time of the day doesn't matter.
 3. **Start a session** (`POST /exercises/sessions`).
    The user picks Anna's card and gets the list of her lines. If they already have an unfinished session for this card,
    they get that one back.
 4. **Answer line by line** (`POST /exercises/sessions/{sessionId}/attempts`).
-   Each answer is compared with the real line and graded from 0 to 5. Using a hint costs 1 point.
+   Each answer is compared with the real line and graded from 0 to 5. Case and punctuation count, only extra spaces are
+   ignored. Using a hint costs 1 point.
    The user can retry a line until the answer is correct or the attempts are used up (5 by default,
    `app.exercise.max-attempts-per-sub-item`). Every try counts: the line's grade is their average.
    The response says which attempt it was (`attemptNumber`) and how many are allowed (`maxAttempts`). After that the line
@@ -154,6 +155,13 @@ For example, if every session is perfect, the pauses are 1, 6 and 16 days, and t
 
 ## Why it is built this way
 
+* **The next review is a date, not a moment.** "Review it tomorrow" must mean the whole day, not "from 22:00, because you
+  finished at 22:00". What already happened (attempts, completed sessions) is stored as a moment in UTC.
+  * What day is "today" is decided only in `StudyCalendar`, by the timezone of the server. That is enough while the only
+    user runs the app on their own computer.
+  * For users in other timezones: store the timezone name (`Asia/Yerevan`, not `+04:00`) in `users` and use it in
+    `StudyCalendar`. The saved dates don't change.
+  * Rejected: the client sends today's date. Every endpoint which needs "today" would have to get it, not only the queue.
 * **Real foreign keys, not just ids.** At first, enrolments, cards and attempts stored plain ids of the content. The
   database didn't check them, it wasn't obvious what they point to, and they were missing from the database diagram.
   * Each content type has its own column in `learning_enrolments` (`dialogue_id`) and its own subclass of

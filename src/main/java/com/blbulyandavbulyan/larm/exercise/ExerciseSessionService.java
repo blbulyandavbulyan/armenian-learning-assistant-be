@@ -2,7 +2,7 @@ package com.blbulyandavbulyan.larm.exercise;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +28,7 @@ import com.blbulyandavbulyan.larm.learning.LearnableContentResolver;
 import com.blbulyandavbulyan.larm.learning.LearnableContentResolverProvider;
 import com.blbulyandavbulyan.larm.learning.LearningCardNotFoundException;
 import com.blbulyandavbulyan.larm.learning.LearningCardService;
+import com.blbulyandavbulyan.larm.learning.StudyCalendar;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
@@ -56,6 +57,8 @@ public class ExerciseSessionService {
     private final Sm2Algorithm sm2Algorithm;
 
     private final ExerciseProperties exerciseProperties;
+
+    private final StudyCalendar studyCalendar;
 
     private final Clock clock;
 
@@ -176,22 +179,22 @@ public class ExerciseSessionService {
                 .qualitiesPerSubItem(subItemIds.stream().map(qualitiesBySubItem::get).toList())
                 .build());
         Instant now = Instant.now(clock);
-        Instant nextReviewAt = now.plus(result.intervalDays(), ChronoUnit.DAYS);
+        LocalDate nextReviewDate = studyCalendar.today().plusDays(result.intervalDays());
         CompletionResource completion = CompletionResource.builder()
                 .sessionId(session.getId())
                 .completedAt(now)
                 .aggregateScore(result.aggregateScore())
-                .nextReviewAt(nextReviewAt)
+                .nextReviewDate(nextReviewDate)
                 .build();
-        applyResult(session, card, result, now);
+        applyResult(session, card, result, now, nextReviewDate);
         return completion;
     }
 
-    private static void applyResult(ExerciseSession session, LearningCard card, Sm2Result result, Instant now) {
+    private static void applyResult(ExerciseSession session, LearningCard card, Sm2Result result, Instant now, LocalDate nextReviewDate) {
         card.setRepetitionCount(result.repetitionCount());
         card.setIntervalDays(result.intervalDays());
         card.setEaseFactor(result.easeFactor());
-        card.setNextReviewAt(now.plus(result.intervalDays(), ChronoUnit.DAYS));
+        card.setNextReviewDate(nextReviewDate);
         card.setUpdatedAt(now);
         session.setCompletedAt(now);
         session.setAggregateScore(result.aggregateScore());

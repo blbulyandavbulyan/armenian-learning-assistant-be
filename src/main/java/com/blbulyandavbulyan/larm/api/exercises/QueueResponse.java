@@ -1,6 +1,6 @@
 package com.blbulyandavbulyan.larm.api.exercises;
 
-import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -46,7 +46,7 @@ public record QueueResponse(
             @Nullable
             UUID speakerId,
 
-            @Schema(description = Descriptions.NEXT_REVIEW_AT, examples = Examples.NEXT_REVIEW_AT, requiredMode = Schema.RequiredMode.REQUIRED)
-            Instant nextReviewAt) {
+            @Schema(description = Descriptions.NEXT_REVIEW_DATE, examples = Examples.NEXT_REVIEW_DATE, requiredMode = Schema.RequiredMode.REQUIRED)
+            LocalDate nextReviewDate) {
     }
 }

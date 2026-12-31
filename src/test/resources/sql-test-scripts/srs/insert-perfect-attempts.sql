@@ -3,4 +3,4 @@ INSERT INTO exercise_attempts (id, session_id, dialogue_phrase_id, answer_type, 
 VALUES ('4d4d4d4d-0000-0000-0000-000000000005', '3c3c3c3c-0000-0000-0000-000000000001',
         'cccccccc-cccc-cccc-cccc-cccccccccccc', 'TEXT', 'Բարեւ ձեզ', FALSE, 5, 5, TRUE, '2026-08-15T09:51:00Z'),
        ('4d4d4d4d-0000-0000-0000-000000000006', '3c3c3c3c-0000-0000-0000-000000000001',
-        'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee', 'TEXT', 'Ահա, խնդրեմ', FALSE, 5, 5, TRUE, '2026-08-15T09:52:00Z');
+        'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee', 'TEXT', 'Ահա, խնդրեմ:', FALSE, 5, 5, TRUE, '2026-08-15T09:52:00Z');

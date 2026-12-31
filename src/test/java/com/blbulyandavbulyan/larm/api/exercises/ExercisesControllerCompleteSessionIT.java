@@ -1,6 +1,8 @@
 package com.blbulyandavbulyan.larm.api.exercises;
 
-import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Set;
 
 import com.blbulyandavbulyan.larm.BaseIT;
@@ -12,12 +14,14 @@ import com.blbulyandavbulyan.larm.exercise.dao.ExerciseSessionMother;
 import com.blbulyandavbulyan.larm.exercise.dao.projections.ExerciseSessionRecord;
 import com.blbulyandavbulyan.larm.learning.dao.LearningCardMother;
 import com.blbulyandavbulyan.larm.security.WithMockDatabaseUser;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.springframework.test.json.JsonCompareMode;
 
 import static com.blbulyandavbulyan.larm.TestUtils.readResourceToString;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -43,7 +47,7 @@ class ExercisesControllerCompleteSessionIT extends BaseIT {
                         .withRepetitionCount(3)
                         .withIntervalDays(15)
                         .withEaseFactor(2.5)
-                        .withNextReviewAt(TestTime.NOW.plus(Duration.ofDays(15)))
+                        .withNextReviewDate(TestTime.TODAY.plusDays(15))
                         .withUpdatedAt(TestTime.NOW)
                         .build())
                 .withAttempts(Set.of(
@@ -67,7 +71,7 @@ class ExercisesControllerCompleteSessionIT extends BaseIT {
                         .withRepetitionCount(3)
                         .withIntervalDays(15)
                         .withEaseFactor(2.6)
-                        .withNextReviewAt(TestTime.NOW.plus(Duration.ofDays(15)))
+                        .withNextReviewDate(TestTime.TODAY.plusDays(15))
                         .withUpdatedAt(TestTime.NOW)
                         .build())
                 .withAttempts(Set.of(
@@ -90,8 +94,42 @@ class ExercisesControllerCompleteSessionIT extends BaseIT {
                 .withLearningCard(LearningCardMother.CardA.builder()
                         .withRepetitionCount(0)
                         .withIntervalDays(1)
-                        .withNextReviewAt(TestTime.NOW.plus(Duration.ofDays(1)))
+                        .withNextReviewDate(TestTime.TODAY.plusDays(1))
                         .withUpdatedAt(TestTime.NOW)
+                        .build())
+                .withAttempts(Set.of(
+                        ExerciseAttemptMother.FirstLineFailedAttempt.build(),
+                        ExerciseAttemptMother.LastLineFailedAttempt.build()))
+                .build());
+    }
+
+    @DisplayName(
+            """
+            completeSession_afterMidnightInLocalTimezone()
+                -> Complete session when it is 2026-08-16 00:30 in Yerevan, but still 2026-08-15 in UTC.
+                    nextReviewDate must be 2026-08-17.
+            """)
+    @Test
+    @Sql({SqlScripts.IN_PROGRESS_SESSION, SqlScripts.FAILED_ATTEMPTS})
+    void completeSession_afterMidnightInLocalTimezone() throws Exception {
+        Instant now = Instant.parse("2026-08-15T20:30:00Z");
+        when(clock.instant()).thenReturn(now);
+        when(clock.getZone()).thenReturn(ZoneId.of("Asia/Yerevan"));
+
+        mockMvc.perform(post("/exercises/sessions/{sessionId}/complete", ExerciseSessionMother.InProgressSession.ID))
+                .andExpect(status().isOk())
+                .andExpect(content().json(
+                        readResourceToString("/responses/exercises/session/complete/complete-session-after-midnight-response.json"),
+                        JsonCompareMode.STRICT));
+
+        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.builder()
+                .withCompletedAt(now)
+                .withAggregateScore(30)
+                .withLearningCard(LearningCardMother.CardA.builder()
+                        .withRepetitionCount(0)
+                        .withIntervalDays(1)
+                        .withNextReviewDate(LocalDate.parse("2026-08-17"))
+                        .withUpdatedAt(now)
                         .build())
                 .withAttempts(Set.of(
                         ExerciseAttemptMother.FirstLineFailedAttempt.build(),

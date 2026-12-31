@@ -1,6 +1,7 @@
 package com.blbulyandavbulyan.larm.learning.dao;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.TestTime;
@@ -15,7 +16,7 @@ public interface LearningCardMother {
      */
     interface NewCardA {
         ExerciseType EXERCISE_TYPE = ExerciseType.DICTATION;
-        Instant NEXT_REVIEW_AT = TestTime.NOW;
+        LocalDate NEXT_REVIEW_DATE = TestTime.TODAY;
         int INTERVAL_DAYS = 0;
         double EASE_FACTOR = 2.5;
         int REPETITION_COUNT = 0;
@@ -26,7 +27,7 @@ public interface LearningCardMother {
             return LearningCardRecord.builder()
                     .withExerciseType(EXERCISE_TYPE)
                     .withSpeakerId(DialogueSpeakerMother.PersistedDialogueSpeakerA.ID)
-                    .withNextReviewAt(NEXT_REVIEW_AT)
+                    .withNextReviewDate(NEXT_REVIEW_DATE)
                     .withIntervalDays(INTERVAL_DAYS)
                     .withEaseFactor(EASE_FACTOR)
                     .withRepetitionCount(REPETITION_COUNT)
@@ -44,7 +45,7 @@ public interface LearningCardMother {
      */
     interface NewCardB {
         ExerciseType EXERCISE_TYPE = ExerciseType.DICTATION;
-        Instant NEXT_REVIEW_AT = TestTime.NOW;
+        LocalDate NEXT_REVIEW_DATE = TestTime.TODAY;
         int INTERVAL_DAYS = 0;
         double EASE_FACTOR = 2.5;
         int REPETITION_COUNT = 0;
@@ -55,7 +56,7 @@ public interface LearningCardMother {
             return LearningCardRecord.builder()
                     .withExerciseType(EXERCISE_TYPE)
                     .withSpeakerId(DialogueSpeakerMother.PersistedDialogueSpeakerB.ID)
-                    .withNextReviewAt(NEXT_REVIEW_AT)
+                    .withNextReviewDate(NEXT_REVIEW_DATE)
                     .withIntervalDays(INTERVAL_DAYS)
                     .withEaseFactor(EASE_FACTOR)
                     .withRepetitionCount(REPETITION_COUNT)
@@ -74,7 +75,7 @@ public interface LearningCardMother {
     interface CardA {
         UUID ID = UUID.fromString("2b2b2b2b-0000-0000-0000-0000000000aa");
         ExerciseType EXERCISE_TYPE = ExerciseType.DICTATION;
-        Instant NEXT_REVIEW_AT = Instant.parse("2026-08-14T00:00:00Z");
+        LocalDate NEXT_REVIEW_DATE = LocalDate.parse("2026-08-14");
         int INTERVAL_DAYS = 6;
         double EASE_FACTOR = 2.5;
         int REPETITION_COUNT = 2;
@@ -86,7 +87,7 @@ public interface LearningCardMother {
                     .withId(ID)
                     .withExerciseType(EXERCISE_TYPE)
                     .withSpeakerId(DialogueSpeakerMother.PersistedDialogueSpeakerA.ID)
-                    .withNextReviewAt(NEXT_REVIEW_AT)
+                    .withNextReviewDate(NEXT_REVIEW_DATE)
                     .withIntervalDays(INTERVAL_DAYS)
                     .withEaseFactor(EASE_FACTOR)
                     .withRepetitionCount(REPETITION_COUNT)
@@ -105,7 +106,7 @@ public interface LearningCardMother {
     interface CardB {
         UUID ID = UUID.fromString("2b2b2b2b-0000-0000-0000-0000000000bb");
         ExerciseType EXERCISE_TYPE = ExerciseType.DICTATION;
-        Instant NEXT_REVIEW_AT = Instant.parse("2026-08-20T09:10:00Z");
+        LocalDate NEXT_REVIEW_DATE = LocalDate.parse("2026-08-20");
         int INTERVAL_DAYS = 6;
         double EASE_FACTOR = 2.6;
         int REPETITION_COUNT = 2;
@@ -117,7 +118,7 @@ public interface LearningCardMother {
                     .withId(ID)
                     .withExerciseType(EXERCISE_TYPE)
                     .withSpeakerId(DialogueSpeakerMother.PersistedDialogueSpeakerB.ID)
-                    .withNextReviewAt(NEXT_REVIEW_AT)
+                    .withNextReviewDate(NEXT_REVIEW_DATE)
                     .withIntervalDays(INTERVAL_DAYS)
                     .withEaseFactor(EASE_FACTOR)
                     .withRepetitionCount(REPETITION_COUNT)
@@ -136,7 +137,7 @@ public interface LearningCardMother {
     interface OtherUserCardA {
         UUID ID = UUID.fromString("2b2b2b2b-0000-0000-0000-0000000002aa");
         ExerciseType EXERCISE_TYPE = ExerciseType.DICTATION;
-        Instant NEXT_REVIEW_AT = Instant.parse("2026-08-02T09:00:00Z");
+        LocalDate NEXT_REVIEW_DATE = LocalDate.parse("2026-08-02");
         int INTERVAL_DAYS = 0;
         double EASE_FACTOR = 2.5;
         int REPETITION_COUNT = 0;
@@ -148,7 +149,7 @@ public interface LearningCardMother {
                     .withId(ID)
                     .withExerciseType(EXERCISE_TYPE)
                     .withSpeakerId(DialogueSpeakerMother.PersistedDialogueSpeakerA.ID)
-                    .withNextReviewAt(NEXT_REVIEW_AT)
+                    .withNextReviewDate(NEXT_REVIEW_DATE)
                     .withIntervalDays(INTERVAL_DAYS)
                     .withEaseFactor(EASE_FACTOR)
                     .withRepetitionCount(REPETITION_COUNT)
@@ -167,7 +168,7 @@ public interface LearningCardMother {
     interface OtherUserCardB {
         UUID ID = UUID.fromString("2b2b2b2b-0000-0000-0000-0000000002bb");
         ExerciseType EXERCISE_TYPE = ExerciseType.DICTATION;
-        Instant NEXT_REVIEW_AT = Instant.parse("2026-08-02T09:00:00Z");
+        LocalDate NEXT_REVIEW_DATE = LocalDate.parse("2026-08-02");
         int INTERVAL_DAYS = 0;
         double EASE_FACTOR = 2.5;
         int REPETITION_COUNT = 0;
@@ -179,7 +180,7 @@ public interface LearningCardMother {
                     .withId(ID)
                     .withExerciseType(EXERCISE_TYPE)
                     .withSpeakerId(DialogueSpeakerMother.PersistedDialogueSpeakerB.ID)
-                    .withNextReviewAt(NEXT_REVIEW_AT)
+                    .withNextReviewDate(NEXT_REVIEW_DATE)
                     .withIntervalDays(INTERVAL_DAYS)
                     .withEaseFactor(EASE_FACTOR)
                     .withRepetitionCount(REPETITION_COUNT)

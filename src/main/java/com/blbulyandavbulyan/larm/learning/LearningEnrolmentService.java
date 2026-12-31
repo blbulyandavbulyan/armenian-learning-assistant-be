@@ -36,6 +36,8 @@ public class LearningEnrolmentService {
 
     private final LearnableContentResolverProvider learnableContentResolverProvider;
 
+    private final StudyCalendar studyCalendar;
+
     private final Clock clock;
 
     /**
@@ -114,7 +116,7 @@ public class LearningEnrolmentService {
                     LearningCard learningCard = LearningCard.builder()
                             .learningEnrolment(enrolment)
                             .exerciseType(exerciseType)
-                            .nextReviewAt(now)
+                            .nextReviewDate(studyCalendar.today())
                             .intervalDays(0)
                             .easeFactor(Sm2Algorithm.INITIAL_EASE_FACTOR)
                             .repetitionCount(0)

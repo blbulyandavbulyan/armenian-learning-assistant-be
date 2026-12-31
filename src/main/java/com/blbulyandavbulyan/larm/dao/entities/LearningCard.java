@@ -1,6 +1,7 @@
 package com.blbulyandavbulyan.larm.dao.entities;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -67,8 +68,8 @@ public class LearningCard {
     @JoinColumn(name = "speaker_id")
     private DialogueSpeaker speaker;
 
-    @Column(name = "next_review_at", nullable = false)
-    private Instant nextReviewAt;
+    @Column(name = "next_review_date", nullable = false)
+    private LocalDate nextReviewDate;
 
     /**
      * Days between the last review and the next one, 0 if the card was never reviewed.
@@ -123,9 +124,9 @@ public class LearningCard {
 
     @Override
     public String toString() {
-        return ("LearningCard{id=%s, learningEnrolment=%s, exerciseType=%s, speaker=%s, nextReviewAt=%s, intervalDays=%d, "
+        return ("LearningCard{id=%s, learningEnrolment=%s, exerciseType=%s, speaker=%s, nextReviewDate=%s, intervalDays=%d, "
                 + "easeFactor=%s, repetitionCount=%d, createdAt=%s, updatedAt=%s}")
-                .formatted(id, LAZY_LOADING, exerciseType, LAZY_LOADING, nextReviewAt, intervalDays,
+                .formatted(id, LAZY_LOADING, exerciseType, LAZY_LOADING, nextReviewDate, intervalDays,
                         easeFactor, repetitionCount, createdAt, updatedAt);
     }
 }

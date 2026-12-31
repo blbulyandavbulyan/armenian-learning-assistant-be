@@ -1,7 +1,5 @@
 package com.blbulyandavbulyan.larm.exercise.evaluation;
 
-import java.text.Normalizer;
-import java.util.Locale;
 import java.util.regex.Pattern;
 
 import com.blbulyandavbulyan.larm.exercise.Answer;
@@ -20,8 +18,6 @@ public class DictationAnswerEvaluator implements AnswerEvaluator {
 
     private static final int MAX_QUALITY = 5;
 
-    private static final Pattern PUNCTUATION = Pattern.compile("\\p{P}+");
-
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
     private final LevenshteinDistance levenshteinDistance;
@@ -31,8 +27,8 @@ public class DictationAnswerEvaluator implements AnswerEvaluator {
         if (!(answer instanceof TextAnswer(String typedText))) {
             throw new IllegalArgumentException("Unsupported answer type: " + answer.type());
         }
-        String expectedText = normalize(expected.text());
-        String actualText = normalize(typedText);
+        String expectedText = removeExtraSpaces(expected.text());
+        String actualText = removeExtraSpaces(typedText);
         if (expectedText.equals(actualText)) {
             return new Evaluation(MAX_QUALITY, true);
         }
@@ -44,12 +40,10 @@ public class DictationAnswerEvaluator implements AnswerEvaluator {
     }
 
     /**
-     * Normalizes text: NFKC (maps the ligature "և" to "եւ"), lower case, no punctuation, single spaces.
+     * Removes leading, trailing and repeated spaces. Everything else counts, including case and punctuation.
      */
-    static String normalize(String text) {
-        String normalized = Normalizer.normalize(text, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT);
-        normalized = PUNCTUATION.matcher(normalized).replaceAll("");
-        return WHITESPACE.matcher(normalized).replaceAll(" ").trim();
+    private static String removeExtraSpaces(String text) {
+        return WHITESPACE.matcher(text).replaceAll(" ").trim();
     }
 
     private static int qualityFor(double similarity) {

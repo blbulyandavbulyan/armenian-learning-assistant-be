@@ -23,29 +23,40 @@ class DictationAnswerEvaluatorTest {
     }
 
     @Test
-    void evaluate_ignoresCase() {
-        assertThat(evaluate("Բարեւ ձեզ", "բարեւ ձեզ")).isEqualTo(new Evaluation(5, true));
+    void evaluate_isCaseSensitive() {
+        // 1 edit out of 9 characters -> similarity 0.89
+        assertThat(evaluate("Բարեւ ձեզ", "բարեւ ձեզ")).isEqualTo(new Evaluation(4, false));
     }
 
     @Test
-    void evaluate_treatsLigatureEwAsEchYiwn() {
-        // U+0587 "և" is the same letters as "եւ"
-        assertThat(evaluate("Բարեւ ձեզ", "Բարև ձեզ")).isEqualTo(new Evaluation(5, true));
+    void evaluate_doesNotTreatLigatureEwAsEchYiwn() {
+        // U+0587 "և" instead of the two letters "եւ": 2 edits out of 9 characters -> similarity 0.78
+        assertThat(evaluate("Բարեւ ձեզ", "Բարև ձեզ")).isEqualTo(new Evaluation(3, false));
     }
 
-    @Test
-    void evaluate_ignoresPunctuationIncludingArmenianQuestionMark() {
-        assertThat(evaluate("Ինչպե՞ս եք:", "Ինչպես եք")).isEqualTo(new Evaluation(5, true));
+    /**
+     * Every wrong, missing or extra punctuation mark is one edit, the same as a wrong letter.
+     */
+    @ParameterizedTest
+    @CsvSource({
+        "Ինչպե՞ս եք։, Ինչպես եք։",   // missing Armenian question mark
+        "Ինչպե՞ս եք։, Ինչպե՞ս եք",   // missing full stop
+        "Ինչպե՞ս եք։, Ինչպե՞ս եք:",  // Latin colon instead of the Armenian full stop
+        "Ինչպե՞ս եք։, Ինչպե՞ս եք?",  // Latin question mark instead of the full stop
+        "Բարեւ ձեզ, Բարեւ ձեզ!"      // extra mark
+    })
+    void evaluate_countsPunctuationAsMistake(String expected, String typed) {
+        assertThat(evaluate(expected, typed)).isEqualTo(new Evaluation(4, false));
     }
 
     @Test
     void evaluate_ignoresExtraWhitespace() {
-        assertThat(evaluate("Ահա, խնդրեմ:", "  ահա   խնդրեմ ")).isEqualTo(new Evaluation(5, true));
+        assertThat(evaluate("Ահա, խնդրեմ:", "  Ահա,   խնդրեմ: ")).isEqualTo(new Evaluation(5, true));
     }
 
     @Test
     void evaluate_withOneTypo() {
-        // "բարեւ ձեզ" vs "բարեվ ձեզ": 1 edit out of 9 characters -> similarity 0.89
+        // 1 edit out of 9 characters -> similarity 0.89
         assertThat(evaluate("Բարեւ ձեզ", "Բարեվ ձեզ")).isEqualTo(new Evaluation(4, false));
     }
 
@@ -71,7 +82,7 @@ class DictationAnswerEvaluatorTest {
 
     @Test
     void evaluate_withIncompleteAnswer() {
-        // "ահա խնդրեմ" vs "ահա": 7 edits out of 10 characters -> similarity 0.3
+        // 9 edits out of 12 characters -> similarity 0.25
         assertThat(evaluate("Ահա, խնդրեմ:", "Ահա")).isEqualTo(new Evaluation(1, false));
     }
 

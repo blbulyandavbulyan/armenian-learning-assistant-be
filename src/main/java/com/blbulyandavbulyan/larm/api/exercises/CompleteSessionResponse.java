@@ -1,6 +1,7 @@
 package com.blbulyandavbulyan.larm.api.exercises;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.api.openapi.OpenApiConstants.Descriptions;
@@ -26,6 +27,6 @@ public record CompleteSessionResponse(
                 requiredMode = Schema.RequiredMode.REQUIRED)
         int aggregateScore,
 
-        @Schema(description = Descriptions.NEXT_REVIEW_AT, examples = Examples.NEXT_REVIEW_AT, requiredMode = Schema.RequiredMode.REQUIRED)
-        Instant nextReviewAt) {
+        @Schema(description = Descriptions.NEXT_REVIEW_DATE, examples = Examples.NEXT_REVIEW_DATE, requiredMode = Schema.RequiredMode.REQUIRED)
+        LocalDate nextReviewDate) {
 }

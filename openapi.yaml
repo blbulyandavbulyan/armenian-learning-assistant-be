@@ -663,12 +663,12 @@ components:
           description: When the session was completed; null while in progress
           examples:
           - 2026-01-15T10:05:00Z
-        nextReviewAt:
+        nextReviewDate:
           type: string
-          format: date-time
-          description: When the card is due for its next review
+          format: date
+          description: Day from which the card is due for its next review
           examples:
-          - 2026-01-21T10:05:00Z
+          - 2026-01-21
         sessionId:
           type: string
           format: uuid
@@ -678,7 +678,7 @@ components:
       required:
       - aggregateScore
       - completedAt
-      - nextReviewAt
+      - nextReviewDate
       - sessionId
     Create Learning Enrolment Request:
       type: object
@@ -1040,12 +1040,12 @@ components:
           description: Id of the user's enrolment of learnable content
           examples:
           - 7f2c1e8a-3b5d-4c9f-8e6a-1d4b7a9c2e30
-        nextReviewAt:
+        nextReviewDate:
           type: string
-          format: date-time
-          description: When the card is due for its next review
+          format: date
+          description: Day from which the card is due for its next review
           examples:
-          - 2026-01-21T10:05:00Z
+          - 2026-01-21
         speakerId:
           type: string
           format: uuid
@@ -1059,7 +1059,7 @@ components:
       - learnableContentType
       - learningCardId
       - learningEnrolmentId
-      - nextReviewAt
+      - nextReviewDate
     Queue Response:
       type: object
       properties:

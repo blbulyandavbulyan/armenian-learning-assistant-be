@@ -22,7 +22,7 @@ CREATE TABLE learning_cards
     exercise_type         exercise_type            NOT NULL,
     -- the role the user plays; NULL for content without roles
     speaker_id            UUID REFERENCES dialogue_speakers (id),
-    next_review_at        TIMESTAMP WITH TIME ZONE NOT NULL,
+    next_review_date      DATE                     NOT NULL,
     interval_days         INTEGER                  NOT NULL CHECK (interval_days >= 0),
     ease_factor           DOUBLE PRECISION         NOT NULL CHECK (ease_factor >= 1.3),
     repetition_count      INTEGER                  NOT NULL CHECK (repetition_count >= 0),
@@ -62,5 +62,5 @@ CREATE TABLE exercise_attempts
     CONSTRAINT chk_exercise_attempts_text_answer CHECK (answer_type <> 'TEXT' OR answer_text IS NOT NULL)
 );
 
-CREATE INDEX idx_learning_cards_enrolment_review ON learning_cards (learning_enrolment_id, next_review_at);
+CREATE INDEX idx_learning_cards_enrolment_review ON learning_cards (learning_enrolment_id, next_review_date);
 CREATE INDEX idx_exercise_attempts_session ON exercise_attempts (session_id);
