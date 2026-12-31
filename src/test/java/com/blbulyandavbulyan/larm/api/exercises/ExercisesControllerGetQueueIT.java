@@ -23,18 +23,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WithMockDatabaseUser
 class ExercisesControllerGetQueueIT extends BaseIT {
 
-    private static final String QUEUE = "/exercises/queue";
+    private static final String QUEUE_ENDPOINT = "/exercises/queue";
 
     private static final String DUE_CARD = "/responses/exercises/queue/get-queue-response.json";
 
     private static final String CARD_DUE_TODAY = "/responses/exercises/queue/get-queue-card-due-today-response.json";
+
+    private static final String OLDEST_REVIEW_FIRST = "/responses/exercises/queue/get-queue-oldest-review-first-response.json";
 
     private static final String EMPTY_PAGE = "/responses/exercises/queue/get-queue-empty-response.json";
 
     @Test
     @Sql(SqlScripts.ACTIVE_LEARNING_ENROLMENT)
     void getQueue() throws Exception {
-        mockMvc.perform(get(QUEUE))
+        mockMvc.perform(get(QUEUE_ENDPOINT))
                 .andExpect(status().isOk())
                 .andExpect(content().json(readResourceToString(DUE_CARD), JsonCompareMode.STRICT));
     }
@@ -42,7 +44,7 @@ class ExercisesControllerGetQueueIT extends BaseIT {
     @Test
     @Sql(SqlScripts.ACTIVE_LEARNING_ENROLMENT)
     void getQueue_filteredByExerciseType() throws Exception {
-        mockMvc.perform(get(QUEUE).param("exerciseType", "DICTATION"))
+        mockMvc.perform(get(QUEUE_ENDPOINT).param("exerciseType", "DICTATION"))
                 .andExpect(status().isOk())
                 .andExpect(content().json(readResourceToString(DUE_CARD), JsonCompareMode.STRICT));
     }
@@ -50,7 +52,7 @@ class ExercisesControllerGetQueueIT extends BaseIT {
     @Test
     @Sql(SqlScripts.ACTIVE_LEARNING_ENROLMENT)
     void getQueue_filteredByLearnableContentType() throws Exception {
-        mockMvc.perform(get(QUEUE).param("learnableContentType", "DIALOGUE"))
+        mockMvc.perform(get(QUEUE_ENDPOINT).param("learnableContentType", "DIALOGUE"))
                 .andExpect(status().isOk())
                 .andExpect(content().json(readResourceToString(DUE_CARD), JsonCompareMode.STRICT));
     }
@@ -66,28 +68,36 @@ class ExercisesControllerGetQueueIT extends BaseIT {
         when(clock.instant()).thenReturn(Instant.parse("2026-08-19T20:30:00Z"));
         when(clock.getZone()).thenReturn(ZoneId.of("Asia/Yerevan"));
 
-        mockMvc.perform(get(QUEUE))
+        mockMvc.perform(get(QUEUE_ENDPOINT))
                 .andExpect(status().isOk())
                 .andExpect(content().json(readResourceToString(CARD_DUE_TODAY), JsonCompareMode.STRICT));
     }
 
     @Test
+    @Sql({SqlScripts.DIALOGUE_WITH_QUESTION, SqlScripts.LEARNING_ENROLMENTS_WITH_ALTERNATING_REVIEWS})
+    void getQueue_returnsOldestReviewFirst() throws Exception {
+        mockMvc.perform(get(QUEUE_ENDPOINT))
+                .andExpect(status().isOk())
+                .andExpect(content().json(readResourceToString(OLDEST_REVIEW_FIRST), JsonCompareMode.STRICT));
+    }
+
+    @Test
     @Sql(SqlScripts.EXCLUDED_LEARNING_ENROLMENT)
     void getQueue_whenLearningEnrolmentExcluded() throws Exception {
-        mockMvc.perform(get(QUEUE))
+        mockMvc.perform(get(QUEUE_ENDPOINT))
                 .andExpect(status().isOk())
                 .andExpect(content().json(readResourceToString(EMPTY_PAGE), JsonCompareMode.STRICT));
     }
 
     @Test
     void getQueue_withZeroPage() throws Exception {
-        mockMvc.perform(get(QUEUE).param("page", "0"))
+        mockMvc.perform(get(QUEUE_ENDPOINT).param("page", "0"))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
     void getQueue_withInvalidPageSize() throws Exception {
-        mockMvc.perform(get(QUEUE).param("size", "0"))
+        mockMvc.perform(get(QUEUE_ENDPOINT).param("size", "0"))
                 .andExpect(status().isBadRequest());
     }
 }

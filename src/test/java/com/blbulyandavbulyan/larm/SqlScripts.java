@@ -17,6 +17,8 @@ public final class SqlScripts {
     public static final String DELETE_FIRST_SPEAKER_LINES = "/sql-test-scripts/srs/delete-first-speaker-lines.sql";
     public static final String TEST_USER = "/sql-test-scripts/srs/insert-test-user.sql";
     public static final String ACTIVE_LEARNING_ENROLMENT = "/sql-test-scripts/srs/insert-active-learning-enrolment.sql";
+    public static final String LEARNING_ENROLMENTS_WITH_ALTERNATING_REVIEWS =
+            "/sql-test-scripts/srs/insert-learning-enrolments-with-alternating-reviews.sql";
     public static final String EXCLUDED_LEARNING_ENROLMENT = "/sql-test-scripts/srs/insert-excluded-learning-enrolment.sql";
     public static final String EXCLUDE_ACTIVE_LEARNING_ENROLMENT = "/sql-test-scripts/srs/exclude-active-learning-enrolment.sql";
     public static final String OTHER_USER_LEARNING_ENROLMENT = "/sql-test-scripts/srs/insert-other-user-learning-enrolment.sql";
