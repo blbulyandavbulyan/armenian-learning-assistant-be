@@ -165,6 +165,23 @@ class ExercisesControllerCompleteSessionIT extends BaseIT {
                 .build());
     }
 
+    /**
+     * The speaker says "Բարեւ:" in two lines, only the first of them is answered.
+     */
+    @Test
+    @Sql({SqlScripts.DIALOGUE_WITH_REPEATED_PHRASE, SqlScripts.REPEATED_PHRASE_DIALOGUE_SESSION})
+    void completeSession_whenSamePhrasePendingInAnotherLine() throws Exception {
+        mockMvc.perform(post("/exercises/sessions/{sessionId}/complete", ExerciseSessionMother.RepeatedPhraseDialogueSession.ID))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.type").value("/problems/pending-sub-items"))
+                .andExpect(jsonPath("$.detail")
+                        .value("Session %s has sub-items without attempts: [%s]"
+                                .formatted(ExerciseSessionMother.RepeatedPhraseDialogueSession.ID,
+                                        DialoguePhraseMother.RepeatedPhraseLastLine.ID)));
+
+        assertThatStoredSessionIsEqualTo(ExerciseSessionMother.RepeatedPhraseDialogueSession.build());
+    }
+
     @Test
     @Sql(SqlScripts.COMPLETED_SESSION)
     void completeSession_whenAlreadyCompleted() throws Exception {

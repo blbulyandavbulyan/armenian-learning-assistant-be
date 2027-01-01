@@ -98,6 +98,27 @@ public interface ExerciseSessionMother {
     }
 
     /**
+     * Session from insert-repeated-phrase-dialogue-session.sql, only the first line is answered.
+     */
+    interface RepeatedPhraseDialogueSession {
+        UUID ID = UUID.fromString("3c3c3c3c-0000-0000-0000-000000000006");
+        Instant STARTED_AT = Instant.parse("2026-08-15T09:50:00Z");
+
+        static ExerciseSessionRecord.ExerciseSessionRecordBuilder builder() {
+            return ExerciseSessionRecord.builder()
+                    .withId(ID)
+                    .withUserId(UserMother.TestUser.ID)
+                    .withLearningCard(LearningCardMother.RepeatingSpeakerCard.build())
+                    .withStartedAt(STARTED_AT)
+                    .withAttempts(Set.of(ExerciseAttemptMother.RepeatedPhraseFirstLineAttempt.build()));
+        }
+
+        static ExerciseSessionRecord build() {
+            return RepeatedPhraseDialogueSession.builder().build();
+        }
+    }
+
+    /**
      * Session from insert-other-user-session.sql.
      */
     interface OtherUserSession {

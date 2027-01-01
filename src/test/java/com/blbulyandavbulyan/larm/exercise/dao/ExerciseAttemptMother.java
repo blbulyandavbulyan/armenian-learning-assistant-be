@@ -62,6 +62,32 @@ public interface ExerciseAttemptMother {
     }
 
     /**
+     * Just submitted correct attempt for the last line in insert-dialogue-with-repeated-phrase.sql,
+     * without an id because the database generates it.
+     */
+    interface NewRepeatedPhraseLastLineAttempt {
+        AnswerType ANSWER_TYPE = AnswerType.TEXT;
+        String ANSWER_TEXT = "Բարեւ:";
+        boolean USED_HINT = false;
+        int RAW_QUALITY = 5;
+        int QUALITY = 5;
+        boolean CORRECT = true;
+        Instant EVALUATED_AT = TestTime.NOW;
+
+        static ExerciseAttemptRecord.ExerciseAttemptRecordBuilder builder() {
+            return ExerciseAttemptRecord.builder()
+                    .withContentSubItemId(DialoguePhraseMother.RepeatedPhraseLastLine.ID)
+                    .withAnswerType(ANSWER_TYPE)
+                    .withAnswerText(ANSWER_TEXT)
+                    .withUsedHint(USED_HINT)
+                    .withRawQuality(RAW_QUALITY)
+                    .withQuality(QUALITY)
+                    .withCorrect(CORRECT)
+                    .withEvaluatedAt(EVALUATED_AT);
+        }
+    }
+
+    /**
      * Just submitted wrong attempt for the last line, without an id because the database generates it.
      */
     interface NewLastLineWrongAttempt {
@@ -356,6 +382,37 @@ public interface ExerciseAttemptMother {
 
         static ExerciseAttemptRecord build() {
             return LastLineFailedAttempt.builder().build();
+        }
+    }
+
+    /**
+     * Attempt from insert-repeated-phrase-dialogue-session.sql.
+     */
+    interface RepeatedPhraseFirstLineAttempt {
+        UUID ID = UUID.fromString("4d4d4d4d-0000-0000-0000-000000000011");
+        AnswerType ANSWER_TYPE = AnswerType.TEXT;
+        String ANSWER_TEXT = "Բարեւ:";
+        boolean USED_HINT = false;
+        int RAW_QUALITY = 5;
+        int QUALITY = 5;
+        boolean CORRECT = true;
+        Instant EVALUATED_AT = Instant.parse("2026-08-15T09:51:00Z");
+
+        static ExerciseAttemptRecord.ExerciseAttemptRecordBuilder builder() {
+            return ExerciseAttemptRecord.builder()
+                    .withId(ID)
+                    .withContentSubItemId(DialoguePhraseMother.RepeatedPhraseFirstLine.ID)
+                    .withAnswerType(ANSWER_TYPE)
+                    .withAnswerText(ANSWER_TEXT)
+                    .withUsedHint(USED_HINT)
+                    .withRawQuality(RAW_QUALITY)
+                    .withQuality(QUALITY)
+                    .withCorrect(CORRECT)
+                    .withEvaluatedAt(EVALUATED_AT);
+        }
+
+        static ExerciseAttemptRecord build() {
+            return RepeatedPhraseFirstLineAttempt.builder().build();
         }
     }
 }

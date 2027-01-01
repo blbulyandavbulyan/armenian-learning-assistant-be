@@ -163,6 +163,37 @@ public interface LearningCardMother {
     }
 
     /**
+     * Never reviewed card of the repeating speaker from insert-repeated-phrase-dialogue-session.sql.
+     */
+    interface RepeatingSpeakerCard {
+        UUID ID = UUID.fromString("2b2b2b2b-0000-0000-0000-0000000004aa");
+        ExerciseType EXERCISE_TYPE = ExerciseType.DICTATION;
+        LocalDate NEXT_REVIEW_DATE = LocalDate.parse("2026-08-15");
+        int INTERVAL_DAYS = 0;
+        double EASE_FACTOR = 2.5;
+        int REPETITION_COUNT = 0;
+        Instant CREATED_AT = Instant.parse("2026-08-15T09:00:00Z");
+        Instant UPDATED_AT = Instant.parse("2026-08-15T09:00:00Z");
+
+        static LearningCardRecord.LearningCardRecordBuilder builder() {
+            return LearningCardRecord.builder()
+                    .withId(ID)
+                    .withExerciseType(EXERCISE_TYPE)
+                    .withSpeakerId(DialogueSpeakerMother.RepeatingSpeaker.ID)
+                    .withNextReviewDate(NEXT_REVIEW_DATE)
+                    .withIntervalDays(INTERVAL_DAYS)
+                    .withEaseFactor(EASE_FACTOR)
+                    .withRepetitionCount(REPETITION_COUNT)
+                    .withCreatedAt(CREATED_AT)
+                    .withUpdatedAt(UPDATED_AT);
+        }
+
+        static LearningCardRecord build() {
+            return RepeatingSpeakerCard.builder().build();
+        }
+    }
+
+    /**
      * Card of speaker A from insert-other-user-learning-enrolment.sql.
      */
     interface OtherUserCardA {

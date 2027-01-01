@@ -133,6 +133,20 @@ public interface DialoguePhraseMother {
     }
 
     /**
+     * First line in insert-dialogue-with-repeated-phrase.sql, "Բարեւ:".
+     */
+    interface RepeatedPhraseFirstLine {
+        UUID ID = UUID.fromString("e3e3e3e3-0000-0000-0000-000000000001");
+    }
+
+    /**
+     * Last line in insert-dialogue-with-repeated-phrase.sql, the same speaker says "Բարեւ:" again.
+     */
+    interface RepeatedPhraseLastLine {
+        UUID ID = UUID.fromString("e3e3e3e3-0000-0000-0000-000000000003");
+    }
+
+    /**
      * First line in insert-dialogue-with-question.sql, "Ե՞րբ ես գալիս, հիմա՞:".
      */
     interface QuestionLine {

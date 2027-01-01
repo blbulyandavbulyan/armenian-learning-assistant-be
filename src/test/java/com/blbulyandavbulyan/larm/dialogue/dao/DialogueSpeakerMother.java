@@ -86,6 +86,13 @@ public interface DialogueSpeakerMother {
         UUID ID = UUID.fromString("d2d2d2d2-0000-0000-0000-000000000001");
     }
 
+    /**
+     * Speaker who says the same phrase twice in insert-dialogue-with-repeated-phrase.sql.
+     */
+    interface RepeatingSpeaker {
+        UUID ID = UUID.fromString("e2e2e2e2-0000-0000-0000-000000000001");
+    }
+
     static Builder builder() {
         return new Builder();
     }

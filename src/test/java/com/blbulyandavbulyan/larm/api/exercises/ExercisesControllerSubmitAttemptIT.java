@@ -287,6 +287,34 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
         exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);
     }
 
+    /**
+     * The speaker says "Բարեւ:" in two lines, each of them is answered and graded on its own.
+     */
+    @Test
+    @Sql({SqlScripts.DIALOGUE_WITH_REPEATED_PHRASE, SqlScripts.REPEATED_PHRASE_DIALOGUE_SESSION})
+    void submitAttempt_whenSamePhraseAnsweredCorrectlyInAnotherLine() throws Exception {
+        String response = mockMvc.perform(post(ATTEMPTS_ENDPOINT, ExerciseSessionMother.RepeatedPhraseDialogueSession.ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString(
+                                "/requests/exercises/session/attempt/submit-attempt-repeated-phrase-request.json")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
+                .andExpect(content().json(
+                        readResourceToString("/responses/exercises/session/attempt/submit-attempt-repeated-phrase-response.json"),
+                        JsonComparators.STRICT_ORDER))
+                .andReturn().getResponse().getContentAsString();
+
+        UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
+        ExerciseSessionRecord expected = ExerciseSessionMother.RepeatedPhraseDialogueSession.builder()
+                .withAttempts(Set.of(
+                        ExerciseAttemptMother.RepeatedPhraseFirstLineAttempt.build(),
+                        ExerciseAttemptMother.NewRepeatedPhraseLastLineAttempt.builder()
+                                .withId(attemptId)
+                                .build()))
+                .build();
+        exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);
+    }
+
     @Test
     @Sql(SqlScripts.IN_PROGRESS_SESSION)
     void submitAttempt_forOtherSpeakersLine() throws Exception {
