@@ -288,11 +288,11 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
     }
 
     /**
-     * The speaker says "Բարեւ:" in two lines, each of them is answered and graded on its own.
+     * The speaker says "Բարեւ:" in two lines, the correct answer in the first one does not close the last one.
      */
     @Test
     @Sql({SqlScripts.DIALOGUE_WITH_REPEATED_PHRASE, SqlScripts.REPEATED_PHRASE_DIALOGUE_SESSION})
-    void submitAttempt_whenSamePhraseAnsweredCorrectlyInAnotherLine() throws Exception {
+    void submitAttempt_withCorrectAnswerWhenSamePhraseAnsweredCorrectlyInAnotherLine() throws Exception {
         String response = mockMvc.perform(post(ATTEMPTS_ENDPOINT, ExerciseSessionMother.RepeatedPhraseDialogueSession.ID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(readResourceToString(
@@ -308,7 +308,36 @@ class ExercisesControllerSubmitAttemptIT extends BaseIT {
         ExerciseSessionRecord expected = ExerciseSessionMother.RepeatedPhraseDialogueSession.builder()
                 .withAttempts(Set.of(
                         ExerciseAttemptMother.RepeatedPhraseFirstLineAttempt.build(),
-                        ExerciseAttemptMother.NewRepeatedPhraseLastLineAttempt.builder()
+                        ExerciseAttemptMother.NewRepeatedPhraseLastLineCorrectAttempt.builder()
+                                .withId(attemptId)
+                                .build()))
+                .build();
+        exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);
+    }
+
+    /**
+     * The speaker says "Բարեւ:" in two lines, the first one keeps its grade 5 and the wrong answer in the last one gets its own grade.
+     */
+    @Test
+    @Sql({SqlScripts.DIALOGUE_WITH_REPEATED_PHRASE, SqlScripts.REPEATED_PHRASE_DIALOGUE_SESSION})
+    void submitAttempt_withWrongAnswerWhenSamePhraseAnsweredCorrectlyInAnotherLine() throws Exception {
+        String response = mockMvc.perform(post(ATTEMPTS_ENDPOINT, ExerciseSessionMother.RepeatedPhraseDialogueSession.ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString(
+                                "/requests/exercises/session/attempt/submit-attempt-repeated-phrase-wrong-answer-request.json")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attemptId", Matchers.notNullValue()))
+                .andExpect(content().json(
+                        readResourceToString(
+                                "/responses/exercises/session/attempt/submit-attempt-repeated-phrase-wrong-answer-response.json"),
+                        JsonComparators.STRICT_ORDER))
+                .andReturn().getResponse().getContentAsString();
+
+        UUID attemptId = UUID.fromString(JsonPath.read(response, "$.attemptId"));
+        ExerciseSessionRecord expected = ExerciseSessionMother.RepeatedPhraseDialogueSession.builder()
+                .withAttempts(Set.of(
+                        ExerciseAttemptMother.RepeatedPhraseFirstLineAttempt.build(),
+                        ExerciseAttemptMother.NewRepeatedPhraseLastLineWrongAttempt.builder()
                                 .withId(attemptId)
                                 .build()))
                 .build();

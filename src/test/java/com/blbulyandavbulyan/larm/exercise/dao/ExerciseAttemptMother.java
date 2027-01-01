@@ -65,13 +65,39 @@ public interface ExerciseAttemptMother {
      * Just submitted correct attempt for the last line in insert-dialogue-with-repeated-phrase.sql,
      * without an id because the database generates it.
      */
-    interface NewRepeatedPhraseLastLineAttempt {
+    interface NewRepeatedPhraseLastLineCorrectAttempt {
         AnswerType ANSWER_TYPE = AnswerType.TEXT;
         String ANSWER_TEXT = "Բարեւ:";
         boolean USED_HINT = false;
         int RAW_QUALITY = 5;
         int QUALITY = 5;
         boolean CORRECT = true;
+        Instant EVALUATED_AT = TestTime.NOW;
+
+        static ExerciseAttemptRecord.ExerciseAttemptRecordBuilder builder() {
+            return ExerciseAttemptRecord.builder()
+                    .withContentSubItemId(DialoguePhraseMother.RepeatedPhraseLastLine.ID)
+                    .withAnswerType(ANSWER_TYPE)
+                    .withAnswerText(ANSWER_TEXT)
+                    .withUsedHint(USED_HINT)
+                    .withRawQuality(RAW_QUALITY)
+                    .withQuality(QUALITY)
+                    .withCorrect(CORRECT)
+                    .withEvaluatedAt(EVALUATED_AT);
+        }
+    }
+
+    /**
+     * Just submitted wrong attempt for the last line in insert-dialogue-with-repeated-phrase.sql,
+     * without an id because the database generates it.
+     */
+    interface NewRepeatedPhraseLastLineWrongAttempt {
+        AnswerType ANSWER_TYPE = AnswerType.TEXT;
+        String ANSWER_TEXT = "Բարի";
+        boolean USED_HINT = false;
+        int RAW_QUALITY = 2;
+        int QUALITY = 2;
+        boolean CORRECT = false;
         Instant EVALUATED_AT = TestTime.NOW;
 
         static ExerciseAttemptRecord.ExerciseAttemptRecordBuilder builder() {
