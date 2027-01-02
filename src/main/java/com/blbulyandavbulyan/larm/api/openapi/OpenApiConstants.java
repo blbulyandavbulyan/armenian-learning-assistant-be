@@ -53,9 +53,11 @@ public interface OpenApiConstants {
         String NEXT_REVIEW_DATE = "Day from which the card is due for its next review";
         String SESSION_ID = "Id of the exercise session";
         String SUB_ITEM_ID = "Id of the sub-item being answered; for dialogues the dialogue phrase id";
-        String SUB_ITEM_IDS = "Sub-items the user has to answer in this session, in order";
+        String SUB_ITEMS = "Sub-items the user has to answer in this session, in order, with the progress of each";
+        String ANSWERED_CORRECTLY = "Whether the sub-item was already answered correctly in this session; then it takes no more answers";
+        String ATTEMPTS_LEFT = "How many attempts are not used yet for the sub-item within the session";
         String STARTED_AT = "When the session was started";
-        String COMPLETED_AT = "When the session was completed; null while in progress";
+        String COMPLETED_AT = "When the session was completed";
         String USED_HINT = "Whether the user looked at a hint; a hint lowers the quality of the answer";
         String ANSWER = "The answer; the type field selects the kind of answer";
         String ANSWER_TEXT = "The typed text";
@@ -109,6 +111,7 @@ public interface OpenApiConstants {
         String AGGREGATE_SCORE = "80";
         String ATTEMPT_NUMBER = "1";
         String MAX_ATTEMPTS = "5";
+        String ATTEMPTS_LEFT = "4";
     }
 
     /**
@@ -123,7 +126,8 @@ public interface OpenApiConstants {
         String MIN_AGGREGATE_SCORE = "0";
         String MAX_AGGREGATE_SCORE = "100";
         String MIN_ATTEMPT_NUMBER = "1";
-        String MIN_MAX_ATTEMPTS = "1";
+        String MINIMUM_VALUE_FOR_MAX_ATTEMPTS = "1";
+        String MIN_ATTEMPTS_LEFT = "0";
     }
 
     /**

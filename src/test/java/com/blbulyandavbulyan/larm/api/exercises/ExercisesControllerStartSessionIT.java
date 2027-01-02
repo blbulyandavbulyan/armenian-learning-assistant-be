@@ -75,13 +75,13 @@ class ExercisesControllerStartSessionIT extends BaseIT {
 
     @Test
     @Sql({SqlScripts.IN_PROGRESS_SESSION, SqlScripts.FIRST_LINE_ATTEMPTS})
-    void startSession_whenSessionInProgressWithAttempts() throws Exception {
+    void startSession_whenSessionInProgressWithCorrectlyAnsweredLine() throws Exception {
         mockMvc.perform(post(SESSIONS_ENDPOINT)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(readResourceToString("/requests/exercises/session/start/start-session-request.json")))
                 .andExpect(status().isOk())
-                .andExpect(content().json(readResourceToString("/responses/exercises/session/start/start-session-in-progress-response.json"),
-                        JsonCompareMode.STRICT));
+                .andExpect(content().json(readResourceToString(
+                        "/responses/exercises/session/start/start-session-in-progress-answered-correctly-response.json"), JsonCompareMode.STRICT));
 
         assertThat(testExerciseSessionRepository.count()).isEqualTo(1);
         ExerciseSessionRecord expected = ExerciseSessionMother.InProgressSession
@@ -91,6 +91,48 @@ class ExercisesControllerStartSessionIT extends BaseIT {
                         ExerciseAttemptMother.FirstLineCorrectAttempt.build()))
                 .build();
         exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);
+    }
+
+    @Test
+    @Sql({SqlScripts.IN_PROGRESS_SESSION, SqlScripts.FAILED_ATTEMPTS})
+    void startSession_whenSessionInProgressWithWrongAttempts() throws Exception {
+        mockMvc.perform(post(SESSIONS_ENDPOINT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/start/start-session-request.json")))
+                .andExpect(status().isOk())
+                .andExpect(content().json(readResourceToString(
+                        "/responses/exercises/session/start/start-session-in-progress-wrong-attempts-response.json"), JsonCompareMode.STRICT));
+
+        assertThat(testExerciseSessionRepository.count()).isEqualTo(1);
+        ExerciseSessionRecord expected = ExerciseSessionMother.InProgressSession
+                .builder()
+                .withAttempts(Set.of(
+                        ExerciseAttemptMother.FirstLineFailedAttempt.build(),
+                        ExerciseAttemptMother.LastLineFailedAttempt.build()))
+                .build();
+        exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);
+    }
+
+    @Test
+    @Sql({SqlScripts.IN_PROGRESS_SESSION, SqlScripts.FIRST_LINE_USED_UP_ATTEMPTS})
+    void startSession_whenSessionInProgressWithUsedUpAttempts() throws Exception {
+        mockMvc.perform(post(SESSIONS_ENDPOINT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/start/start-session-request.json")))
+                .andExpect(status().isOk())
+                .andExpect(content().json(readResourceToString(
+                        "/responses/exercises/session/start/start-session-in-progress-no-attempts-left-response.json"), JsonCompareMode.STRICT));
+    }
+
+    @Test
+    @Sql({SqlScripts.IN_PROGRESS_SESSION, SqlScripts.FIRST_LINE_ATTEMPTS_ABOVE_LIMIT})
+    void startSession_whenSessionInProgressWithMoreAttemptsThanAllowed() throws Exception {
+        mockMvc.perform(post(SESSIONS_ENDPOINT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/start/start-session-request.json")))
+                .andExpect(status().isOk())
+                .andExpect(content().json(readResourceToString(
+                        "/responses/exercises/session/start/start-session-in-progress-no-attempts-left-response.json"), JsonCompareMode.STRICT));
     }
 
     @Test

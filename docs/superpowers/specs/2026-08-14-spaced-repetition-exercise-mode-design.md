@@ -299,16 +299,23 @@ or foreign card, `409` when the card's learning enrolment is excluded.
   "learnableContentType": "DIALOGUE",
   "exerciseType": "DICTATION",
   "speakerId": "uuid-speaker",
-  "subItemIds": ["uuid-line-1", "uuid-line-3"],
+  "subItems": [
+    { "contentSubItemId": "uuid-line-1", "answeredCorrectly": true, "attemptsLeft": 3 },
+    { "contentSubItemId": "uuid-line-3", "answeredCorrectly": false, "attemptsLeft": 5 }
+  ],
   "maxAttempts": 5,
-  "startedAt": "2026-08-15T10:00:00Z",
-  "completedAt": null
+  "startedAt": "2026-08-15T10:00:00Z"
 }
 ```
 
-`subItemIds` are the lines the user must answer, in dialogue order. The client renders the
+`subItems` are the lines the user must answer, in dialogue order. The client renders the
 dialogue from `GET /dialogues/{id}`, which exposes each line's `id` (see §9), and asks for input on
 exactly these lines.
+
+- A line can be answered while `answeredCorrectly` is `false` and `attemptsLeft` is above 0. A resumed session continues
+  from the first such line.
+- In a new session every line has `answeredCorrectly = false` and `attemptsLeft = maxAttempts`.
+- `attemptsLeft` is never negative, even if the limit was lowered while the session was open.
 
 **`POST /exercises/sessions/{sessionId}/attempts`** — evaluate one answer.
 
@@ -437,7 +444,7 @@ Dependencies point one way: `exercise → learning → dao`. `learning` never im
 ## 9. Changes to Existing Code
 
 - `GetDialogueResponse.DialoguePhraseResponse` gains `id` (the `dialogue_phrases.id`). This is
-  additive. The client needs it to match `subItemIds` to lines. `phrase.id` cannot be used because
+  additive. The client needs it to match `subItems` to lines. `phrase.id` cannot be used because
   phrases are deduplicated: the same phrase used twice in a dialogue has one id.
 - `GlobalControllerAdvice` gains handlers for `ConflictException` (409) and
   `UnsupportedAnswerTypeException` (400).
@@ -460,7 +467,7 @@ Integration tests follow the existing conventions (`DialogueControllerIT`):
 | Test | Covers |
 |---|---|
 | `LearningEnrolmentsControllerIT` | enrol new (cards per speaker), re-enrol excluded (progress kept), enrol active, enrol unknown content, unsupported exercise type, validation, exclude, exclude foreign, lookup (found / excluded / not enrolled) |
-| `ExercisesControllerStartSessionIT` | new, resume, excluded enrolment, foreign card |
+| `ExercisesControllerStartSessionIT` | new, resume (no attempts, line answered correctly, wrong attempts, more attempts than allowed), excluded enrolment, foreign card |
 | `ExercisesControllerSubmitAttemptIT` | correct, wrong, hint, retry, attempt limit, already answered, answered in a previous session, other speaker's line, completed session, foreign session, invalid answer |
 | `ExercisesControllerCompleteSessionIT` | happy path with retries + hint, after midnight in the local timezone, perfect answers, failed answers, nothing to answer, pending, already completed |
 | `ExercisesControllerGetQueueIT` | due vs future card, due today in the local timezone, no filters (null parameters), filters, excluded enrolment |

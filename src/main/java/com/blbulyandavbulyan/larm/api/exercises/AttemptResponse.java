@@ -41,7 +41,7 @@ public record AttemptResponse(
         @Schema(
                 description = Descriptions.MAX_ATTEMPTS,
                 example = Examples.MAX_ATTEMPTS,
-                minimum = Ranges.MIN_MAX_ATTEMPTS,
+                minimum = Ranges.MINIMUM_VALUE_FOR_MAX_ATTEMPTS,
                 requiredMode = Schema.RequiredMode.REQUIRED)
         int maxAttempts) {
 }

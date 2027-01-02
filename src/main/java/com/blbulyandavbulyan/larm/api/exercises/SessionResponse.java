@@ -41,20 +41,33 @@ public record SessionResponse(
         @Nullable
         UUID speakerId,
 
-        @Schema(description = Descriptions.SUB_ITEM_IDS, requiredMode = Schema.RequiredMode.REQUIRED)
-        List<UUID> subItemIds,
+        @Schema(description = Descriptions.SUB_ITEMS, requiredMode = Schema.RequiredMode.REQUIRED)
+        List<SubItemResponse> subItems,
 
         @Schema(
                 description = Descriptions.MAX_ATTEMPTS,
                 example = Examples.MAX_ATTEMPTS,
-                minimum = Ranges.MIN_MAX_ATTEMPTS,
+                minimum = Ranges.MINIMUM_VALUE_FOR_MAX_ATTEMPTS,
                 requiredMode = Schema.RequiredMode.REQUIRED)
         int maxAttempts,
 
         @Schema(description = Descriptions.STARTED_AT, examples = Examples.STARTED_AT, requiredMode = Schema.RequiredMode.REQUIRED)
-        Instant startedAt,
+        Instant startedAt) {
 
-        @Schema(description = Descriptions.COMPLETED_AT, examples = Examples.COMPLETED_AT)
-        @Nullable
-        Instant completedAt) {
+    @Schema(name = "Session Sub Item Response")
+    @Builder
+    public record SubItemResponse(
+            @Schema(description = Descriptions.SUB_ITEM_ID, examples = Examples.DIALOGUE_PHRASE_ID, requiredMode = Schema.RequiredMode.REQUIRED)
+            UUID contentSubItemId,
+
+            @Schema(description = Descriptions.ANSWERED_CORRECTLY, requiredMode = Schema.RequiredMode.REQUIRED)
+            boolean answeredCorrectly,
+
+            @Schema(
+                    description = Descriptions.ATTEMPTS_LEFT,
+                    example = Examples.ATTEMPTS_LEFT,
+                    minimum = Ranges.MIN_ATTEMPTS_LEFT,
+                    requiredMode = Schema.RequiredMode.REQUIRED)
+            int attemptsLeft) {
+    }
 }

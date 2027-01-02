@@ -36,6 +36,7 @@ As an example, take a dialogue between Anna and Aram.
    Aram's card doesn't change.
 
 If the user closes the app in the middle, `POST /exercises/sessions` with the same card returns the same open session, and its attempts are kept.
+For each line the response says if it is already answered correctly (`answeredCorrectly`) and how many attempts are left (`attemptsLeft`).
 
 To stop studying the dialogue, call `DELETE /learning-enrolments/{learningEnrolmentId}`. It leaves the queue, but the
 progress is kept. Adding the dialogue again continues from the same place.

@@ -31,6 +31,8 @@ public final class SqlScripts {
             "/sql-test-scripts/srs/insert-repeated-phrase-dialogue-session.sql";
     public static final String PREVIOUS_SESSION = "/sql-test-scripts/srs/insert-previous-session.sql";
     public static final String FIRST_LINE_ATTEMPTS = "/sql-test-scripts/srs/insert-first-line-attempts.sql";
+    public static final String FIRST_LINE_USED_UP_ATTEMPTS = "/sql-test-scripts/srs/insert-first-line-used-up-attempts.sql";
+    public static final String FIRST_LINE_ATTEMPTS_ABOVE_LIMIT = "/sql-test-scripts/srs/insert-first-line-attempts-above-limit.sql";
     public static final String LAST_LINE_ATTEMPT = "/sql-test-scripts/srs/insert-last-line-attempt.sql";
     public static final String FAILED_ATTEMPTS = "/sql-test-scripts/srs/insert-failed-attempts.sql";
     public static final String PERFECT_ATTEMPTS = "/sql-test-scripts/srs/insert-perfect-attempts.sql";

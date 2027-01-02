@@ -3,6 +3,7 @@ package com.blbulyandavbulyan.larm.exercise;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -40,7 +41,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class ExerciseSessionService {
 
-    static final int HINT_PENALTY = 1;
+    private static final int HINT_PENALTY = 1;
 
     private final LearningCardService learningCardService;
 
@@ -161,14 +162,13 @@ public class ExerciseSessionService {
                 .build());
         Instant now = Instant.now(clock);
         LocalDate nextReviewDate = studyCalendar.today().plusDays(result.intervalDays());
-        CompletionResource completion = CompletionResource.builder()
+        applyResult(session, card, result, now, nextReviewDate);
+        return CompletionResource.builder()
                 .sessionId(session.getId())
                 .completedAt(now)
                 .aggregateScore(result.aggregateScore())
                 .nextReviewDate(nextReviewDate)
                 .build();
-        applyResult(session, card, result, now, nextReviewDate);
-        return completion;
     }
 
     private static void applyResult(ExerciseSession session, LearningCard card, Sm2Result result, Instant now, LocalDate nextReviewDate) {
@@ -205,10 +205,28 @@ public class ExerciseSessionService {
                 .learnableContentType(enrolment.getLearnableContentType())
                 .exerciseType(card.getExerciseType())
                 .speakerId(card.getSpeakerId())
-                .subItemIds(resolveSubItemIds(card))
+                .subItems(resolveProgress(session, card))
                 .maxAttempts(exerciseProperties.maxAttemptsPerSubItem())
                 .startedAt(session.getStartedAt())
-                .completedAt(session.getCompletedAt())
+                .build();
+    }
+
+    private List<SubItemProgressResource> resolveProgress(ExerciseSession session, LearningCard card) {
+        final Map<UUID, List<ExerciseAttempt>> attemptsBySubItem = session.getAttempts().stream()
+                .collect(Collectors.groupingBy(ExerciseAttempt::getContentSubItemId));
+        return resolveSubItemIds(card).stream()
+                .map(subItemId -> toProgress(subItemId, attemptsBySubItem.getOrDefault(subItemId, Collections.emptyList())))
+                .toList();
+    }
+
+    /**
+     * The limit is configurable, so an open session can already have more attempts than allowed now.
+     */
+    private SubItemProgressResource toProgress(UUID subItemId, List<ExerciseAttempt> attempts) {
+        return SubItemProgressResource.builder()
+                .contentSubItemId(subItemId)
+                .answeredCorrectly(attempts.stream().anyMatch(ExerciseAttempt::getCorrect))
+                .attemptsLeft(Math.max(0, exerciseProperties.maxAttemptsPerSubItem() - attempts.size()))
                 .build();
     }
 

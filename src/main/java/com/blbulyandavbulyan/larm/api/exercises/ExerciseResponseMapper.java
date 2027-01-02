@@ -6,6 +6,7 @@ import com.blbulyandavbulyan.larm.exercise.AttemptResultResource;
 import com.blbulyandavbulyan.larm.exercise.CompletionResource;
 import com.blbulyandavbulyan.larm.exercise.DueCardResource;
 import com.blbulyandavbulyan.larm.exercise.SessionResource;
+import com.blbulyandavbulyan.larm.exercise.SubItemProgressResource;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
@@ -25,10 +26,17 @@ class ExerciseResponseMapper {
                 .learnableContentType(session.learnableContentType())
                 .exerciseType(exerciseTypeMapper.toApiExerciseType(session.exerciseType()))
                 .speakerId(session.speakerId())
-                .subItemIds(session.subItemIds())
+                .subItems(session.subItems().stream().map(this::toSubItemResponse).toList())
                 .maxAttempts(session.maxAttempts())
                 .startedAt(session.startedAt())
-                .completedAt(session.completedAt())
+                .build();
+    }
+
+    private SessionResponse.SubItemResponse toSubItemResponse(SubItemProgressResource subItem) {
+        return SessionResponse.SubItemResponse.builder()
+                .contentSubItemId(subItem.contentSubItemId())
+                .answeredCorrectly(subItem.answeredCorrectly())
+                .attemptsLeft(subItem.attemptsLeft())
                 .build();
     }
 

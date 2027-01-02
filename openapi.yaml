@@ -571,7 +571,7 @@ components:
         completedAt:
           type: string
           format: date-time
-          description: When the session was completed; null while in progress
+          description: When the session was completed
           examples:
           - 2026-01-15T10:05:00Z
         nextReviewDate:
@@ -1141,12 +1141,6 @@ components:
     Session Response:
       type: object
       properties:
-        completedAt:
-          type: string
-          format: date-time
-          description: When the session was completed; null while in progress
-          examples:
-          - 2026-01-15T10:05:00Z
         exerciseType:
           $ref: "#/components/schemas/ExerciseType"
           description: "Type of exercise, defines how answers are given and evaluated"
@@ -1199,12 +1193,12 @@ components:
           description: When the session was started
           examples:
           - 2026-01-15T10:00:00Z
-        subItemIds:
+        subItems:
           type: array
-          description: "Sub-items the user has to answer in this session, in order"
+          description: "Sub-items the user has to answer in this session, in order,\
+            \ with the progress of each"
           items:
-            type: string
-            format: uuid
+            $ref: "#/components/schemas/Session Sub Item Response"
       required:
       - exerciseType
       - learnableContentId
@@ -1214,7 +1208,32 @@ components:
       - maxAttempts
       - sessionId
       - startedAt
-      - subItemIds
+      - subItems
+    Session Sub Item Response:
+      type: object
+      properties:
+        answeredCorrectly:
+          type: boolean
+          description: Whether the sub-item was already answered correctly in this
+            session; then it takes no more answers
+        attemptsLeft:
+          type: integer
+          format: int32
+          description: How many attempts are not used yet for the sub-item within
+            the session
+          example: 4
+          minimum: 0
+        contentSubItemId:
+          type: string
+          format: uuid
+          description: Id of the sub-item being answered; for dialogues the dialogue
+            phrase id
+          examples:
+          - e3b7c9a2-5f14-4d8e-9a61-2c7f0b8d4e15
+      required:
+      - answeredCorrectly
+      - attemptsLeft
+      - contentSubItemId
     Speaker Response:
       type: object
       properties:

@@ -6,8 +6,18 @@
   "learnableContentType": "DIALOGUE",
   "exerciseType": "DICTATION",
   "speakerId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-  "subItemIds": ["cccccccc-cccc-cccc-cccc-cccccccccccc", "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"],
+  "subItems": [
+    {
+      "contentSubItemId": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+      "answeredCorrectly": false,
+      "attemptsLeft": 5
+    },
+    {
+      "contentSubItemId": "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee",
+      "answeredCorrectly": false,
+      "attemptsLeft": 5
+    }
+  ],
   "maxAttempts": 5,
-  "startedAt": "2026-08-15T09:50:00Z",
-  "completedAt": null
+  "startedAt": "2026-08-15T09:50:00Z"
 }
