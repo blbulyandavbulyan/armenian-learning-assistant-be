@@ -35,7 +35,7 @@ As an example, take a dialogue between Anna and Aram.
    Possible only when every line has an answer. Calculates the score and moves Anna's card to its next review date.
    Aram's card doesn't change.
 
-If the user closes the app in the middle, `GET /exercises/sessions/{sessionId}` shows what is already answered and what is left.
+If the user closes the app in the middle, `POST /exercises/sessions` with the same card returns the same open session, and its attempts are kept.
 
 To stop studying the dialogue, call `DELETE /learning-enrolments/{learningEnrolmentId}`. It leaves the queue, but the
 progress is kept. Adding the dialogue again continues from the same place.

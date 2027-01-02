@@ -60,16 +60,6 @@ interface ExercisesApi {
     })
     ResponseEntity<SessionResponse> startSession(DatabaseUserJwtAuthenticationToken auth, @Valid @RequestBody StartSessionRequest request);
 
-    @GetMapping(value = "/sessions/{sessionId}", produces = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "Session state with all attempts, for resuming after a restart", responses = {
-            @ApiResponse(responseCode = "200", description = "Found",
-                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = SessionStatusResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Session not found (/problems/exercise-session-not-found)",
-                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                            schema = @Schema(implementation = ApiProblemDetail.class)))
-    })
-    SessionStatusResponse getSession(DatabaseUserJwtAuthenticationToken auth, @PathVariable("sessionId") UUID sessionId);
-
     @PostMapping(value = "/sessions/{sessionId}/attempts", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Evaluate one answer; a sub-item can be retried until it is answered correctly or its attempts are used up", responses = {
             @ApiResponse(responseCode = "200", description = "Evaluated",

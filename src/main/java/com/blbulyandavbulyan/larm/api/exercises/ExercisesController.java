@@ -15,7 +15,6 @@ import com.blbulyandavbulyan.larm.exercise.DueCardResource;
 import com.blbulyandavbulyan.larm.exercise.ExerciseQueueService;
 import com.blbulyandavbulyan.larm.exercise.ExerciseSessionService;
 import com.blbulyandavbulyan.larm.exercise.SessionStartResult;
-import com.blbulyandavbulyan.larm.exercise.SessionStatusResource;
 import com.blbulyandavbulyan.larm.security.DatabaseUserJwtAuthenticationToken;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -55,12 +54,6 @@ class ExercisesController implements ExercisesApi {
         return ResponseEntity
                 .status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
                 .body(responseMapper.toSessionResponse(result.session()));
-    }
-
-    @Override
-    public SessionStatusResponse getSession(DatabaseUserJwtAuthenticationToken auth, UUID sessionId) {
-        final SessionStatusResource session = exerciseSessionService.getSession(auth.getUserId(), sessionId);
-        return responseMapper.toSessionStatusResponse(session);
     }
 
     @Override

@@ -255,32 +255,6 @@ paths:
       summary: "Start a session for a card, or resume its open session"
       tags:
       - Exercises
-  /exercises/sessions/{sessionId}:
-    get:
-      operationId: getSession
-      parameters:
-      - in: path
-        name: sessionId
-        required: true
-        schema:
-          type: string
-          format: uuid
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Session Status Response"
-          description: Found
-        "404":
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem Detail"
-          description: Session not found (/problems/exercise-session-not-found)
-      summary: "Session state with all attempts, for resuming after a restart"
-      tags:
-      - Exercises
   /exercises/sessions/{sessionId}/attempts:
     post:
       operationId: submitAttempt
@@ -480,52 +454,6 @@ components:
       required:
       - contentType
       - url
-    Attempt History Response:
-      type: object
-      properties:
-        answerText:
-          type: string
-          description: The typed text
-        answerType:
-          type: string
-          description: Kind of answer
-          enum:
-          - TEXT
-        attemptId:
-          type: string
-          format: uuid
-          description: Id of the attempt
-          examples:
-          - c6d1a8e4-2f7b-4a3c-9e5d-8b1f4c7a2d63
-        correct:
-          type: boolean
-          description: Whether the answer matched the expected answer exactly (independent
-            of hints)
-        evaluatedAt:
-          type: string
-          format: date-time
-          description: When the attempt was evaluated
-          examples:
-          - 2026-01-15T10:01:30Z
-        quality:
-          type: integer
-          format: int32
-          description: Quality of the answer from 0 (worst) to 5 (best); lower when
-            a hint was used
-          example: 4
-          maximum: 5
-          minimum: 0
-        usedHint:
-          type: boolean
-          description: Whether the user looked at a hint; a hint lowers the quality
-            of the answer
-      required:
-      - answerType
-      - attemptId
-      - correct
-      - evaluatedAt
-      - quality
-      - usedHint
     Attempt Request:
       type: object
       properties:
@@ -601,23 +529,6 @@ components:
       - maxAttempts
       - quality
       - usedHint
-    Attempted Sub Item Response:
-      type: object
-      properties:
-        attempts:
-          type: array
-          items:
-            $ref: "#/components/schemas/Attempt History Response"
-        contentSubItemId:
-          type: string
-          format: uuid
-          description: Id of the sub-item being answered; for dialogues the dialogue
-            phrase id
-          examples:
-          - e3b7c9a2-5f14-4d8e-9a61-2c7f0b8d4e15
-      required:
-      - attempts
-      - contentSubItemId
     Chat Request:
       type: object
       properties:
@@ -1304,25 +1215,6 @@ components:
       - sessionId
       - startedAt
       - subItemIds
-    Session Status Response:
-      type: object
-      properties:
-        attemptedSubItems:
-          type: array
-          items:
-            $ref: "#/components/schemas/Attempted Sub Item Response"
-        pendingSubItemIds:
-          type: array
-          description: Sub-items of the session without any attempt yet
-          items:
-            type: string
-            format: uuid
-        session:
-          $ref: "#/components/schemas/Session Response"
-      required:
-      - attemptedSubItems
-      - pendingSubItemIds
-      - session
     Speaker Response:
       type: object
       properties:

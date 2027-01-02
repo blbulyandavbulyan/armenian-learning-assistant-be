@@ -2,13 +2,10 @@ package com.blbulyandavbulyan.larm.api.exercises;
 
 import com.blbulyandavbulyan.larm.api.common.ExerciseTypeMapper;
 import com.blbulyandavbulyan.larm.api.common.PageResponse;
-import com.blbulyandavbulyan.larm.exercise.AttemptResource;
 import com.blbulyandavbulyan.larm.exercise.AttemptResultResource;
 import com.blbulyandavbulyan.larm.exercise.CompletionResource;
 import com.blbulyandavbulyan.larm.exercise.DueCardResource;
 import com.blbulyandavbulyan.larm.exercise.SessionResource;
-import com.blbulyandavbulyan.larm.exercise.SessionStatusResource;
-import com.blbulyandavbulyan.larm.exercise.SubItemAttemptsResource;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
@@ -32,38 +29,6 @@ class ExerciseResponseMapper {
                 .maxAttempts(session.maxAttempts())
                 .startedAt(session.startedAt())
                 .completedAt(session.completedAt())
-                .build();
-    }
-
-    SessionStatusResponse toSessionStatusResponse(SessionStatusResource status) {
-        return SessionStatusResponse.builder()
-                .session(toSessionResponse(status.session()))
-                .attemptedSubItems(status.attemptedSubItems().stream()
-                        .map(this::toAttemptedSubItemResponse)
-                        .toList())
-                .pendingSubItemIds(status.pendingSubItemIds())
-                .build();
-    }
-
-    private SessionStatusResponse.AttemptedSubItemResponse toAttemptedSubItemResponse(SubItemAttemptsResource subItem) {
-        return SessionStatusResponse.AttemptedSubItemResponse.builder()
-                .contentSubItemId(subItem.contentSubItemId())
-                .attempts(subItem.attempts().stream()
-                        .map(this::toAttemptHistoryResponse)
-                        .toList())
-                .build();
-
-    }
-
-    private SessionStatusResponse.AttemptHistoryResponse toAttemptHistoryResponse(AttemptResource attempt) {
-        return SessionStatusResponse.AttemptHistoryResponse.builder()
-                .attemptId(attempt.attemptId())
-                .answerType(attempt.answerType())
-                .answerText(attempt.answerText())
-                .usedHint(attempt.usedHint())
-                .quality(attempt.quality())
-                .correct(attempt.correct())
-                .evaluatedAt(attempt.evaluatedAt())
                 .build();
     }
 

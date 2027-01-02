@@ -54,19 +54,16 @@ public interface OpenApiConstants {
         String SESSION_ID = "Id of the exercise session";
         String SUB_ITEM_ID = "Id of the sub-item being answered; for dialogues the dialogue phrase id";
         String SUB_ITEM_IDS = "Sub-items the user has to answer in this session, in order";
-        String PENDING_SUB_ITEM_IDS = "Sub-items of the session without any attempt yet";
         String STARTED_AT = "When the session was started";
         String COMPLETED_AT = "When the session was completed; null while in progress";
         String USED_HINT = "Whether the user looked at a hint; a hint lowers the quality of the answer";
         String ANSWER = "The answer; the type field selects the kind of answer";
-        String ANSWER_TYPE = "Kind of answer";
         String ANSWER_TEXT = "The typed text";
         String ATTEMPT_ID = "Id of the attempt";
         String QUALITY = "Quality of the answer from 0 (worst) to 5 (best); lower when a hint was used";
         String CORRECT = "Whether the answer matched the expected answer exactly (independent of hints)";
         String ATTEMPT_NUMBER = "Number of this attempt for the sub-item within the session, starting from 1";
         String MAX_ATTEMPTS = "How many attempts are allowed per sub-item within the session";
-        String EVALUATED_AT = "When the attempt was evaluated";
         String AGGREGATE_SCORE = "Session score 0-100";
         String PAGE = "One-based page number, the first page is 1";
         String PAGE_SIZE = "Page size";
@@ -106,7 +103,6 @@ public interface OpenApiConstants {
         String ATTEMPT_ID = "c6d1a8e4-2f7b-4a3c-9e5d-8b1f4c7a2d63";
         String ENROLLED_AT = "2026-01-10T09:00:00Z";
         String STARTED_AT = "2026-01-15T10:00:00Z";
-        String EVALUATED_AT = "2026-01-15T10:01:30Z";
         String COMPLETED_AT = "2026-01-15T10:05:00Z";
         String NEXT_REVIEW_DATE = "2026-01-21";
         String QUALITY = "4";

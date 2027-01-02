@@ -200,8 +200,7 @@ exercise type and speaker of the dialogue.
 [Not started]
      │  POST /exercises/sessions                     (idempotent: returns the open session if any)
      ▼
-[IN PROGRESS] ── GET  /exercises/sessions/{id}            (recovery, any time)
-     │         ── POST /exercises/sessions/{id}/attempts   (one answer per call; limited retries)
+[IN PROGRESS] ── POST /exercises/sessions/{id}/attempts   (one answer per call; limited retries)
      │  POST /exercises/sessions/{id}/complete      (all sub-items must have ≥ 1 attempt)
      ▼
 [COMPLETED]    completed_at + aggregate_score set; SM-2 applied to the card
@@ -352,22 +351,6 @@ Errors:
   speaker's line).
 - `400`: validation failed (missing `answer`, missing `text`, unknown `type`, unsuitable type).
 
-**`GET /exercises/sessions/{sessionId}`** — recovery after app restart.
-
-```json
-{
-  "session": { "...": "same object as the start response" },
-  "attemptedSubItems": [{
-    "contentSubItemId": "uuid-line-1",
-    "attempts": [
-      { "attemptId": "uuid", "answerType": "TEXT", "answerText": "Բարև", "usedHint": false,
-        "quality": 2, "correct": false, "evaluatedAt": "2026-08-15T10:01:00Z" }
-    ]
-  }],
-  "pendingSubItemIds": ["uuid-line-3"]
-}
-```
-
 **`POST /exercises/sessions/{sessionId}/complete`** — seal and schedule. No body.
 `409` if any sub-item has no attempt, or if the session is already completed.
 
@@ -478,7 +461,6 @@ Integration tests follow the existing conventions (`DialogueControllerIT`):
 |---|---|
 | `LearningEnrolmentsControllerIT` | enrol new (cards per speaker), re-enrol excluded (progress kept), enrol active, enrol unknown content, unsupported exercise type, validation, exclude, exclude foreign, lookup (found / excluded / not enrolled) |
 | `ExercisesControllerStartSessionIT` | new, resume, excluded enrolment, foreign card |
-| `ExercisesControllerGetSessionIT` | in progress, hint used, completed, foreign session |
 | `ExercisesControllerSubmitAttemptIT` | correct, wrong, hint, retry, attempt limit, already answered, answered in a previous session, other speaker's line, completed session, foreign session, invalid answer |
 | `ExercisesControllerCompleteSessionIT` | happy path with retries + hint, after midnight in the local timezone, perfect answers, failed answers, nothing to answer, pending, already completed |
 | `ExercisesControllerGetQueueIT` | due vs future card, due today in the local timezone, no filters (null parameters), filters, excluded enrolment |

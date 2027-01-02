@@ -3,7 +3,6 @@ package com.blbulyandavbulyan.larm.exercise;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -78,24 +77,6 @@ public class ExerciseSessionService {
                 .startedAt(Instant.now(clock))
                 .build()));
         return new SessionStartResult(toResource(session, card), openSession.isEmpty());
-    }
-
-    @Transactional(readOnly = true)
-    public SessionStatusResource getSession(UUID userId, UUID sessionId) {
-        ExerciseSession session = exerciseSessionRepository.findByIdAndUserId(sessionId, userId)
-                .orElseThrow(() -> new ExerciseSessionNotFoundException(sessionId));
-        SessionResource resource = toResource(session, session.getLearningCard());
-        Map<UUID, List<AttemptResource>> attemptsBySubItem = session.getAttempts().stream()
-                .collect(Collectors.groupingBy(ExerciseAttempt::getContentSubItemId, LinkedHashMap::new,
-                        Collectors.mapping(AttemptResource::from, Collectors.toUnmodifiableList())));
-        List<SubItemAttemptsResource> attempted = resource.subItemIds().stream()
-                .filter(attemptsBySubItem::containsKey)
-                .map(subItemId -> new SubItemAttemptsResource(subItemId, attemptsBySubItem.get(subItemId)))
-                .toList();
-        List<UUID> pending = resource.subItemIds().stream()
-                .filter(subItemId -> !attemptsBySubItem.containsKey(subItemId))
-                .toList();
-        return new SessionStatusResource(resource, attempted, pending);
     }
 
     /**
