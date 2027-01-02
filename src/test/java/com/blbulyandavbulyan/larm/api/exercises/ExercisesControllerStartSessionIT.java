@@ -1,10 +1,12 @@
 package com.blbulyandavbulyan.larm.api.exercises;
 
+import java.util.Set;
 import java.util.UUID;
 
 import com.blbulyandavbulyan.larm.BaseIT;
 import com.blbulyandavbulyan.larm.JsonComparators;
 import com.blbulyandavbulyan.larm.SqlScripts;
+import com.blbulyandavbulyan.larm.exercise.dao.ExerciseAttemptMother;
 import com.blbulyandavbulyan.larm.exercise.dao.ExerciseSessionMother;
 import com.blbulyandavbulyan.larm.exercise.dao.TestExerciseSessionRepository;
 import com.blbulyandavbulyan.larm.exercise.dao.projections.ExerciseSessionRecord;
@@ -59,7 +61,7 @@ class ExercisesControllerStartSessionIT extends BaseIT {
 
     @Test
     @Sql(SqlScripts.IN_PROGRESS_SESSION)
-    void startSession_whenSessionInProgress() throws Exception {
+    void startSession_whenSessionInProgressWithoutAttempts() throws Exception {
         mockMvc.perform(post(SESSIONS_ENDPOINT)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(readResourceToString("/requests/exercises/session/start/start-session-request.json")))
@@ -68,6 +70,27 @@ class ExercisesControllerStartSessionIT extends BaseIT {
                         JsonCompareMode.STRICT));
 
         assertThat(testExerciseSessionRepository.count()).isEqualTo(1);
+        exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(ExerciseSessionMother.InProgressSession.build());
+    }
+
+    @Test
+    @Sql({SqlScripts.IN_PROGRESS_SESSION, SqlScripts.FIRST_LINE_ATTEMPTS})
+    void startSession_whenSessionInProgressWithAttempts() throws Exception {
+        mockMvc.perform(post(SESSIONS_ENDPOINT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(readResourceToString("/requests/exercises/session/start/start-session-request.json")))
+                .andExpect(status().isOk())
+                .andExpect(content().json(readResourceToString("/responses/exercises/session/start/start-session-in-progress-response.json"),
+                        JsonCompareMode.STRICT));
+
+        assertThat(testExerciseSessionRepository.count()).isEqualTo(1);
+        ExerciseSessionRecord expected = ExerciseSessionMother.InProgressSession
+                .builder()
+                .withAttempts(Set.of(
+                        ExerciseAttemptMother.FirstLineWrongAttempt.build(),
+                        ExerciseAttemptMother.FirstLineCorrectAttempt.build()))
+                .build();
+        exerciseSessionRecordAssertHelper.assertThatStoredSessionIsEqualTo(expected);
     }
 
     @Test
