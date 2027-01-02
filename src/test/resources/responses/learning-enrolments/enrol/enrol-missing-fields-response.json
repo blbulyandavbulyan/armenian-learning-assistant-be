@@ -1,0 +1,12 @@
+{
+  "type": "/problems/validation-failed",
+  "title": "Validation Failed",
+  "status": 400,
+  "detail": "The request has invalid fields",
+  "instance": "/learning-enrolments",
+  "validationErrors": {
+    "learnableContentId": ["must not be null"],
+    "learnableContentType": ["must not be null"],
+    "exerciseTypes": ["must not be empty"]
+  }
+}

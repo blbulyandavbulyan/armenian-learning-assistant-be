@@ -111,6 +111,48 @@ public interface DialoguePhraseMother {
         }
     }
 
+    /**
+     * First line in insert-dialogue.sql, speaker A, "Բարեւ ձեզ".
+     */
+    interface PersistedDialoguePhrase1 {
+        UUID ID = UUID.fromString("cccccccc-cccc-cccc-cccc-cccccccccccc");
+    }
+
+    /**
+     * Second line in insert-dialogue.sql, speaker B.
+     */
+    interface PersistedDialoguePhrase2 {
+        UUID ID = UUID.fromString("dddddddd-dddd-dddd-dddd-dddddddddddd");
+    }
+
+    /**
+     * Last line in insert-dialogue.sql, speaker A, "Ահա, խնդրեմ:".
+     */
+    interface PersistedDialoguePhrase3 {
+        UUID ID = UUID.fromString("eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee");
+    }
+
+    /**
+     * First line in insert-dialogue-with-repeated-phrase.sql, "Բարեւ:".
+     */
+    interface RepeatedPhraseFirstLine {
+        UUID ID = UUID.fromString("e3e3e3e3-0000-0000-0000-000000000001");
+    }
+
+    /**
+     * Last line in insert-dialogue-with-repeated-phrase.sql, the same speaker says "Բարեւ:" again.
+     */
+    interface RepeatedPhraseLastLine {
+        UUID ID = UUID.fromString("e3e3e3e3-0000-0000-0000-000000000003");
+    }
+
+    /**
+     * First line in insert-dialogue-with-question.sql, "Ե՞րբ ես գալիս, հիմա՞:".
+     */
+    interface QuestionLine {
+        UUID ID = UUID.fromString("d3d3d3d3-0000-0000-0000-000000000001");
+    }
+
     static Builder builder() {
         return new Builder();
     }

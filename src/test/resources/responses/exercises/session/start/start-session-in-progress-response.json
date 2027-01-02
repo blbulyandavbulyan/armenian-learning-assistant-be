@@ -1,0 +1,23 @@
+{
+  "sessionId": "3c3c3c3c-0000-0000-0000-000000000001",
+  "learningCardId": "2b2b2b2b-0000-0000-0000-0000000000aa",
+  "learningEnrolmentId": "1a1a1a1a-0000-0000-0000-000000000001",
+  "learnableContentId": "99999999-9999-9999-9999-999999999999",
+  "learnableContentType": "DIALOGUE",
+  "exerciseType": "DICTATION",
+  "speakerId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "subItems": [
+    {
+      "contentSubItemId": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+      "answeredCorrectly": false,
+      "attemptsLeft": 5
+    },
+    {
+      "contentSubItemId": "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee",
+      "answeredCorrectly": false,
+      "attemptsLeft": 5
+    }
+  ],
+  "maxAttempts": 5,
+  "startedAt": "2026-08-15T09:50:00Z"
+}

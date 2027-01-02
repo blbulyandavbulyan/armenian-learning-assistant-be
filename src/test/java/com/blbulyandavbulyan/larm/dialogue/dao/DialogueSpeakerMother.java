@@ -65,6 +65,34 @@ public interface DialogueSpeakerMother {
         }
     }
 
+    /**
+     * Speaker of the first and the last line in insert-dialogue.sql.
+     */
+    interface PersistedDialogueSpeakerA {
+        UUID ID = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+    }
+
+    /**
+     * Speaker of the second line in insert-dialogue.sql.
+     */
+    interface PersistedDialogueSpeakerB {
+        UUID ID = UUID.fromString("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb");
+    }
+
+    /**
+     * Speaker who asks the question in insert-dialogue-with-question.sql.
+     */
+    interface AskingSpeaker {
+        UUID ID = UUID.fromString("d2d2d2d2-0000-0000-0000-000000000001");
+    }
+
+    /**
+     * Speaker who says the same phrase twice in insert-dialogue-with-repeated-phrase.sql.
+     */
+    interface RepeatingSpeaker {
+        UUID ID = UUID.fromString("e2e2e2e2-0000-0000-0000-000000000001");
+    }
+
     static Builder builder() {
         return new Builder();
     }

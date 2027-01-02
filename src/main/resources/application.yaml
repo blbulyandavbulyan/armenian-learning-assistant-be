@@ -32,3 +32,7 @@ management:
     tags:
       # Optional: Automatically tags all metrics with your application name
       application: ${spring.application.name:armenian-learning-assistant}
+
+app:
+  exercise:
+    max-attempts-per-sub-item: 5

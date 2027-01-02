@@ -14,4 +14,9 @@ public abstract class DomainException extends RuntimeException {
         super(message);
         this.problemType = problemType;
     }
+
+    protected DomainException(String problemType, String message, Throwable cause) {
+        super(message, cause);
+        this.problemType = problemType;
+    }
 }
